@@ -10,21 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack every theme archive whole
-        run: |
-          set -e
-          rm -rf .github/workflows/unpack-and-verify.yml
-          mkdir -p themes archives
-          shopt -s nullglob
-          for z in *.zip; do
-            base="${z%.zip}"
-            mkdir -p "themes/$base"
-            unzip -o -q "$z" -d "themes/$base"
-            mv "$z" "archives/$z"
-            echo "Unpacked $z"
-          done
-          find themes -type f | sort | tee unpacked-files.txt
-          echo "Total unpacked files: $(find themes -type f | wc -l)"
+      - name: Flatten themes and add presentation
+        run: python3 flatten.py
       - name: Verify code
         run: |
           set +e
@@ -34,12 +21,13 @@ jobs:
             echo "=== RUN $f ==="
             timeout 120 python3 "$f" || { echo "FAILED: $f"; fail=1; }
           done
+          find themes -type f | sort > unpacked-files.txt
           exit $fail
-      - name: Commit unpacked themes
+      - name: Commit flattened themes
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "Desfac arhivele temelor intregi [skip ci]"
+          git diff --cached --quiet || git commit -m "Teme fara foldere imbricate, prezentare mare [skip ci]"
           git push

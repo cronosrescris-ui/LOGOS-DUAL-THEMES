@@ -1,0 +1,162 @@
+TEST 01 ONE == 10^18                                                   PASS
+TEST 02 PHI == floor(phi*ONE) exact                                    PASS
+TEST 03 RADICAL_0^2//ONE == DELTA_ZERO, RADICAL_0 in sqrt bracket      PASS
+TEST 04 isqrt(DELTA_ZERO*ONE) == RADICAL_0 - 5 (floor effect, documented) PASS
+TEST 05 O7/O8/O11/O333                                                 PASS
+TEST 06 CUBIC_FORCE == 27 == 16+8+2+1                                  PASS
+TEST 07 ASYM 11^4 / SYM 10^4 / diff 4641                               PASS
+TEST 08 STABILITY_THRESHOLD == 27*DELTA_ZERO == 83851740408830166      PASS
+TEST 09 require_int rejects float                                      PASS
+TEST 10 require_int rejects bool                                       PASS
+TEST 11 require_int rejects bool                                       PASS
+TEST 12 require_int rejects str                                        PASS
+TEST 13 require_int rejects NoneType                                   PASS
+TEST 14 trunc_div sign-symmetric                                       PASS
+TEST 15 trunc_div by zero                                              PASS
+TEST 16 mul_fix(-1, ONE//2) truncates to 0                             PASS
+TEST 17 mul_fix(PHI, PHI) approx phi^2                                 PASS
+TEST 18 div_fix by zero                                                PASS
+TEST 19 div_fix(ONE, 2*ONE) == ONE//2                                  PASS
+TEST 20 power_fix(2ONE,3)==8ONE, (-2ONE,3)==-8ONE, x^0==ONE            PASS
+TEST 21 power_fix(2ONE,-1)==ONE//2                                     PASS
+TEST 22 power_fix(0,-1)                                                PASS
+TEST 23 isqrt exact at squares +/-1                                    PASS
+TEST 24 isqrt(-1)                                                      PASS
+TEST 25 sqrt_fix(2ONE) == floor(sqrt2*ONE)                             PASS
+TEST 26 sqrt_fix(-ONE)                                                 PASS
+TEST 27 saturation odd, bounded, saturation(ONE)==ONE//2               PASS
+TEST 28 mod_fix Euclidean negatives                                    PASS
+TEST 29 mod_fix divisor 0                                              PASS
+TEST 30 scaled_ratio trunc toward zero                                 PASS
+TEST 31 format_fix negative unit                                       PASS
+TEST 32 frame round-trip                                               PASS
+TEST 33 parse_frame rejects missing start                              PASS
+TEST 34 parse_frame rejects missing end                                PASS
+TEST 35 parse_frame rejects reversed                                   PASS
+TEST 36 parse_frame rejects duplicated start                           PASS
+TEST 37 parse_frame rejects empty body                                 PASS
+TEST 38 parse_frame rejects no markers                                 PASS
+TEST 39 frame_fields rejects marker in field                           PASS
+TEST 40 frame_fields rejects delimiter                                 PASS
+TEST 41 valid packet: P9_a == P9_b, agreed                             PASS
+TEST 42 forged seal: isolation, P9_a != P9_b, not agreed               PASS
+TEST 43 corrupted written: isolation, P9_a != P9_b, not agreed         PASS
+TEST 44 coherence at O7 (outside): isolation, P9_a != P9_b, not agreed PASS
+TEST 45 purity ONE+1 (outside): isolation, P9_a != P9_b, not agreed    PASS
+TEST 46 l_zero RADICAL_0+1 (outside): isolation, P9_a != P9_b, not agreed PASS
+TEST 47 markers stripped: isolation, P9_a != P9_b, not agreed          PASS
+TEST 48 frame fields swapped: isolation, P9_a != P9_b, not agreed      PASS
+TEST 49 envelope boundaries accepted: coherence O7-1, purity ONE, l_zero RADICAL_0 PASS
+TEST 50 zero packet accepted (coherence/purity/l_zero = 0)             PASS
+TEST 51 threshold exact accepted                                       PASS
+TEST 52 threshold -1 rejected                                          PASS
+TEST 53 threshold +1 accepted                                          PASS
+TEST 54 flux_sum != 0 rejected at threshold                            PASS
+TEST 55 not agreed rejected at threshold                               PASS
+TEST 56 capacity exact full accepted (<=)                              PASS
+TEST 57 capacity full+1 rejected                                       PASS
+TEST 58 capacity zero/zero accepted                                    PASS
+TEST 59 brake sum==0 [1, 2]...                                         PASS
+TEST 60 brake sum==0 [-7, -2]...                                       PASS
+TEST 61 brake sum==0 [1000000000000000000, 0]...                       PASS
+TEST 62 brake sum==0 [0, 0]...                                         PASS
+TEST 63 brake sum==0 [10000000000000000000000000, -10000000000000000000000000]... PASS
+TEST 64 brake requires 6 sectors                                       PASS
+TEST 65 missing sectors synthesized (mask)                             PASS
+TEST 66 synthesized sectors non-zero after saturation                  PASS
+TEST 67 explicit zero preserved, synthesis from fixed seed non-zero    PASS
+TEST 68 quandt at target is identity                                   PASS
+TEST 69 quandt target+ONE, dt=1 -> target-RADICAL_0                    PASS
+TEST 70 quandt dt scaling truncates                                    PASS
+TEST 71 quandt dt=0 rejected                                           PASS
+TEST 72 quandt dt=-1 rejected                                          PASS
+TEST 73 quandt dt bool rejected                                        PASS
+TEST 74 cg1100 domain boundaries 0 and ONE in [0,RADICAL_0)            PASS
+TEST 75 cg1100 purity -1                                               PASS
+TEST 76 cg1100 purity ONE+1                                            PASS
+TEST 77 ledger keeps all 15 records (no FIFO)                          PASS
+TEST 78 get_last(10) read-only copies                                  PASS
+TEST 79 mutated record detected                                        PASS
+TEST 80 deleted record detected                                        PASS
+TEST 81 malformed records return False, not exception                  PASS
+TEST 82 O333 seal non-collapse at fold==0                              PASS
+TEST 83 O333 seal survives value==0                                    PASS
+TEST 84 engrave rejects marker in detail                               PASS
+TEST 85 engrave rejects bool value                                     PASS
+TEST 86 engine demo run dual agreed, flux 0, ledger intact             PASS
+TEST 87 fixed sector seed == ONE, no between-run state on engine       PASS
+TEST 88 string input agreed                                            PASS
+TEST 89 all-zero input agreed, flux 0                                  PASS
+TEST 90 envelope boundary +/-1000*ONE accepted                         PASS
+TEST 91 envelope +1 unit rejected                                      PASS
+TEST 92 float list rejected                                            PASS
+TEST 93 bool input rejected                                            PASS
+TEST 94 empty list rejected                                            PASS
+TEST 95 empty string rejected                                          PASS
+TEST 96 capacity 1025 items rejected                                   PASS
+TEST 97 capacity exactly 1024 items accepted                           PASS
+TEST 98 determinism: identical replay, identical hash                  PASS
+TEST 99 operators triangle/circle/square/line in [0, ONE)              PASS
+TEST 100 repeated stable runs: identical decision, seed fixed at ONE    PASS
+TEST 101 isolated verdict leaves rule unchanged: same input, same decision PASS
+TEST 102 fresh engine, identical input: identical full result           PASS
+TEST 103 sector synthesis identical across repeated calls (fixed seed)  PASS
+TEST 104 rect base O7 lateral bar O8                                    PASS
+TEST 105 op12 powers 144/1728 threshold ONE//12                         PASS
+TEST 106 rectangle demo contained, coherence in [5/8, ONE]              PASS
+TEST 107 rectangle imbalance exactly at limit contained                 PASS
+TEST 108 rectangle imbalance limit+1 unit not contained                 PASS
+TEST 109 rectangle full suction vs empty discharge fails                PASS
+TEST 110 rectangle equal magnitudes opposite signs contained            PASS
+TEST 111 rectangle sector outside envelope rejected, not clamped        PASS
+TEST 112 rectangle float sector rejected                                PASS
+TEST 113 rectangle wrong sector count rejected                          PASS
+TEST 114 op12 coherence ONE aligned delta 0                             PASS
+TEST 115 op12 coherence 9/10 aligned                                    PASS
+TEST 116 op12 coherence 8/10 not aligned (genuine failure)              PASS
+TEST 117 op12 coherence 1/2 not aligned, delta ONE/8                    PASS
+TEST 118 op12 sym/asym are u^2/u^3, no saturation                       PASS
+TEST 119 op12 coherence above ONE rejected                              PASS
+TEST 120 op12 bool coherence rejected                                   PASS
+TEST 121 op13 gate all conditions pass                                  PASS
+TEST 122 op13 gate fails on dual_agreed alone                           PASS
+TEST 123 op13 gate fails on seal_valid alone                            PASS
+TEST 124 op13 gate fails on rectangle_contained alone                   PASS
+TEST 125 op13 gate fails on operator12_aligned alone                    PASS
+TEST 126 op13 gate fails on brake_zero alone                            PASS
+TEST 127 op13 gate fails on stability_floor alone                       PASS
+TEST 128 op13 gate missing condition rejected                           PASS
+TEST 129 op13 gate non-bool condition rejected                          PASS
+TEST 130 external valid packet verified, not quarantined                PASS
+TEST 131 external forged seal caught and quarantined                    PASS
+TEST 132 external tampered field quarantined                            PASS
+TEST 133 external packet missing field rejected cleanly                 PASS
+TEST 134 external packet non-dict rejected cleanly                      PASS
+TEST 135 engine external verify + quarantine both engraved              PASS
+TEST 136 no purity_history duplicate; ledger is single memory           PASS
+TEST 137 incoherent flanks: rect/op12/op13 fail, run isolated           PASS
+TEST 138 demo run rect contained, op12 aligned, op13 passed, stable     PASS
+TEST 139 variant B attribution triple in result                         PASS
+TEST 140 string over capacity rejected                                  PASS
+TEST 141 string exactly at capacity accepted                            PASS
+TEST 142 single int over envelope rejected                              PASS
+TEST 143 verify_chain malformed variants return False                   PASS
+TEST 144 sample node seeds distinct                                     PASS
+TEST 145 5000 node seeds unique                                         PASS
+TEST 146 tick 0: distinct states, pulse 50..1099, ranges bounded        PASS
+TEST 147 tick 100: distinct states, pulse 50..1099, ranges bounded      PASS
+TEST 148 tick 500: distinct states, pulse 50..1099, ranges bounded      PASS
+TEST 149 tick 1500: distinct states, pulse 50..1099, ranges bounded     PASS
+TEST 150 tick 1000000: distinct states, pulse 50..1099, ranges bounded  PASS
+TEST 151 tick 2^70: distinct states, pulse 50..1099, ranges bounded     PASS
+TEST 152 macro replay identical                                         PASS
+TEST 153 negative tick rejected                                         PASS
+TEST 154 float tick rejected                                            PASS
+TEST 155 bool tick rejected                                             PASS
+TEST 156 latitude 90e6+1 rejected                                       PASS
+TEST 157 latitude/longitude exact bounds accepted                       PASS
+TEST 158 float coordinate rejected                                      PASS
+TEST 159 macro-grid exactly full accepted (<=)                          PASS
+TEST 160 macro-grid full+1 rejected, no eviction                        PASS
+TEST 161 duplicate relay_id rejected                                    PASS
+161/161 tests passed

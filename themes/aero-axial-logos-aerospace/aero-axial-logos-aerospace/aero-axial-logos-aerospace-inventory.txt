@@ -1,0 +1,57 @@
+AERO AXIAL-LOGOS AEROSPACE — source inventory
+Original backup: ~/workspace/logos-dual-build/aero-original-backup.txt (59,241 chars)
+Previous variant preserved beside local copy: aero-axial-logos-aerospace-previous-variant.txt
+Google Doc ID: 1Nl3HT0NrG_GvQo7E9ip_AZQQz3eCLXAm9FDgXJMnOg4
+
+Preserved: Appendix sovereign synthesis 6 sections (deterministic 10^18,
+parallel pulse streaming, zombie, probability-to-certainty as fixed rule,
+Punishment append-only with honest complexity, evolutionary closure);
+executive summary 5 mechanisms; Acts I-V (death of crankshaft theta 0/pi
+sin=0, nonlinear transmission, phase misalignment; dual inverted cones
+R1/R2, A(z)>0, force integral, continuity, accumulator, CR(z); 3-stroke
+pulsed combustion, isolation gaps, fuel agnosticism FUEL_PROPERTIES
+hydrogen/ammonia/diesel/jet_fuel, pulse 4-6-8-9, delta-P formula;
+inverse Coanda gradient sign reversal, geometric forcing, vector
+injection, gradient reversal, zero wall friction, dynamic sealing leak
+law and (1-K_inverse), leakage <1% Q_main, flow multiplication, six
+operating conditions; zero dead points, five failure modes, accumulator
+response, skipped pulse, Clock O333/V16/hexagonal escapement 6-position
+with engagement sequence, ramjet self-sustaining, six certainties,
+aviation safety implications); IP notice; quote; tail links.
+Credits: Gemini and DeepSeek recognised; no validation vocabulary.
+
+Schematic diagram inventory: 24 elements, all present in redrawn Figure 1:
+1 title AXIAL-LOGOS AEROSPACE; 2 SCHEMATIC ARCHITECTURE MAP;
+3 DATE August 4, 2026; 4 ARCHITECT CRISTIAN POPESCU;
+5 DOCTRINE Geometric Determinism | Zero Dead Points | Absolute Coherence;
+6 INTAKE / FORWARD MOTION; 7 Ram Pressure & Dynamic Air Compression;
+8 DUAL-INVERTED CONE CHAMBER (CFA); 9 Continuous Flow A(z) > 0;
+10 Zero Dead Points; 11 PULSED COMBUSTION; 12 3-Stroke Cycle;
+13 Isolation Gaps; 14 Fuel Agnosticism; 15 INVERSE COANDA EFFECT;
+16 Fluid-Fluid Shear Only; 17 70-90% Friction Reduction;
+18 Dynamic Self-Sealing (95-99%); 19 ENERGY & CONTROL BUFFERS;
+20 Hydraulic/Pneumatic Accumulators; 21 Mechanical Reserve ("The Clock");
+22 CONTROLLED PROPULSION & SAFE GLIDE;
+23 Zero-Speed Landing / Smooth Deceleration;
+24 Mathematical Impossibility of Engine Failure; plus flow arrows and
+attribution lines. Verified element by element against the original map.
+
+Declared additions: Operator 12, Operator 13 (Nova); rectangle 7/8,
+capped ballast, hexagonal respiration (ecosystem). Library: numpy, sweep only.
+Sweep: 1,698,693,120 total; 851,514,598 coherent (501 permille);
+per fuel 225,895,993 / 199,229,009 / 213,194,798 / 213,194,798;
+boundary band 83,626,261; max min-margin 396 at cone 0, gap 20,
+pressure 11, stages 6, pulse 8, accumulator 7, ram 9, diesel.
+Tests: 40 boundary/falsification tests, all passed.
+Pages: 39 (LibreOffice rendering of the .docx).
+
+Edition after critique: 93 tests published complete in Chapter 9;
+isolation gaps exact all fuels (jet fuel 10000 us); pressure rise
+(gamma-1)mQ/V dimensionally exact; leak permille of Q_main with
+declared units; strict integer typing; SHA-256 hash-chained journal
+with verify_chain; SCALE continuum conversion used; Operator 12/13,
+rectangle 7/8, capped ballast, STROKES, InvalidStageCount wired and
+falsifiable; escapement phase opens advance x3; design targets stated
+as targets; ram 1/2 rho v^2 at flight speed, reserve at low speed.
+Sweep rerun unchanged: 1,698,693,120 / 851,514,598 coherent.
+Pages: 50. Previous variant docx preserved beside local copy.

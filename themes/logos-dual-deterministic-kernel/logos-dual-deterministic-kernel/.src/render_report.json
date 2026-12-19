@@ -1,0 +1,692 @@
+{
+  "ok": true,
+  "pdf": "/home/hatch/workspace/your_files/logos-dual-deterministic-kernel/logos-dual-deterministic-kernel.pdf",
+  "pages": 0,
+  "pngs": [],
+  "fonts": {
+    "missing": [],
+    "unused": [],
+    "used": [
+      "Liberation Mono",
+      "Liberation Sans"
+    ],
+    "expected": [
+      "Liberation Sans:400",
+      "Liberation Sans:700",
+      "Liberation Mono:400"
+    ]
+  },
+  "overflow": [],
+  "text_floor": [
+    {
+      "index": 0,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 38,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 10,
+          "chars": 9,
+          "max_node_chars": 9,
+          "sample": "Logos Dual"
+        },
+        {
+          "pt": 11.5,
+          "chars": 441,
+          "max_node_chars": 262,
+          "sample": "This document presents the kernel as one"
+        },
+        {
+          "pt": 12.5,
+          "chars": 71,
+          "max_node_chars": 31,
+          "sample": "System architecture and structure:"
+        },
+        {
+          "pt": 14,
+          "chars": 99,
+          "max_node_chars": 99,
+          "sample": "One engine. Two independent verification"
+        },
+        {
+          "pt": 30,
+          "chars": 33,
+          "max_node_chars": 19,
+          "sample": "Deterministic Kernel"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 38,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 11,
+          "chars": 319,
+          "max_node_chars": 55,
+          "sample": "Zone"
+        },
+        {
+          "pt": 11.5,
+          "chars": 696,
+          "max_node_chars": 265,
+          "sample": "Logos Dual is not a probabilistic system"
+        },
+        {
+          "pt": 13,
+          "chars": 67,
+          "max_node_chars": 32,
+          "sample": "The three zones"
+        },
+        {
+          "pt": 17,
+          "chars": 34,
+          "max_node_chars": 34,
+          "sample": "1. Architecture: infrastructure first"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 193,
+          "max_node_chars": 113,
+          "sample": "|value - target| x block_den  <=  target"
+        },
+        {
+          "pt": 9.6,
+          "chars": 2,
+          "max_node_chars": 2,
+          "sample": "18"
+        },
+        {
+          "pt": 10.5,
+          "chars": 14,
+          "max_node_chars": 8,
+          "sample": "<PSTART>"
+        },
+        {
+          "pt": 11.5,
+          "chars": 1213,
+          "max_node_chars": 212,
+          "sample": "All quantities are scaled integers: the "
+        },
+        {
+          "pt": 13,
+          "chars": 99,
+          "max_node_chars": 33,
+          "sample": "Path A - the distance invariant"
+        },
+        {
+          "pt": 17,
+          "chars": 16,
+          "max_node_chars": 16,
+          "sample": "2. The dual verdict"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 1645,
+          "max_node_chars": 1607,
+          "sample": "TEST 01 perfect packet accepted to ROULE"
+        },
+        {
+          "pt": 11.5,
+          "chars": 165,
+          "max_node_chars": 165,
+          "sample": "The complete code in section 5 was execu"
+        },
+        {
+          "pt": 17,
+          "chars": 22,
+          "max_node_chars": 22,
+          "sample": "3. Test suite - real output"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 679,
+          "max_node_chars": 572,
+          "sample": "LOGOS DUAL - DETERMINISTIC KERNEL\none en"
+        },
+        {
+          "pt": 10.5,
+          "chars": 118,
+          "max_node_chars": 25,
+          "sample": "Config"
+        },
+        {
+          "pt": 11.5,
+          "chars": 536,
+          "max_node_chars": 145,
+          "sample": "Four packets against a target of 100: pe"
+        },
+        {
+          "pt": 13,
+          "chars": 24,
+          "max_node_chars": 14,
+          "sample": "How to run it"
+        },
+        {
+          "pt": 17,
+          "chars": 18,
+          "max_node_chars": 18,
+          "sample": "4. Demonstration run"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 38,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 944,
+          "max_node_chars": 944,
+          "sample": "\"\"\"\nLOGOS DUAL - Deterministic Kernel an"
+        },
+        {
+          "pt": 11.5,
+          "chars": 35,
+          "max_node_chars": 35,
+          "sample": "Lines 1-48 of 597. Copy-clean plain text"
+        },
+        {
+          "pt": 17,
+          "chars": 32,
+          "max_node_chars": 32,
+          "sample": "5. Complete runnable code - kernel.py"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 38,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1206,
+          "max_node_chars": 1206,
+          "sample": "\"\"\"Thresholds as exact integer ratios, r"
+        },
+        {
+          "pt": 11.5,
+          "chars": 36,
+          "max_node_chars": 36,
+          "sample": "Lines 49-96 of 597. Copy-clean plain tex"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 38,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1192,
+          "max_node_chars": 1192,
+          "sample": "_require_int(\"value\", self.value)\n      "
+        },
+        {
+          "pt": 11.5,
+          "chars": 37,
+          "max_node_chars": 37,
+          "sample": "Lines 97-144 of 597. Copy-clean plain te"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 38,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1120,
+          "max_node_chars": 1120,
+          "sample": "def agreed(self):\n        return self.pa"
+        },
+        {
+          "pt": 11.5,
+          "chars": 38,
+          "max_node_chars": 38,
+          "sample": "Lines 145-192 of 597. Copy-clean plain t"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 39,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1069,
+          "max_node_chars": 1069,
+          "sample": "@staticmethod\n    def verify_ledger(ledg"
+        },
+        {
+          "pt": 11.5,
+          "chars": 38,
+          "max_node_chars": 38,
+          "sample": "Lines 193-240 of 597. Copy-clean plain t"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 39,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1198,
+          "max_node_chars": 1198,
+          "sample": "packet.value, packet.target)\n        )\n "
+        },
+        {
+          "pt": 11.5,
+          "chars": 38,
+          "max_node_chars": 38,
+          "sample": "Lines 241-288 of 597. Copy-clean plain t"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 39,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1444,
+          "max_node_chars": 1444,
+          "sample": "zone, disposition = self._route(verdict)"
+        },
+        {
+          "pt": 11.5,
+          "chars": 38,
+          "max_node_chars": 38,
+          "sample": "Lines 289-336 of 597. Copy-clean plain t"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 39,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1442,
+          "max_node_chars": 1442,
+          "sample": "# ----- quarantine release -------------"
+        },
+        {
+          "pt": 11.5,
+          "chars": 38,
+          "max_node_chars": 38,
+          "sample": "Lines 337-384 of 597. Copy-clean plain t"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 39,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1486,
+          "max_node_chars": 1486,
+          "sample": "if not condition:\n        raise Assertio"
+        },
+        {
+          "pt": 11.5,
+          "chars": 38,
+          "max_node_chars": 38,
+          "sample": "Lines 385-432 of 597. Copy-clean plain t"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 39,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1434,
+          "max_node_chars": 1434,
+          "sample": "_check(\"zero target quarantined, deviati"
+        },
+        {
+          "pt": 11.5,
+          "chars": 38,
+          "max_node_chars": 38,
+          "sample": "Lines 433-480 of 597. Copy-clean plain t"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 39,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1678,
+          "max_node_chars": 1678,
+          "sample": "# Revive rule: pinned Calendar packet, o"
+        },
+        {
+          "pt": 11.5,
+          "chars": 38,
+          "max_node_chars": 38,
+          "sample": "Lines 481-528 of 597. Copy-clean plain t"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 39,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 1407,
+          "max_node_chars": 1407,
+          "sample": "engine.process(pkt(\"A-2\", scaled(110), p"
+        },
+        {
+          "pt": 11.5,
+          "chars": 38,
+          "max_node_chars": 38,
+          "sample": "Lines 529-576 of 597. Copy-clean plain t"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 39,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 9.5,
+          "chars": 657,
+          "max_node_chars": 657,
+          "sample": "print(\"one engine, integer arithmetic, d"
+        },
+        {
+          "pt": 11.5,
+          "chars": 38,
+          "max_node_chars": 38,
+          "sample": "Lines 577-597 of 597. Copy-clean plain t"
+        },
+        {
+          "pt": 17,
+          "chars": 14,
+          "max_node_chars": 14,
+          "sample": "Code, continued"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "runs": [
+        {
+          "pt": 9,
+          "chars": 39,
+          "max_node_chars": 29,
+          "sample": "Logos Dual - Deterministic Kernel"
+        },
+        {
+          "pt": 11.5,
+          "chars": 291,
+          "max_node_chars": 151,
+          "sample": "One engine, consolidated from the archit"
+        },
+        {
+          "pt": 12.5,
+          "chars": 71,
+          "max_node_chars": 31,
+          "sample": "System architecture and structure:"
+        },
+        {
+          "pt": 17,
+          "chars": 16,
+          "max_node_chars": 16,
+          "sample": "Closing statement"
+        }
+      ]
+    }
+  ],
+  "image_resolution": [
+    {
+      "index": 0,
+      "images": []
+    },
+    {
+      "index": 1,
+      "images": []
+    },
+    {
+      "index": 2,
+      "images": []
+    },
+    {
+      "index": 3,
+      "images": []
+    },
+    {
+      "index": 4,
+      "images": []
+    },
+    {
+      "index": 5,
+      "images": []
+    },
+    {
+      "index": 6,
+      "images": []
+    },
+    {
+      "index": 7,
+      "images": []
+    },
+    {
+      "index": 8,
+      "images": []
+    },
+    {
+      "index": 9,
+      "images": []
+    },
+    {
+      "index": 10,
+      "images": []
+    },
+    {
+      "index": 11,
+      "images": []
+    },
+    {
+      "index": 12,
+      "images": []
+    },
+    {
+      "index": 13,
+      "images": []
+    },
+    {
+      "index": 14,
+      "images": []
+    },
+    {
+      "index": 15,
+      "images": []
+    },
+    {
+      "index": 16,
+      "images": []
+    },
+    {
+      "index": 17,
+      "images": []
+    },
+    {
+      "index": 18,
+      "images": []
+    }
+  ],
+  "geometry": {
+    "failures": [],
+    "advisories": [
+      "4 markup fragment(s) rendered as body text e.g. \"entirely: the packet frame ( <PSTART> / <PEND> ) a\"; a reader sees these; ignore them if the document quotes code on purpose"
+    ]
+  },
+  "gate_failures": [],
+  "advisories": [
+    "4 markup fragment(s) rendered as body text e.g. \"entirely: the packet frame ( <PSTART> / <PEND> ) a\"; a reader sees these; ignore them if the document quotes code on purpose",
+    "most text renders at 9.5pt, below the 10pt body target; acceptable only when the brief asks for a compact document"
+  ]
+}

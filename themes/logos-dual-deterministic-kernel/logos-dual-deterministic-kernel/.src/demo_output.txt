@@ -1,0 +1,15 @@
+LOGOS DUAL - DETERMINISTIC KERNEL
+one engine, integer arithmetic, dual verdict
+--------------------------------------------------------------------
+PKT-001 -> ROULETTE   ACCEPTED         deviation_ppm=0
+PKT-002 -> CALENDAR   WARNING_ACCEPTED deviation_ppm=100000
+PKT-003 -> QUARANTINE QUARANTINED      deviation_ppm=500000
+PKT-004 -> QUARANTINE QUARANTINED      deviation_ppm=260000
+revive PKT-002 (pinned): True
+ROULETTE:   ['PKT-001', 'PKT-002']
+CALENDAR:   []
+QUARANTINE: ['PKT-003', 'PKT-004']
+ledger records: 6
+ledger verified: True
+ledger hash: 4f2aa67c90882e46a3b76f37ab5a06ebd857fd40b0f00030c8918a14fd34d32e
+Nothing deleted. Everything auditable.

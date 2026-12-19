@@ -1,0 +1,965 @@
+LOGOS DUAL
+SHADOW CORE SPECIFICATION
+Deterministic geometric kernel and Macro-Grid core
+One consolidated engine. Integer arithmetic from end to end at 10^18 scale. No probabilities. No floating point in any decision. No wall clock in state. Nothing deleted.
+
+© 2025-2026 Cristian Popescu. All rights reserved.
+Licence delimitation: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0), https://creativecommons.org/licenses/by-nc/4.0/ , covers only non-commercial sharing and adaptation of this document, with attribution to Cristian Popescu, a link to the licence and indication of any changes made. It does not license the Logos Dual architecture itself, which remains under Cristian Popescu's separate commercial licence; commercial use of the architecture requires that separate licence. Licensing inquiries are welcome.
+
+Shadow Core flow: input, pulse 4 Eye, pulse 6 Filter, pulse 8 Anchor with the geometric brake, pulse 9 Seal with the dual verdict, locked or isolated outcome, append-only ledger, and the Macro-Grid module.
+1. Purpose, scope and design rules
+The Shadow Core is the parallel deterministic kernel of Logos Dual. It runs beside an existing infrastructure without replacing it: the infrastructure transports raw interactions, and the Shadow Core decides, seals and records. The infrastructure comes first, and the code follows it.
+The architecture is stated once, in one engine, with the Macro-Grid PCL Core as its distributed module. Earlier drafts carried two overlapping kernels stating the same engine twice; they are consolidated here into a single reference implementation, printed in full in Section 12 and verified by the test run printed in Section 13.
+
+Scope, stated plainly: this is a software reference implementation. It enforces exact integer decisions, seals and auditable history in software. It does not by itself control physical electrical, radio or nanometric hardware; such use requires dedicated drivers and safety interlocks outside this specification. Section 11 states the limits in full.
+2. Rectification changelog
+The previous draft (v4.0) was verified constant by constant, formula by formula and code block by code block, by running the code. The constants themselves proved exact. The faults below were found and each was replaced with a working mechanism, proven by the tests in Section 13.
+
+3. Verified constants (10^18 continuum)
+Unit Zero (L = 0) is the fixed origin. ONE = 10^18 is the unit scale. Each constant below was recomputed independently at high precision and by exact integer arithmetic; the integer is taken once, as a floor, and the code uses that integer forever after. No constant is recomputed from a float at runtime.
+
+One precision note, proven in the tests: because DELTA_ZERO is itself a floor, isqrt(DELTA_ZERO x ONE) = RADICAL_0 - 5. RADICAL_0 is the floor of phi^-6 x 10^18, not the root of the floored DELTA_ZERO. The document states the true invariant and the code relies on nothing else.
+4. Geometric operators and the 4-6-8-9 pulse
+In the Shadow theme the geometric figures carry these roles. The same figures serve other Logos Dual themes in other roles; here they are fixed as follows and the code honours exactly these assignments. Every operator reading lies in [0, ONE).
+
+
+5. Input, capacity and envelope
+Input is an integer stream (list or tuple of scaled integers), a single scaled integer, or text. Text is read as Unicode code points scaled by ONE, which is deterministic on every machine. Float, bool and empty inputs are rejected with an exception; nothing is silently truncated or padded.
+The working set is declared and enforced: at most 1024 items, each within +/-1000 x ONE. Exactly 1024 items and exactly +/-1000 x ONE are accepted; one item or one scaled unit more is rejected. Rejection never evicts or overwrites anything. The ledger, by contrast, has no capacity: it is the permanent memory and grows honestly at O(n) (Section 8).
+Use the scaled() and scaled_ratio() helpers to build inputs: scaled_ratio(12, 10) is the exact integer for 1.2 at 10^18 scale, truncated toward zero. All fixed-point primitives truncate toward zero, sign-symmetrically, so negative values behave as the exact mirror of positive ones. Division by zero raises; it never returns a silent zero.
+6. The four pulses in detail
+Pulse 4 - The Eye
+Hexagonal respiration aligns the input to six sectors. Present sectors are kept as given, including an explicit zero, which is data. Missing sectors are synthesized from the previous sector (seeded, where a sector is missing at the start, by the fixed SECTOR_SEED = ONE) through PHI (suction) or against PHI (discharge), reduced modulo O7, with a non-zero DELTA_ZERO fallback: a synthesized sector is never zero before saturation, and the result reports which sectors were synthesized. Each sector then passes the saturation function x / (ONE + |x|), which is odd and stays strictly inside (-ONE, ONE).
+The cubic pressure field raises each input value to CUBIC_FORCE = 27 in fixed point, weights it by a rotating power of PHI, and accumulates. The declared envelope keeps every intermediate integer bounded and exact.
+Pulse 6 - The Filter
+Nine axial strata read the field through rotating PHI progressions, saturate, cube and weight each stratum. The mean resonance then passes discrete Quandt damping in logical time: P_adjusted = P_target - trunc(k x (P - P_target) / (ONE x dt)), with k = RADICAL_0, P_target = O7 (the Line) and dt >= 1 logical tick. At the target the correction is exactly zero; one unit of pressure above target at dt = 1 corrects by exactly RADICAL_0. Both facts are proven in the tests. There is no wall clock anywhere in the correction.
+Pulse 8 - The Anchor
+The four operator readings of Section 4 are taken from the filtered field. Purity is the mean of Triangle, Circle and Square. The geometric brake then corrects the six sector fluxes so their sum is exactly zero, for any integer input: an equal correction per sector, with the remainder of 0 to 5 units assigned deterministically to the first sectors. This is the unconditional L = 0 anchor of the Shadow theme.
+Pulse 9 - The Seal
+The mirror collision opposes ASYM_FORCE = 11^4 to SYM_ANCHOR = 10^4 over the energy field, reduces through the Golden Scale O333 and folds by PHI until the signal rests at or below the Line; coherence is that signal modulo O7, in [0, O7). The CG1100 collapse maps purity to l_zero in [0, RADICAL_0). The packet (coherence, purity, l_zero) is framed in Golden Brackets, sealed with SHA-256, and judged by the dual verdict of Section 7. The run is then engraved in the ledger, locked or isolated alike.
+7. Dual verdict P9_a / P9_b: two independent paths
+Let v = |coherence| + DELTA_ZERO. The forward written value is W = v x CUBIC_FORCE. The two paths reach the verdict by genuinely different routes:
+Path A (forward write) reads the written value directly: P9_a = W mod O333.
+Path B (independent reconstruction) reconstructs v x CUBIC_FORCE mod O333 by base-2^32 limb multiplication with carry propagation and limb-wise reduction, sharing no code with Path A, and independently checks four conditions: the envelope (0 <= coherence < O7, 0 <= purity <= ONE, 0 <= l_zero <= RADICAL_0), the exact inverse W = v x CUBIC_FORCE, the strict [Pstart] / [Pend] frame, and the SHA-256 packet seal.
+The verdict agrees only when both paths produce the same value and every Path B check passes. On any failure Path B emits an isolation value guaranteed different from P9_a, convergence is exactly 0, and the run is isolated as L0_PENDING (ENTROPY). A forged seal, a corrupted written value, an out-of-envelope field, stripped markers or swapped frame fields each force isolation; all are proven in the tests, together with the accepted boundaries one unit inside each limit.
+Stability gate: a run is L0_STABLE (SOVEREIGNTY_LOCKED) when the verdict agrees, the locked flux sums to exactly 0, and convergence >= STABILITY_THRESHOLD. The threshold is a declared floor (0.083851740408830166 at unit scale, against a convergence range of [0, 333)); the discriminating gate is the dual agreement itself. The gate is tested at the exact threshold, one scaled unit below and one above.
+Fixed rule, no drift: sector synthesis is seeded by the fixed SECTOR_SEED = ONE on every run. No factor is adjusted after a locked run or after an isolated one, and no state rule changes between runs. Identical inputs therefore give identical decisions on every run, however many runs came before; this is proven by the repeated-run tests in Section 13.
+8. Golden Brackets and the append-only ledger
+Every packet and every ledger record is framed canonically as [Pstart]|field|...|field|[Pend]. Parsing is strict: exactly one start marker and one end marker, in order, with no marker or delimiter inside any field and no empty frame. What is written can therefore be read back and checked field by field; a frame that does not parse is rejected, never repaired silently.
+The ledger is append-only. Each record carries its sequence number, status, value, O333 geometric seal, detail, the previous record hash and its own SHA-256 hash over the framed record. Verification recomputes the whole chain and returns False on any mutated, deleted, reordered or malformed record. Nothing is evicted: append is O(1), storage is O(n) in record count, full verification is O(n). That linear cost is the declared price of the Punishment of Forgetting, stated openly rather than hidden.
+The O333 geometric seal folds each value into the Golden Scale and never collapses to zero, including at value zero and at the engineered fold that lands exactly on 0 modulo O333; both cases are proven in the tests.
+9. Macro-Grid PCL Core module
+The Macro-Grid module gives each relay node a deterministic pulse signature at any logical tick, in exact modulo 2^64 arithmetic. The seed is the first eight bytes of SHA-256 over the full relay id, so nodes that share a first letter no longer collide. The tick is reduced modulo 2^64 before use, so operand size stays bounded at any tick, and the state is a fixed quadratic in the tick: a constant number of arithmetic operations per emission, identical on replay.
+
+Coordinates are integer microdegrees (degrees x 10^6), range-checked: latitude within +/-90 degrees, longitude within +/-180 degrees, boundaries accepted, one microdegree beyond rejected, float coordinates rejected. The registry has a declared capacity (1024 by default): exactly full is accepted, one more node is rejected without eviction, and duplicate relay ids or duplicate seeds are rejected. Seed uniqueness was verified over 5000 generated node ids in the tests; as with any 64-bit seed, uniqueness for arbitrary ids is enforced by the registry check rather than assumed.
+10. Sovereignty verdict
+
+All four holding gives L0_STABLE (SOVEREIGNTY_LOCKED). Any failure gives L0_PENDING (ENTROPY): deterministic isolation, recorded in the ledger with its reason detail. Isolation is a state, not a deletion; the record remains and can be audited.
+11. Honest engineering limits
+Determinism. No factor, seed or threshold is adjusted between runs; the sector synthesis seed is fixed at ONE, so a run never changes the rule the next run is judged by. Reproduction depends on exact integer arithmetic. Any Python 3 implementation provides it; a port to fixed-width hardware integers must reproduce the declared envelopes and truncations exactly, or results will differ.
+Memory. The complete history costs O(n) storage and O(n) full verification. That is the design, declared openly.
+Integrity scope. SHA-256 chains detect tampering or omission inside the ledger and verify packet seals. They do not replace key management, a hardware root of trust, or consensus under adversarial network partition.
+Hardware scope. This specification is software. Terms such as Eye, Filter, Anchor and Seal name software roles in the pulse cycle. Physical grids, radio systems or nanometric devices require dedicated hardware drivers and safety interlocks that this document does not claim to provide.
+Threshold. The stability threshold is a floor, not a discriminator (Section 7). The dual verdict agreement is the gate that separates locked from isolated runs.
+Seeds. 64-bit node seeds are checked for duplicates by the registry; uniqueness is enforced, not assumed from the hash alone.
+12. Reference implementation
+The complete reference implementation follows. It is the exact file the demonstration and tests of Section 13 ran against. Standard library only. Save it as shadow_core.py and run: python3 shadow_core.py
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""LOGOS DUAL - SHADOW CORE SPECIFICATION: reference implementation.
+ 
+System architecture & structure: Cristian Popescu
+Code: Nova, Meta AI assistant (principal code partner; technical
+audit, verification and rectification)
+Contribution acknowledged: Gemini (earlier work on this theme)
+ 
+One consolidated engine (Shadow Core) plus the Macro-Grid module.
+Integer arithmetic only at 10^18 scale. No float in any decision
+(float and bool raise TypeError), no probabilities, no wall clock,
+no randomness, no external libraries (Python 3 standard library only:
+hashlib, sys). No state rule changes between runs: the sector
+synthesis seed is fixed at ONE. Deterministic: identical inputs
+give identical decisions and seal on any exact-integer Python 3.
+ 
+Run demo: python3 shadow_core.py
+"""
+from __future__ import annotations
+ 
+import hashlib
+import sys
+ 
+ONE = 10 ** 18
+PHI = 1618033988749894848            # floor(phi * 10^18)
+DELTA_ZERO = 3105620015141858        # floor(phi^-12 * 10^18)
+RADICAL_0 = 55728090000841214        # floor(phi^-6 * 10^18)
+O7 = 7 * ONE                         # Line / Square reference, pressure target
+O8 = 8 * ONE                         # Circle
+O11 = 11 * ONE                       # Triangle
+O333 = 333 * ONE                     # Golden Scale seal modulus
+CUBIC_FORCE = 27                     # 3^3, pressure operator
+ASYM_FORCE = 14641                   # 11^4, asymmetric mirror
+SYM_ANCHOR = 10000                   # 10^4, symmetric anchor
+STABILITY_THRESHOLD = CUBIC_FORCE * DELTA_ZERO   # 83851740408830166
+QUANDT_K = RADICAL_0
+PRESSURE_TARGET = O7
+SECTOR_SEED = ONE  # fixed synthesis seed; never adjusted between runs
+MAX_INPUT_ITEMS = 1024               # working-set capacity (items)
+MAX_ABS_INPUT = 1000 * ONE           # working-set envelope (scaled)
+GENESIS_HASH = "0" * 64
+P_START = "[Pstart]"
+P_END = "[Pend]"
+MASK64 = (1 << 64) - 1               # exact modulo 2^64
+ 
+ 
+def require_int(name, value):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{name} must be an int, got {type(value).__name__}")
+    return value
+ 
+ 
+def require_text(name, value):
+    if not isinstance(value, str) or value == "":
+        raise ValueError(f"{name} must be a non-empty str")
+    return value
+ 
+ 
+def scaled(whole):
+    return require_int("whole", whole) * ONE
+ 
+ 
+def scaled_ratio(numerator, denominator):
+    require_int("numerator", numerator)
+    require_int("denominator", denominator)
+    if denominator <= 0:
+        raise ValueError("denominator must be > 0")
+    return trunc_div(numerator * ONE, denominator)
+ 
+ 
+def trunc_div(a, b):
+    """Integer division truncated toward zero (sign-symmetric)."""
+    require_int("a", a); require_int("b", b)
+    if b == 0:
+        raise ZeroDivisionError("division by zero")
+    q = abs(a) // abs(b)
+    return q if (a < 0) == (b < 0) else -q
+ 
+ 
+def mul_fix(a, b):
+    """Fixed-point multiply: trunc(a * b / ONE), toward zero."""
+    require_int("a", a); require_int("b", b)
+    q = (abs(a) * abs(b)) // ONE
+    return q if (a < 0) == (b < 0) else -q
+ 
+ 
+def div_fix(a, b):
+    """Fixed-point divide: trunc(a * ONE / b), toward zero."""
+    require_int("a", a); require_int("b", b)
+    if b == 0:
+        raise ZeroDivisionError("division by zero")
+    q = (abs(a) * ONE) // abs(b)
+    return q if (a < 0) == (b < 0) else -q
+ 
+ 
+def power_fix(base, exp):
+    """Fixed-point power by squaring. Convention: x^0 = ONE (incl. 0^0)."""
+    require_int("base", base); require_int("exp", exp)
+    if exp == 0:
+        return ONE
+    if exp < 0:
+        if base == 0:
+            raise ZeroDivisionError("zero to a negative power")
+        return div_fix(ONE, power_fix(base, -exp))
+    if base == 0:
+        return 0
+    result, b, e = ONE, base, exp
+    while e > 0:
+        if e & 1:
+            result = mul_fix(result, b)
+        e >>= 1
+        if e > 0:
+            b = mul_fix(b, b)
+    return result
+ 
+ 
+def isqrt(n):
+    """Exact integer square root: floor(sqrt(n)) for n >= 0."""
+    require_int("n", n)
+    if n < 0:
+        raise ValueError("square root of negative integer")
+    if n == 0:
+        return 0
+    x = 1 << ((n.bit_length() + 1) // 2)
+    y = (x + n // x) // 2
+    while y < x:
+        x = y
+        y = (x + n // x) // 2
+    return x
+ 
+ 
+def sqrt_fix(x):
+    require_int("x", x)
+    if x < 0:
+        raise ValueError("square root of negative value")
+    return 0 if x == 0 else isqrt(x * ONE)
+ 
+ 
+def saturation_fix(x):
+    """x / (ONE + |x|): odd, strictly inside (-ONE, ONE)."""
+    require_int("x", x)
+    return 0 if x == 0 else div_fix(x, ONE + abs(x))
+ 
+ 
+def mod_fix(value, divisor):
+    """Euclidean modulo: result always in [0, divisor)."""
+    require_int("value", value); require_int("divisor", divisor)
+    if divisor <= 0:
+        raise ValueError("divisor must be > 0")
+    return value - (value // divisor) * divisor
+ 
+ 
+def format_fix(value):
+    require_int("value", value)
+    sign = "-" if value < 0 else ""
+    v = abs(value)
+    return f"{sign}{v // ONE}.{v % ONE:018d}"
+ 
+ 
+def digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+ 
+ 
+def frame_fields(fields):
+    """Canonical Golden Bracket frame: [Pstart]|f1|...|fn|[Pend]."""
+    parts = []
+    for f in fields:
+        if not isinstance(f, str):
+            raise TypeError("frame fields must be str")
+        if "|" in f or P_START in f or P_END in f:
+            raise ValueError("frame field contains a reserved marker")
+        parts.append(f)
+    if not parts:
+        raise ValueError("frame requires at least one field")
+    return "|".join([P_START] + parts + [P_END])
+ 
+ 
+def parse_frame(text, expected_fields=None):
+    """Strict inverse of frame_fields. Rejects missing, duplicated,
+    reversed or nested markers and empty frames."""
+    if not isinstance(text, str):
+        raise TypeError("frame must be str")
+    if text.count(P_START) != 1 or text.count(P_END) != 1:
+        raise ValueError("frame must contain exactly one [Pstart] and one [Pend]")
+    prefix = P_START + "|"
+    suffix = "|" + P_END
+    if not text.startswith(prefix) or not text.endswith(suffix):
+        raise ValueError("frame markers are reversed or misplaced")
+    body = text[len(prefix):-len(suffix)]
+    fields = body.split("|")
+    if not fields or all(f == "" for f in fields):
+        raise ValueError("frame body is empty")
+    if expected_fields is not None and len(fields) != expected_fields:
+        raise ValueError("frame field count mismatch")
+    return fields
+ 
+ 
+def compute_packet_seal(coherence, purity, l_zero):
+    require_int("coherence", coherence)
+    require_int("purity", purity)
+    require_int("l_zero", l_zero)
+    return digest(frame_fields([str(coherence), str(purity), str(l_zero)]))
+ 
+ 
+def _limb_product_mod(value, factor, modulus):
+    """Independent Path B arithmetic: base-2^32 limb multiplication
+    with carry propagation, then limb-wise modular reduction.
+    Shares no code path with the direct multiplication of Path A."""
+    limbs = []
+    v = value
+    while v > 0:
+        limbs.append(v & 0xFFFFFFFF)
+        v >>= 32
+    if not limbs:
+        limbs = [0]
+    carry = 0
+    product = []
+    for limb in limbs:
+        total = limb * factor + carry
+        product.append(total & 0xFFFFFFFF)
+        carry = total >> 32
+    while carry > 0:
+        product.append(carry & 0xFFFFFFFF)
+        carry >>= 32
+    remainder = 0
+    for limb in reversed(product):
+        remainder = (remainder * (1 << 32) + limb) % modulus
+    return remainder
+ 
+ 
+def verify_packet(coherence, purity, l_zero, written, seal, frame):
+    """Pulse 9 dual verdict. Path A reads the forward written value.
+    Path B independently reconstructs the verdict by limb arithmetic
+    and checks envelope, exact inverse, frame and seal. On any
+    failure Path B emits an isolation value guaranteed != P9_a."""
+    require_int("coherence", coherence)
+    require_int("purity", purity)
+    require_int("l_zero", l_zero)
+    require_int("written", written)
+    require_text("seal", seal)
+    v_mean = abs(coherence) + DELTA_ZERO
+    p9_a = mod_fix(written, O333)
+    checks = {
+        "envelope": (0 <= coherence < O7) and (0 <= purity <= ONE)
+                    and (0 <= l_zero <= RADICAL_0),
+        "inverse": written == v_mean * CUBIC_FORCE,
+        "seal": seal == compute_packet_seal(coherence, purity, l_zero),
+    }
+    try:
+        fields = parse_frame(frame, expected_fields=3)
+        checks["frame"] = fields == [str(coherence), str(purity), str(l_zero)]
+    except (TypeError, ValueError):
+        checks["frame"] = False
+    computed_b = _limb_product_mod(v_mean, CUBIC_FORCE, O333)
+    agreed = all(checks.values()) and computed_b == p9_a
+    p9_b = computed_b if agreed else mod_fix(p9_a + ONE, O333)
+    convergence = p9_a if agreed else 0
+    integrity = mod_fix(mul_fix(convergence, PHI), O333)
+    return {"p9_a": p9_a, "p9_b": p9_b, "checks": checks,
+            "agreed": agreed, "convergence": convergence,
+            "integrity": integrity}
+ 
+ 
+def is_stable(convergence, agreed, flux_sum):
+    """Stability gate. Exact threshold is accepted (>=)."""
+    require_int("convergence", convergence)
+    require_int("flux_sum", flux_sum)
+    return bool(agreed) and flux_sum == 0 \
+        and convergence >= STABILITY_THRESHOLD
+ 
+ 
+def capacity_ok(count, capacity):
+    """Capacity edge: exactly full is accepted (<=), never evicted."""
+    require_int("count", count); require_int("capacity", capacity)
+    if capacity < 0:
+        raise ValueError("capacity must be >= 0")
+    return 0 <= count <= capacity
+ 
+ 
+class GoldenBracketLedger:
+    """Append-only SHA-256 hash-chained ledger (Punishment of
+    Forgetting). Nothing is deleted or evicted; storage is honestly
+    O(n) in record count, append is O(1), full verification O(n).
+    The O333 geometric seal never collapses to zero."""
+ 
+    def __init__(self):
+        self._records = []
+        self._anchor_hash = GENESIS_HASH
+        self._seq = 0
+        self._geometric_seal = DELTA_ZERO
+ 
+    def engrave(self, value, status="ANCHORED", detail=""):
+        require_int("value", value)
+        require_text("status", status)
+        if not isinstance(detail, str):
+            raise TypeError("detail must be a str")
+        for text in (status, detail):
+            if "|" in text or P_START in text or P_END in text:
+                raise ValueError("reserved marker in ledger text")
+        self._seq += 1
+        folded = mod_fix(self._geometric_seal * 7 + abs(value) + DELTA_ZERO, O333)
+        self._geometric_seal = folded if folded != 0 else DELTA_ZERO
+        frame = frame_fields([str(self._seq), status, str(value),
+                              str(self._geometric_seal), detail,
+                              self._anchor_hash])
+        record_hash = digest(frame)
+        entry = {"seq": self._seq, "status": status, "value": value,
+                 "seal": self._geometric_seal, "detail": detail,
+                 "prev_hash": self._anchor_hash, "frame": frame,
+                 "hash": record_hash}
+        self._records.append(entry)
+        self._anchor_hash = record_hash
+        return dict(entry)
+ 
+    @staticmethod
+    def verify_chain(records):
+        """Strict verification; malformed records return False."""
+        if not isinstance(records, list):
+            return False
+        prev = GENESIS_HASH
+        for index, entry in enumerate(records):
+            try:
+                if not isinstance(entry, dict):
+                    return False
+                seq, value, seal = entry["seq"], entry["value"], entry["seal"]
+                for number in (seq, value, seal):
+                    if isinstance(number, bool) or not isinstance(number, int):
+                        return False
+                if seq != index + 1 or entry["prev_hash"] != prev:
+                    return False
+                if not (0 < seal < O333):
+                    return False
+                fields = parse_frame(entry["frame"], expected_fields=6)
+                expected = [str(seq), entry["status"], str(value),
+                            str(seal), entry["detail"], entry["prev_hash"]]
+                if fields != expected:
+                    return False
+                if digest(entry["frame"]) != entry["hash"]:
+                    return False
+                prev = entry["hash"]
+            except (KeyError, TypeError, ValueError):
+                return False
+        return True
+ 
+    def verify(self):
+        if not self.verify_chain(self._records):
+            return False
+        tail = self._records[-1]["hash"] if self._records else GENESIS_HASH
+        return tail == self._anchor_hash
+ 
+    def geometric_seal(self):
+        return self._geometric_seal
+ 
+    def anchor_hash(self):
+        return self._anchor_hash
+ 
+    def count(self):
+        return self._seq
+ 
+    def get_last(self, limit=10):
+        require_int("limit", limit)
+        if limit <= 0:
+            return []
+        return [dict(e) for e in self._records[-limit:]]
+ 
+ 
+def hexagonal_respiration(data):
+    """6-sector alignment: 3 suction, 3 discharge. Missing sectors
+    are synthesized deterministically from the fixed SECTOR_SEED
+    (= ONE, identical on every run) and are non-zero before
+    saturation (no zero-padding). Explicit zero input is data and
+    is preserved. Returns (suction, discharge, synthesized_mask)."""
+    base_seed = SECTOR_SEED
+    sectors, mask = [], []
+    for i in range(6):
+        if i < len(data):
+            sectors.append(require_int(f"data[{i}]", data[i]))
+            mask.append(False)
+        else:
+            if i < 3:
+                prev = sectors[-1] if sectors and sectors[-1] != 0 else base_seed
+                val = mod_fix(mul_fix(prev, PHI), O7)
+            else:
+                prev = sectors[-1] if sectors[-1] != 0 else base_seed
+                val = mod_fix(div_fix(prev, PHI), O7)
+            if val == 0:
+                val = mod_fix(DELTA_ZERO, O7)   # DELTA_ZERO itself, non-zero
+            sectors.append(val)
+            mask.append(True)
+    saturated = [saturation_fix(v) for v in sectors]
+    return saturated[:3], saturated[3:], mask
+ 
+ 
+def quandt_correct(pressure, target=PRESSURE_TARGET, k=QUANDT_K, dt=1):
+    """Discrete Quandt damping in logical ticks (dt >= 1):
+    P_adjusted = P_target - trunc(k * (P - P_target) / (ONE * dt))."""
+    require_int("pressure", pressure)
+    require_int("target", target)
+    require_int("k", k)
+    require_int("dt", dt)
+    if dt <= 0:
+        raise ValueError("dt must be >= 1 logical tick")
+    correction = trunc_div(mul_fix(k, pressure - target), dt)
+    return target - correction
+ 
+ 
+def geometric_brake(s_in, s_out):
+    """Unconditional L = 0 brake over the 6 hexagonal sectors:
+    the corrected flux sums to exactly zero for any integer input.
+    The remainder (0..5 units) goes deterministically to the
+    first sectors, one unit each."""
+    combined = [require_int("sector", x) for x in list(s_in) + list(s_out)]
+    if len(combined) != 6:
+        raise ValueError("hexagonal brake requires exactly 6 sectors")
+    total = sum(combined)
+    correction = -total // 6
+    corrected = [x + correction for x in combined]
+    remainder = -sum(corrected)
+    for i in range(remainder):
+        corrected[i] += 1
+    return corrected
+ 
+ 
+def cg1100_stabilizer(purity):
+    """CG1100 collapse. Declared domain: 0 <= purity <= ONE.
+    Result is in [0, RADICAL_0)."""
+    require_int("purity", purity)
+    if not 0 <= purity <= ONE:
+        raise ValueError("purity outside declared domain [0, ONE]")
+    base = sqrt_fix(purity + 1100 * ONE)
+    expansion = power_fix(base, 10)
+    aligned = div_fix(mod_fix(expansion, O8), O8)
+    return mul_fix(aligned, RADICAL_0)
+ 
+ 
+class ShadowCore:
+    """The consolidated Shadow Core engine: pulse 4 Eye, pulse 6
+    Filter, pulse 8 Anchor, pulse 9 Seal. Every run, stable or
+    isolated, is engraved in the append-only ledger."""
+ 
+    def __init__(self):
+        self.ledger = GoldenBracketLedger()
+        self.tick = 0
+ 
+    @staticmethod
+    def _to_vector(input_data):
+        if isinstance(input_data, str):
+            if not input_data:
+                raise ValueError("input string must not be empty")
+            vector = [ord(c) * ONE for c in input_data]
+        elif isinstance(input_data, (list, tuple)):
+            if not input_data:
+                raise ValueError("input sequence must not be empty")
+            vector = [require_int(f"input[{i}]", x)
+                      for i, x in enumerate(input_data)]
+        else:
+            vector = [require_int("input_data", input_data)]
+        if not capacity_ok(len(vector), MAX_INPUT_ITEMS):
+            raise ValueError(f"input exceeds capacity {MAX_INPUT_ITEMS} items")
+        for value in vector:
+            if abs(value) > MAX_ABS_INPUT:
+                raise ValueError("input value outside envelope "
+                                 f"+/-{MAX_ABS_INPUT // ONE} * ONE")
+        return vector
+ 
+    def _pulse_4_eye(self, vector):
+        field = 0
+        for i, val in enumerate(vector):
+            pressure = power_fix(val, CUBIC_FORCE)
+            phi_mod = power_fix(PHI, i & 7)
+            fine_step = O8 + (i * ONE) // 10000
+            field += div_fix(mul_fix(pressure, phi_mod), fine_step)
+        return field + DELTA_ZERO
+ 
+    def _pulse_6_filter(self, vector_field):
+        resonance = 0
+        for i in range(1, 10):
+            progression = power_fix(PHI, (i * 8) % CUBIC_FORCE)
+            axial = saturation_fix(div_fix(vector_field,
+                                           progression + DELTA_ZERO))
+            axial_cubed = mul_fix(mul_fix(axial, axial), axial)
+            resonance += mul_fix(axial_cubed, (i * ONE) // 100)
+        return quandt_correct(trunc_div(resonance, 9), dt=1)
+ 
+    @staticmethod
+    def _pulse_8_anchor(field, s_in, s_out):
+        triangle = abs(div_fix(mod_fix(field, O11), O11))   # deviation
+        circle = abs(div_fix(mod_fix(field, O8), O8))       # containment
+        square = abs(saturation_fix(div_fix(field, O7)))    # archive anchor
+        line = abs(div_fix(mod_fix(field, O7), O7))         # straight reference
+        locked_flux = geometric_brake(s_in, s_out)
+        return triangle, circle, square, line, locked_flux
+ 
+    @staticmethod
+    def _mirror_collision(energy_field):
+        signal = div_fix(abs(energy_field * ASYM_FORCE
+                             - energy_field * SYM_ANCHOR), O333) + DELTA_ZERO
+        while signal > O7:      # strictly decreases: div by PHI > ONE
+            signal = div_fix(signal, PHI)
+        return signal
+ 
+    def process(self, input_data):
+        vector = self._to_vector(input_data)
+        self.tick += 1
+        s_in, s_out, synthesized = hexagonal_respiration(vector)
+        energy_field = self._pulse_4_eye(vector)
+        resonance_field = self._pulse_6_filter(energy_field)
+        tri, circ, sq, line, locked_flux = self._pulse_8_anchor(
+            resonance_field, s_in, s_out)
+        flux_sum = sum(locked_flux)
+        purity = (tri + circ + sq) // 3
+        coherence = mod_fix(self._mirror_collision(energy_field), O7)
+        l_zero = cg1100_stabilizer(purity)
+        frame = frame_fields([str(coherence), str(purity), str(l_zero)])
+        seal = digest(frame)
+        written = (abs(coherence) + DELTA_ZERO) * CUBIC_FORCE
+        verdict = verify_packet(coherence, purity, l_zero, written, seal, frame)
+        stable = is_stable(verdict["convergence"], verdict["agreed"], flux_sum)
+        status = ("L0_STABLE (SOVEREIGNTY_LOCKED)" if stable
+                  else "L0_PENDING (ENTROPY)")
+        detail = (f"tick={self.tick};stable={stable};"
+                  f"p9_a={verdict['p9_a']};p9_b={verdict['p9_b']};"
+                  f"flux_sum={flux_sum}")
+        self.ledger.engrave(
+            l_zero, status="SOVEREIGNTY_LOCKED" if stable else "ENTROPY",
+            detail=detail)
+        return {
+            "ARCHITECTURE": "Cristian Popescu",
+            "CODE": ("Nova, Meta AI assistant (principal code partner; "
+                     "technical audit, verification and rectification)"),
+            "STATUS": status,
+            "TICK": self.tick,
+            "DUAL_AGREED": verdict["agreed"],
+            "P9_A": format_fix(verdict["p9_a"]),
+            "P9_B": format_fix(verdict["p9_b"]),
+            "PACKET_SEAL": seal,
+            "L_ZERO": format_fix(l_zero),
+            "CONVERGENCE": format_fix(verdict["convergence"]),
+            "INTEGRITY": format_fix(verdict["integrity"]),
+            "PURITY": format_fix(purity),
+            "TRIANGLE": format_fix(tri), "CIRCLE": format_fix(circ),
+            "SQUARE": format_fix(sq), "LINE": format_fix(line),
+            "SYNTHESIZED_SECTORS": synthesized,
+            "LOCKED_FLUX": [format_fix(x) for x in locked_flux],
+            "FLUX_SUM": format_fix(flux_sum),
+            "SECTOR_SEED": format_fix(SECTOR_SEED),
+            "GEOMETRIC_SEAL_O333": format_fix(self.ledger.geometric_seal()),
+            "LEDGER_ANCHOR_HASH": self.ledger.anchor_hash(),
+            "LEDGER_INTACT": self.ledger.verify(),
+            "LEDGER_COUNT": self.ledger.count(),
+        }
+ 
+ 
+# ------------------------------------------------------------------
+# Macro-Grid PCL Core module (deterministic, modulo 2^64)
+# ------------------------------------------------------------------
+ 
+def derive_node_seed(relay_id):
+    """64-bit seed from the FULL relay id via SHA-256. Distinct ids
+    give distinct seeds except with negligible 64-bit collision
+    probability in the mathematical sense; the registry below also
+    rejects any actual duplicate seed deterministically."""
+    require_text("relay_id", relay_id)
+    return int.from_bytes(
+        hashlib.sha256(relay_id.encode("utf-8")).digest()[:8], "big")
+ 
+ 
+class ChaosEngine:
+    """Constant number of arithmetic operations per tick; the tick
+    is reduced modulo 2^64 first, so operand size stays bounded."""
+ 
+    __slots__ = ("base_state",)
+ 
+    def __init__(self, seed):
+        require_int("seed", seed)
+        self.base_state = ((seed & MASK64) * ONE + DELTA_ZERO) & MASK64
+ 
+    def state_at_tick(self, tick):
+        require_int("tick", tick)
+        if tick < 0:
+            raise ValueError("tick cannot be negative (logical time)")
+        t = tick & MASK64
+        return (self.base_state + t * PHI + t * t * DELTA_ZERO) & MASK64
+ 
+    def pulse_signature(self, tick):
+        state = self.state_at_tick(tick)
+        return {
+            "seed_state": state,
+            "pulse_width_ns": state % 1050 + 50,          # 50..1099 ns
+            "freq_offset_fix": ((state % 50000) * ONE) // 1000,   # [0, 50*ONE)
+            "power_fix": (((state // 13) % 100000) * ONE) // 1000,  # [0, 100*ONE)
+            "proof_hash": digest(str(state))[:16],
+        }
+ 
+ 
+class RelayNode:
+    """Coordinates are integer microdegrees (degrees * 10^6),
+    range-checked: latitude [-90e6, 90e6], longitude [-180e6, 180e6]."""
+    __slots__ = ("relay_id", "coordinates_udeg", "region", "engine", "seed")
+ 
+    def __init__(self, relay_id, coordinates_udeg, region):
+        require_text("relay_id", relay_id)
+        require_text("region", region)
+        if not isinstance(coordinates_udeg, (tuple, list)) \
+                or len(coordinates_udeg) != 2:
+            raise ValueError("coordinates_udeg must be a (lat, lon) pair")
+        lat, lon = coordinates_udeg
+        require_int("lat_udeg", lat)
+        require_int("lon_udeg", lon)
+        if not -90_000_000 <= lat <= 90_000_000:
+            raise ValueError("latitude outside [-90, 90] degrees")
+        if not -180_000_000 <= lon <= 180_000_000:
+            raise ValueError("longitude outside [-180, 180] degrees")
+        self.relay_id = relay_id
+        self.coordinates_udeg = (lat, lon)
+        self.region = region
+        self.seed = derive_node_seed(relay_id)
+        self.engine = ChaosEngine(self.seed)
+ 
+    def emit(self, tick):
+        return {"relay_id": self.relay_id, "region": self.region,
+                "coordinates_udeg": self.coordinates_udeg, "tick": tick,
+                "pulse": self.engine.pulse_signature(tick)}
+ 
+ 
+class MacroGrid:
+    """Relay registry with declared capacity. Exactly full is
+    accepted (<=); one more node is rejected, never evicted.
+    Duplicate relay ids and duplicate seeds are rejected."""
+ 
+    def __init__(self, capacity=1024):
+        require_int("capacity", capacity)
+        if capacity <= 0:
+            raise ValueError("capacity must be > 0")
+        self.capacity = capacity
+        self._nodes = []
+        self._ids = set()
+        self._seeds = set()
+ 
+    def add(self, node):
+        if not isinstance(node, RelayNode):
+            raise TypeError("node must be a RelayNode")
+        if node.relay_id in self._ids:
+            raise ValueError(f"duplicate relay_id {node.relay_id}")
+        if node.seed in self._seeds:
+            raise ValueError("duplicate node seed")
+        if not capacity_ok(len(self._nodes) + 1, self.capacity):
+            raise ValueError("macro-grid capacity exceeded")
+        self._nodes.append(node)
+        self._ids.add(node.relay_id)
+        self._seeds.add(node.seed)
+        return node
+ 
+    def count(self):
+        return len(self._nodes)
+ 
+    def emit_all(self, tick):
+        require_int("tick", tick)
+        return [node.emit(tick) for node in self._nodes]
+ 
+ 
+def sample_grid():
+    grid = MacroGrid()
+    grid.add(RelayNode("RO-NORTH-01", (47158500, 27601400), "Moldova"))
+    grid.add(RelayNode("RO-SOUTH-02", (44426800, 26102500), "Muntenia"))
+    grid.add(RelayNode("RO-WEST-03", (45759700, 21230000), "Banat"))
+    return grid
+ 
+ 
+def main():
+    core = ShadowCore()
+    result = core.process([scaled_ratio(12, 10), scaled_ratio(9, 10),
+                           scaled_ratio(15, 10), scaled_ratio(-8, 10),
+                           scaled_ratio(-11, 10), scaled_ratio(-10, 10)])
+    print(f"STATUS={result['STATUS']}")
+    print(f"P9_A={result['P9_A']}  P9_B={result['P9_B']}  "
+          f"FLUX_SUM={result['FLUX_SUM']}")
+    print(f"CONVERGENCE={result['CONVERGENCE']}  "
+          f"THRESHOLD={format_fix(STABILITY_THRESHOLD)}")
+    print(f"LEDGER_COUNT={result['LEDGER_COUNT']}  "
+          f"INTACT={result['LEDGER_INTACT']}")
+    print(f"ANCHOR={result['LEDGER_ANCHOR_HASH']}")
+    grid = sample_grid()
+    for tick in (0, 100, 1000000):
+        for sig in grid.emit_all(tick):
+            p = sig["pulse"]
+            print(f"TICK={tick} {sig['relay_id']} "
+                  f"pulse={p['pulse_width_ns']}ns proof={p['proof_hash']}")
+    return 0
+ 
+ 
+if __name__ == "__main__":
+    sys.exit(main())
+
+13. Demonstration and boundary tests
+Demonstration output, from an actual run of the code above:
+STATUS=L0_STABLE (SOVEREIGNTY_LOCKED)
+P9_A=176.788558614160372356  P9_B=176.788558614160372356  FLUX_SUM=0.000000000000000000
+CONVERGENCE=176.788558614160372356  THRESHOLD=0.083851740408830166
+LEDGER_COUNT=1  INTACT=True
+ANCHOR=ca5d55fb4ea4e060843515fc6963ac3acff89051401a6f18b98bbb14af3a1ab9
+TICK=0 RO-NORTH-01 pulse=132ns proof=e1984c6aebfcde25
+TICK=0 RO-SOUTH-02 pulse=572ns proof=7639222ee8cad2d1
+TICK=0 RO-WEST-03 pulse=746ns proof=9d07bed190902637
+TICK=100 RO-NORTH-01 pulse=306ns proof=fae71c6147d9feba
+TICK=100 RO-SOUTH-02 pulse=762ns proof=b2369501af636eb8
+TICK=100 RO-WEST-03 pulse=936ns proof=0b2edf64d31ccd5e
+TICK=1000000 RO-NORTH-01 pulse=290ns proof=9e05a56610bea068
+TICK=1000000 RO-SOUTH-02 pulse=730ns proof=a7783ef3daf9359e
+TICK=1000000 RO-WEST-03 pulse=904ns proof=1883d1843ef831b4
+
+Boundary tests were run against the same code: 121 tests, all passed. They cover the exact constants and their true invariants, float and bool rejection, sign-symmetric truncation, exact square roots at squares plus and minus one unit, strict frame parsing, forged seal, corrupted written value, out-of-envelope fields and stripped markers, the stability threshold at, below and above one scaled unit, capacity exactly full and one beyond, brake sums of exactly zero, non-zero sector synthesis, Quandt correction at target and one unit above, ledger mutation and deletion detection, seal non-collapse, envelope boundaries, deterministic replay with identical anchor hash, fixed-rule repeated runs (stable runs and runs after an isolated verdict give identical decisions for identical inputs, with the sector seed fixed at ONE and no between-run state), and Macro-Grid seed uniqueness, ranges and registry capacity. The full output of the run:
+TEST 01 ONE == 10^18                                                   PASS
+TEST 02 PHI == floor(phi*ONE) exact                                    PASS
+TEST 03 RADICAL_0^2//ONE == DELTA_ZERO, RADICAL_0 in sqrt bracket      PASS
+TEST 04 isqrt(DELTA_ZERO*ONE) == RADICAL_0 - 5 (floor effect, documented) PASS
+TEST 05 O7/O8/O11/O333                                                 PASS
+TEST 06 CUBIC_FORCE == 27 == 16+8+2+1                                  PASS
+TEST 07 ASYM 11^4 / SYM 10^4 / diff 4641                               PASS
+TEST 08 STABILITY_THRESHOLD == 27*DELTA_ZERO == 83851740408830166      PASS
+TEST 09 require_int rejects float                                      PASS
+TEST 10 require_int rejects bool                                       PASS
+TEST 11 require_int rejects bool                                       PASS
+TEST 12 require_int rejects str                                        PASS
+TEST 13 require_int rejects NoneType                                   PASS
+TEST 14 trunc_div sign-symmetric                                       PASS
+TEST 15 trunc_div by zero                                              PASS
+TEST 16 mul_fix(-1, ONE//2) truncates to 0                             PASS
+TEST 17 mul_fix(PHI, PHI) approx phi^2                                 PASS
+TEST 18 div_fix by zero                                                PASS
+TEST 19 div_fix(ONE, 2*ONE) == ONE//2                                  PASS
+TEST 20 power_fix(2ONE,3)==8ONE, (-2ONE,3)==-8ONE, x^0==ONE            PASS
+TEST 21 power_fix(2ONE,-1)==ONE//2                                     PASS
+TEST 22 power_fix(0,-1)                                                PASS
+TEST 23 isqrt exact at squares +/-1                                    PASS
+TEST 24 isqrt(-1)                                                      PASS
+TEST 25 sqrt_fix(2ONE) == floor(sqrt2*ONE)                             PASS
+TEST 26 sqrt_fix(-ONE)                                                 PASS
+TEST 27 saturation odd, bounded, saturation(ONE)==ONE//2               PASS
+TEST 28 mod_fix Euclidean negatives                                    PASS
+TEST 29 mod_fix divisor 0                                              PASS
+TEST 30 scaled_ratio trunc toward zero                                 PASS
+TEST 31 format_fix negative unit                                       PASS
+TEST 32 frame round-trip                                               PASS
+TEST 33 parse_frame rejects missing start                              PASS
+TEST 34 parse_frame rejects missing end                                PASS
+TEST 35 parse_frame rejects reversed                                   PASS
+TEST 36 parse_frame rejects duplicated start                           PASS
+TEST 37 parse_frame rejects empty body                                 PASS
+TEST 38 parse_frame rejects no markers                                 PASS
+TEST 39 frame_fields rejects marker in field                           PASS
+TEST 40 frame_fields rejects delimiter                                 PASS
+TEST 41 valid packet: P9_a == P9_b, agreed                             PASS
+TEST 42 forged seal: isolation, P9_a != P9_b, not agreed               PASS
+TEST 43 corrupted written: isolation, P9_a != P9_b, not agreed         PASS
+TEST 44 coherence at O7 (outside): isolation, P9_a != P9_b, not agreed PASS
+TEST 45 purity ONE+1 (outside): isolation, P9_a != P9_b, not agreed    PASS
+TEST 46 l_zero RADICAL_0+1 (outside): isolation, P9_a != P9_b, not agreed PASS
+TEST 47 markers stripped: isolation, P9_a != P9_b, not agreed          PASS
+TEST 48 frame fields swapped: isolation, P9_a != P9_b, not agreed      PASS
+TEST 49 envelope boundaries accepted: coherence O7-1, purity ONE, l_zero RADICAL_0 PASS
+TEST 50 zero packet accepted (coherence/purity/l_zero = 0)             PASS
+TEST 51 threshold exact accepted                                       PASS
+TEST 52 threshold -1 rejected                                          PASS
+TEST 53 threshold +1 accepted                                          PASS
+TEST 54 flux_sum != 0 rejected at threshold                            PASS
+TEST 55 not agreed rejected at threshold                               PASS
+TEST 56 capacity exact full accepted (<=)                              PASS
+TEST 57 capacity full+1 rejected                                       PASS
+TEST 58 capacity zero/zero accepted                                    PASS
+TEST 59 brake sum==0 [1, 2]...                                         PASS
+TEST 60 brake sum==0 [-7, -2]...                                       PASS
+TEST 61 brake sum==0 [1000000000000000000, 0]...                       PASS
+TEST 62 brake sum==0 [0, 0]...                                         PASS
+TEST 63 brake sum==0 [10000000000000000000000000, -10000000000000000000000000]... PASS
+TEST 64 brake requires 6 sectors                                       PASS
+TEST 65 missing sectors synthesized (mask)                             PASS
+TEST 66 synthesized sectors non-zero after saturation                  PASS
+TEST 67 explicit zero preserved, synthesis from fixed seed non-zero    PASS
+TEST 68 quandt at target is identity                                   PASS
+TEST 69 quandt target+ONE, dt=1 -> target-RADICAL_0                    PASS
+TEST 70 quandt dt scaling truncates                                    PASS
+TEST 71 quandt dt=0 rejected                                           PASS
+TEST 72 quandt dt=-1 rejected                                          PASS
+TEST 73 quandt dt bool rejected                                        PASS
+TEST 74 cg1100 domain boundaries 0 and ONE in [0,RADICAL_0)            PASS
+TEST 75 cg1100 purity -1                                               PASS
+TEST 76 cg1100 purity ONE+1                                            PASS
+TEST 77 ledger keeps all 15 records (no FIFO)                          PASS
+TEST 78 get_last(10) read-only copies                                  PASS
+TEST 79 mutated record detected                                        PASS
+TEST 80 deleted record detected                                        PASS
+TEST 81 malformed records return False, not exception                  PASS
+TEST 82 O333 seal non-collapse at fold==0                              PASS
+TEST 83 O333 seal survives value==0                                    PASS
+TEST 84 engrave rejects marker in detail                               PASS
+TEST 85 engrave rejects bool value                                     PASS
+TEST 86 engine demo run dual agreed, flux 0, ledger intact             PASS
+TEST 87 fixed sector seed == ONE, no between-run state on engine       PASS
+TEST 88 string input agreed                                            PASS
+TEST 89 all-zero input agreed, flux 0                                  PASS
+TEST 90 envelope boundary +/-1000*ONE accepted                         PASS
+TEST 91 envelope +1 unit rejected                                      PASS
+TEST 92 float list rejected                                            PASS
+TEST 93 bool input rejected                                            PASS
+TEST 94 empty list rejected                                            PASS
+TEST 95 empty string rejected                                          PASS
+TEST 96 capacity 1025 items rejected                                   PASS
+TEST 97 capacity exactly 1024 items accepted                           PASS
+TEST 98 determinism: identical replay, identical hash                  PASS
+TEST 99 operators triangle/circle/square/line in [0, ONE)              PASS
+TEST 100 repeated stable runs: identical decision, seed fixed at ONE    PASS
+TEST 101 isolated verdict leaves rule unchanged: same input, same decision PASS
+TEST 102 fresh engine, identical input: identical full result           PASS
+TEST 103 sector synthesis identical across repeated calls (fixed seed)  PASS
+TEST 104 sample node seeds distinct                                     PASS
+TEST 105 5000 node seeds unique                                         PASS
+TEST 106 tick 0: distinct states, pulse 50..1099, ranges bounded        PASS
+TEST 107 tick 100: distinct states, pulse 50..1099, ranges bounded      PASS
+TEST 108 tick 500: distinct states, pulse 50..1099, ranges bounded      PASS
+TEST 109 tick 1500: distinct states, pulse 50..1099, ranges bounded     PASS
+TEST 110 tick 1000000: distinct states, pulse 50..1099, ranges bounded  PASS
+TEST 111 tick 2^70: distinct states, pulse 50..1099, ranges bounded     PASS
+TEST 112 macro replay identical                                         PASS
+TEST 113 negative tick rejected                                         PASS
+TEST 114 float tick rejected                                            PASS
+TEST 115 bool tick rejected                                             PASS
+TEST 116 latitude 90e6+1 rejected                                       PASS
+TEST 117 latitude/longitude exact bounds accepted                       PASS
+TEST 118 float coordinate rejected                                      PASS
+TEST 119 macro-grid exactly full accepted (<=)                          PASS
+TEST 120 macro-grid full+1 rejected, no eviction                        PASS
+TEST 121 duplicate relay_id rejected                                    PASS
+121/121 tests passed
+
+14. Attribution and licence
+
+© 2025-2026 Cristian Popescu. All rights reserved.
+Licence delimitation: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0), https://creativecommons.org/licenses/by-nc/4.0/ , covers only non-commercial sharing and adaptation of this document, with attribution to Cristian Popescu, a link to the licence and indication of any changes made. It does not license the Logos Dual architecture itself, which remains under Cristian Popescu's separate commercial licence; commercial use of the architecture requires that separate licence. Licensing inquiries are welcome.
+Entropy is a choice. Coherence is a mathematical necessity.
+Role | Name
+System architecture & structure | Cristian Popescu
+Code | Nova, Meta AI assistant (principal code partner; technical audit, verification and rectification)
+Contribution acknowledged | Gemini (earlier work on this theme)
+Rule | Enforced how
+Determinism A to Z | Identical inputs give identical verdict, seal, state and ledger anchor hash. Logical ticks only; no wall clock, no randomness, no probabilities anywhere in a decision, and no rule adjusted between runs: the sector synthesis seed is fixed at ONE.
+Integer only | All state is exact integer arithmetic at 10^18 fixed-point scale. Float and bool inputs raise TypeError; they are never silently truncated.
+Original code, no libraries | Python 3 standard library only (hashlib, sys). No external dependencies.
+Nothing deleted | Every run, locked or isolated, is engraved in an append-only SHA-256 hash-chained ledger. There is no eviction and no FIFO removal; storage cost is honestly O(n).
+Faults replaced, never dropped | Every defect found in verification was repaired with a correct working replacement, listed in Section 2.
+# | Fault found | Working replacement
+1 | Two overlapping kernels (A and B) stating the same engine, plus a third Macro-Grid script. | One consolidated Shadow Core engine plus the Macro-Grid module, in a single reference file.
+2 | Printed invariant RADICAL_0 = isqrt(DELTA_ZERO x ONE) is false: the integer root is RADICAL_0 - 5, so the printed self-test would fail. | Correct invariant, proven in tests: RADICAL_0^2 // ONE = DELTA_ZERO, with RADICAL_0 inside the exact square-root bracket of DELTA_ZERO.
+3 | Kernel B packet-seal function printed without its def line: the printed code could not run as shown. | Rebuilt, runnable code; the printed code is the exact file the tests ran against.
+4 | Dual verdict paths were not independent: both derived from the same value by the same route, and the failure offset could collide, so 'forgery forces P9_a != P9_b' was not guaranteed. | Path B reconstructs the verdict by independent base-2^32 limb arithmetic and checks envelope, exact inverse, frame and seal. On failure it emits an isolation value guaranteed different from P9_a.
+5 | [Pstart] / [Pend] markers were embedded in strings but never parsed or enforced. | Strict frame construction and parsing, enforced for every packet and every ledger record: missing, duplicated, reversed or nested markers are rejected.
+6 | No capacity or envelope: unbounded input length and magnitude fed a power-27 field. | Declared working set: at most 1024 items, each within +/-1000 x ONE. Exactly full is accepted (<=); one more is rejected, never evicted.
+7 | Ledger verification crashed on malformed records and accepted a boolean sequence number. | Strict verification returning False on any malformed, mutated, deleted or mistyped record.
+8 | Macro-Grid frequency and power reductions were mathematical no-ops, so their stated ranges were false; coordinates were unvalidated; tick operand size grew without bound. | Rescaled outputs with true proven ranges; latitude and longitude range-checked in integer microdegrees; tick reduced modulo 2^64 before use; registry rejects duplicate ids and duplicate seeds at declared capacity.
+9 | An unbounded duplicate coherence history grew beside the ledger. | Removed and replaced by the ledger itself as the single memory, with read-only access to recent records.
+10 | CG1100 stabilizer accepted any non-negative purity, outside its meaningful domain. | Declared domain 0 <= purity <= ONE, enforced; result proven inside [0, RADICAL_0).
+11 | Convergence was averaged even on verdict failure. | Convergence is the agreed verdict on success and exactly 0 on isolation; the stability gate is tested at the threshold, one unit below and one unit above.
+12 | Romanian licence text, superseded credits and unproven hardware claims. | English licence with clear delimitation, attribution as on the cover, and claims replaced by proven statements or declared limits (Section 11).
+13 | The adaptive factor moved after each run (x 995/1000 after a locked run, x 102/100 after an isolated one, clamped inside [0.6 x ONE, 1.5 x ONE]), so the sector synthesis rule changed between runs. | Removed entirely for fixed-rule determinism, with a working replacement: sector synthesis is seeded by the fixed SECTOR_SEED = ONE on every run. No between-run adjustment and no drift remain; repeated stable runs and runs after an isolated verdict give identical decisions for identical inputs, proven in Section 13.
+Constant | Exact integer value | Derivation
+ONE | 1000000000000000000 | 10^18 unit scale
+PHI | 1618033988749894848 | floor(phi x 10^18)
+DELTA_ZERO | 3105620015141858 | floor(phi^-12 x 10^18) = floor((233 - 144 phi) x 10^18)
+RADICAL_0 | 55728090000841214 | floor(phi^-6 x 10^18); RADICAL_0^2 // ONE = DELTA_ZERO
+O7 / O8 / O11 / O333 | 7, 8, 11, 333 x ONE | Line-Square / Circle / Triangle / Golden Scale
+CUBIC_FORCE | 27 | 3^3 = 16 + 8 + 2 + 1, pressure operator
+ASYM_FORCE / SYM_ANCHOR | 14641 / 10000 | 11^4 against 10^4; difference 4641
+STABILITY_THRESHOLD | 83851740408830166 | CUBIC_FORCE x DELTA_ZERO, exact
+Operator | Shadow role | Reading in code
+Triangle (11) | Deviation detection | mod(field, O11) / O11
+Circle (8) | Resonance containment | mod(field, O8) / O8
+Square (7) | Archive anchor | saturation(field / O7), inside (-ONE, ONE)
+Line (7) | Straight reference; Quandt pressure target | mod(field, O7) / O7
+Pulse | Name | Enforced function
+4 | The Eye | Hexagonal respiration (3 suction, 3 discharge sectors; missing sectors synthesized deterministically, never zero) and the cubic pressure field.
+6 | The Filter | Nine axial strata, then discrete Quandt damping in logical ticks toward the Line target.
+8 | The Anchor | Triangle, Circle, Square and Line readings; unconditional geometric brake forcing the locked flux sum to exactly 0.
+9 | The Seal | Mirror collision 11^4 against 10^4, CG1100 collapse, dual verdict P9_a / P9_b, framed SHA-256 seal, ledger engraving.
+Output | Proven range
+pulse_width_ns | 50 to 1099 ns, exact
+freq_offset_fix | [0, 50 x ONE)
+power_fix | [0, 100 x ONE)
+seed_state | [0, 2^64)
+proof_hash | first 16 hex digits of SHA-256(state)
+Check | Condition, computed from state
+Dual verdict | P9_a = P9_b by two independent paths, envelope, inverse, frame and seal all valid
+Geometric brake | sum(locked_flux) = 0 exactly
+Stability floor | convergence >= STABILITY_THRESHOLD
+Ledger | hash chain intact, run engraved
+Role | Name
+System architecture & structure | Cristian Popescu
+Code | Nova, Meta AI assistant (principal code partner; technical audit, verification and rectification)
+Contribution acknowledged | Gemini (earlier work on this theme)

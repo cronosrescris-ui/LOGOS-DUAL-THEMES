@@ -1,0 +1,38 @@
+TEST 01 perfect packet accepted to ROULETTE                  PASS
+TEST 02 10 percent deviation goes to CALENDAR                PASS
+TEST 03 50 percent deviation goes to QUARANTINE              PASS
+TEST 04 exact warn boundary 105/100 still ROULETTE           PASS
+TEST 05 one scaled unit above warn goes to CALENDAR          PASS
+TEST 06 exact block boundary 125/100 still CALENDAR          PASS
+TEST 07 one scaled unit above block goes to QUARANTINE       PASS
+TEST 08 exact lower block boundary 75/100 still CALENDAR     PASS
+TEST 09 one scaled unit below lower block QUARANTINE         PASS
+TEST 10 zero target quarantined, deviation undefined         PASS
+TEST 11 negative value quarantined                           PASS
+TEST 12 zero value quarantined                               PASS
+TEST 13 floating point input rejected with TypeError         PASS
+TEST 14 boolean input rejected with TypeError                PASS
+TEST 15 duplicate packet_id rejected as replay               PASS
+TEST 16 forged envelope: Path A true, Path B false           PASS
+TEST 17 forged seal: Path A true, Path B false               PASS
+TEST 18 unpinned Calendar packet cannot revive               PASS
+TEST 19 pinned Calendar packet revives to ROULETTE           PASS
+TEST 20 second revive refused                                PASS
+TEST 21 Quarantine packet cannot revive                      PASS
+TEST 22 unknown packet cannot revive                         PASS
+TEST 23 release refused when correction still warns          PASS
+TEST 24 release granted for corrected revision               PASS
+TEST 25 history preserved across release                     PASS
+TEST 26 release refused outside Quarantine                   PASS
+TEST 27 ledger chain verifies                                PASS
+TEST 28 mutated ledger record detected                       PASS
+TEST 29 deleted ledger record detected                       PASS
+TEST 30 determinism: identical ledger hash on replay         PASS
+TEST 31 determinism: identical ledger, record for record     PASS
+TEST 32 configuration recorded as ledger record 1            PASS
+TEST 33 logical sequence numbers, no wall clock              PASS
+--------------------------------------------------------------------
+33/33 tests passed
+ledger records: 24
+ledger verified: True
+ledger hash: 95a2abc200846cd984278b144394a6a4fc6e9801e1f7a4f58ab8182bc35e7885

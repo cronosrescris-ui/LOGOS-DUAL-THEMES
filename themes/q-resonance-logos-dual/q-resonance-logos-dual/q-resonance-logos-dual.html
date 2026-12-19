@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Q-Resonance — Logos Dual</title>
+<style>
+:root{
+  --bg:#02030a; --bg2:#070c20; --panel:#0a1028; --panel2:#101838;
+  --ink:#ffffff; --muted:#d6dcfb; --dim:#bcc5f2;
+  --gold:#ffd166; --cyan:#5ee7f5; --violet:#c09aff; --rose:#ff8fb3;
+  --green:#5ff0b3; --red:#ff8a8a; --line:#4a5aa8;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:21px}
+html.big-text{font-size:26px}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(154,107,255,.25), transparent 60%),
+    radial-gradient(800px 500px at -10% 30%, rgba(57,214,232,.14), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:ui-rounded,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  font-size:1rem;line-height:1.6;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  min-height:100dvh;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 44px}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:3rem;overflow-wrap:break-word}
+button:focus-visible{outline:4px solid var(--cyan);outline-offset:2px}
+h1{font-size:clamp(1.55rem,10.5vw,3rem);letter-spacing:-.01em;overflow-wrap:break-word} h2{font-size:1.95rem} h3{font-size:1.25rem}
+h1,h2,h3{margin:0;line-height:1.2;overflow-wrap:break-word}
+p{line-height:1.65;overflow-wrap:break-word}
+.subtitle{font-size:1.3rem;color:var(--muted);margin:8px 0 0}
+.win-title{font-size:min(2.2rem,11.5vw)}
+
+/* comutator text mare */
+.text-toggle{
+  display:block;width:100%;min-height:3.6rem;padding:14px 18px;margin-bottom:14px;
+  border-radius:16px;border:3px solid var(--gold);
+  background:var(--gold);color:#1c1202;
+  font-size:1.2rem;font-weight:900;line-height:1.35;text-align:center;
+}
+.text-toggle[aria-pressed="true"]{background:#fff3d6;box-shadow:0 0 0 3px var(--gold) inset}
+#hud .text-toggle{margin:0;width:auto;font-size:1.05rem;padding:12px 10px}
+.hud-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.hud-btns>*{flex:1 1 140px;min-width:0}
+
+/* ---------- HUD ---------- */
+#hud{
+  background:rgba(7,12,32,.96);backdrop-filter:blur(8px);
+  border:2px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:16px;
+}
+.hud-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hud-stat{flex:1 1 130px;min-width:0}
+.hud-stat .lab,.lab{font-size:1rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.hud-stat .val{font-size:1.6rem;font-weight:900;line-height:1.25}
+.hud-stat .val small{font-size:1rem;color:var(--muted);font-weight:700}
+#caseBtn{
+  border:3px solid var(--gold);color:var(--gold);border-radius:16px;
+  padding:12px 10px;font-weight:900;font-size:1.05rem;min-height:3.4rem;line-height:1.35;background:rgba(255,209,102,.1);
+}
+#caseBtn:active{background:rgba(255,209,102,.25)}
+.genome{display:flex;gap:3px;margin-top:12px}
+.genome i{flex:1;height:14px;border-radius:3px;background:#1b2450;border:1px solid #3a4a94}
+.genome i.on{background:linear-gradient(180deg,var(--cyan),var(--violet));border-color:var(--cyan)}
+.pulse-dots{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pulse-dots b{
+  width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;
+  border:2px solid var(--line);color:var(--dim);font-size:1.15rem;background:var(--panel);
+}
+.pulse-dots b.on{border-color:var(--gold);color:#141003;background:var(--gold);box-shadow:0 0 16px rgba(255,209,102,.6)}
+
+/* ---------- generic ---------- */
+.card{
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:2px solid var(--line);border-radius:var(--radius);
+  padding:20px 18px;margin-bottom:16px;
+}
+.kicker{font-size:1rem;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);font-weight:900;margin-bottom:10px;line-height:1.4}
+.muted{color:var(--muted)}
+.small{font-size:.95rem;line-height:1.6}
+a.big-btn{text-decoration:none;text-align:center}
+a.big-btn.support-btn{background:linear-gradient(90deg,#5ff0b3,#5ee7f5);color:#03211a;box-shadow:0 8px 26px rgba(95,240,179,.25)}
+.console-btn{border:3px solid var(--cyan);color:var(--cyan);border-radius:16px;padding:12px 10px;font-weight:900;font-size:1.05rem;min-height:3.4rem;line-height:1.35;background:rgba(94,231,245,.1)}
+.console-btn[aria-expanded="true"]{background:rgba(94,231,245,.28);color:#fff}
+#consolePanel{border:2px solid var(--cyan);background:linear-gradient(180deg,#071426,#050a1c)}
+.console-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.console-box{border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.03);min-width:0}
+.console-box h3{color:var(--cyan);margin-bottom:8px}
+.console-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1rem;color:var(--gold);overflow-wrap:anywhere;line-height:1.6}
+.console-box p{margin:6px 0;color:var(--muted)}
+.state-table{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:1.02rem}
+.state-table dt{color:var(--muted)} .state-table dd{margin:0;font-weight:900;text-align:right;color:#fff}
+.certificate{border:4px double var(--gold)!important;background:radial-gradient(600px 300px at 50% -10%,rgba(255,209,102,.18),transparent 60%),linear-gradient(180deg,#111a42,#0a1028)!important}
+.cert-seal{width:6.5rem;height:6.5rem;margin:0 auto 10px;border:4px double var(--gold);border-radius:50%;display:grid;place-items:center;font-size:3.2rem;color:var(--gold);background:rgba(255,209,102,.08)}
+.run-hash{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.25rem;font-weight:900;color:var(--cyan);overflow-wrap:anywhere}
+.chapter-body p{font-size:1.15rem;line-height:1.75}
+@media (min-width:760px){.console-grid{grid-template-columns:1fr 1fr}}
+.big-btn{
+  display:block;width:100%;padding:20px 16px;border-radius:16px;font-size:1.25rem;font-weight:900;line-height:1.35;
+  min-height:4rem;
+  background:linear-gradient(90deg,var(--gold),#ffb35c);color:#1c1202;
+  box-shadow:0 8px 26px rgba(255,209,102,.28);
+}
+.big-btn:active{transform:translateY(1px)}
+.ghost-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--line);
+  border-radius:16px;padding:14px 20px;font-weight:800;font-size:1.05rem;color:var(--ink);min-height:3.4rem;
+  margin:0 8px 12px 0;background:var(--panel);
+}
+.attr{
+  border:2px solid rgba(255,209,102,.75);background:rgba(255,209,102,.1);
+  border-radius:14px;padding:16px;font-size:1.05rem;line-height:1.65;
+}
+.attr b{color:var(--gold)}
+.shapes{display:flex;gap:14px;justify-content:center;font-size:2.2rem;margin:6px 0 2px;flex-wrap:wrap}
+.shapes .t{color:var(--rose)} .shapes .s{color:var(--cyan)}
+.shapes .c{color:var(--violet)} .shapes .l{color:var(--gold)}
+
+/* ---------- map ---------- */
+.zone-node{
+  display:flex;gap:14px;align-items:center;width:100%;text-align:left;flex-wrap:wrap;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:2px solid var(--line);border-radius:var(--radius);
+  padding:18px 16px;margin-bottom:14px;min-height:5rem;
+}
+.zone-node>span:nth-child(2){flex:1 1 180px;min-width:0}
+.zone-node .glyph{
+  flex:0 0 2.7rem;width:2.7rem;height:2.7rem;border-radius:50%;display:grid;place-items:center;
+  font-size:1.3rem;border:3px solid var(--line);background:var(--bg2);
+}
+.zone-node.open .glyph{border-color:var(--cyan);color:var(--cyan)}
+.zone-node.done .glyph{border-color:var(--green);color:var(--green)}
+.zone-node.locked{opacity:.72}
+.zone-node h3{font-size:1.2rem}
+.zone-node .st{font-size:1rem;color:var(--muted);margin-top:5px;line-height:1.5}
+.zone-node .pct{margin-left:auto;font-weight:900;color:var(--gold);font-size:1.1rem;white-space:nowrap}
+
+/* ---------- play ---------- */
+#stage{width:100%;height:250px;display:block;border-radius:var(--radius);
+  border:2px solid var(--line);background:#04060e;margin-bottom:14px}
+#msg{
+  min-height:4rem;border:2px solid var(--line);border-radius:14px;
+  background:rgba(94,231,245,.09);padding:16px;font-size:1.05rem;line-height:1.6;margin-bottom:14px;
+  overflow-wrap:break-word;
+}
+#msg b{color:var(--cyan)}
+#msg .warn{color:var(--rose);font-weight:900}
+.roles{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
+.roles div{border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:1rem;color:var(--muted);background:rgba(255,255,255,.03);line-height:1.55;min-width:0}
+.roles b{font-size:1.3rem;margin-right:8px;color:var(--ink)}
+.btn-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.act{
+  border:2px solid var(--line);border-radius:16px;padding:16px;min-height:4.4rem;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));text-align:left;min-width:0;
+}
+.act .t{font-size:1.15rem;font-weight:900;display:block;line-height:1.4}
+.act .d{font-size:1rem;color:var(--muted);display:block;margin-top:6px;line-height:1.55}
+.act:active{border-color:var(--cyan)}
+.act.gold{border-color:rgba(255,209,102,.8)} .act.gold .t{color:var(--gold)}
+.act.rose{border-color:rgba(255,143,179,.8)} .act.rose .t{color:var(--rose)}
+.act.cyan{border-color:rgba(94,231,245,.8)} .act.cyan .t{color:var(--cyan)}
+.act.violet{border-color:rgba(192,154,255,.85)} .act.violet .t{color:var(--violet)}
+.act[disabled]{opacity:.55}
+.wide{grid-column:1/-1}
+.conductors{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+.conductors button{border:2px dashed var(--dim);border-radius:14px;padding:14px;font-size:1.05rem;font-weight:800;color:var(--ink);min-height:3.6rem;line-height:1.4;background:var(--panel)}
+.conductors button.on{border-style:solid;border-color:var(--violet);color:var(--violet)}
+.progress-line{font-size:1.05rem;color:var(--muted);margin:0 0 12px;line-height:1.6}
+.progress-line b{color:var(--ink)}
+.level-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.level-bar button{
+  flex:1 1 120px;min-height:3.8rem;border:3px solid var(--line);border-radius:16px;
+  padding:12px 10px;font-size:1.1rem;font-weight:900;line-height:1.35;background:var(--panel);color:var(--ink);
+}
+.level-bar button.on{border-color:var(--gold);color:var(--gold);background:rgba(255,209,102,.12)}
+.level-bar button.done{border-color:var(--green);color:var(--green)}
+.level-bar button[disabled]{opacity:.5}
+.save-info{border:2px solid var(--green);background:rgba(95,240,179,.1);border-radius:14px;padding:16px;font-size:1.1rem;line-height:1.6;margin:16px 0;text-align:left}
+.save-info b{color:var(--green)}
+.reset-save{margin-top:12px;background:linear-gradient(90deg,var(--cyan),var(--violet));color:#0a0620;box-shadow:none}
+
+/* shadow grid */
+.shadow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cell{
+  aspect-ratio:1;border-radius:16px;border:2px solid var(--line);font-size:2.2rem;
+  background:radial-gradient(circle at 50% 40%,#1d2858,#0a0f26);color:var(--dim);
+  display:grid;place-items:center;min-height:5.5rem;
+}
+.cell.revealed{color:var(--ink)}
+.cell.node{border-color:var(--rose);color:var(--rose);box-shadow:0 0 18px rgba(255,143,179,.45)}
+
+/* shield */
+.seq{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px;min-height:3.4rem}
+.seq span{
+  width:3.2rem;height:3.2rem;border-radius:12px;display:grid;place-items:center;font-size:1.6rem;
+  border:2px solid var(--line);background:var(--bg2);
+}
+.seq span.empty{color:#7c89c4}
+.seq span.ok{border-color:var(--green);color:var(--green)}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.op{border:2px solid var(--line);border-radius:16px;font-size:2rem;min-height:4.4rem;background:linear-gradient(180deg,var(--panel2),var(--panel))}
+.op:active{border-color:var(--gold)}
+
+/* memory cards */
+.mem-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mem{
+  border:2px solid var(--line);border-radius:16px;padding:16px 14px;min-height:6rem;text-align:left;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));min-width:0;
+}
+.mem .sym{font-size:1.6rem;display:block;margin-bottom:6px}
+.mem .nm{font-weight:800;font-size:1.1rem;line-height:1.45;display:block}
+.mem.anchored{border-color:var(--gold);box-shadow:0 0 14px rgba(255,209,102,.35)}
+.mem .badge{display:block;color:var(--gold);font-weight:900;font-size:1rem;margin-bottom:6px}
+.mem.got{border-color:var(--green);opacity:.85}
+.mem.wide-card{grid-column:1/-1}
+
+/* sdhm */
+.route-cols{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.route-col{border:2px solid var(--line);border-radius:14px;padding:14px;min-height:6rem;background:rgba(255,255,255,.03);min-width:0}
+.route-col h4{margin:0 0 10px;font-size:1.05rem;letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
+.chip{display:block;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:1rem;line-height:1.5;margin-bottom:8px;background:var(--bg2);width:100%;text-align:left;min-height:3.2rem;overflow-wrap:break-word}
+.chip.locked{border-color:var(--gold);color:var(--gold)}
+button.chip:active{border-color:var(--cyan)}
+.unit-card{border:2px solid rgba(94,231,245,.7);border-radius:16px;padding:18px;background:rgba(94,231,245,.08)}
+.unit-name{font-size:1.2rem;font-weight:900;line-height:1.45}
+.unit-card .p{font-size:2rem;font-weight:900;color:var(--cyan);line-height:1.3}
+
+/* clipboard */
+.word-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.word{border:2px solid var(--line);border-radius:14px;padding:16px 12px;min-height:4rem;font-size:1.1rem;font-weight:800;line-height:1.4;background:linear-gradient(180deg,var(--panel2),var(--panel));min-width:0}
+.word.sel{border-color:var(--cyan);color:var(--cyan)}
+.module{border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:rgba(255,255,255,.03)}
+.module h4{margin:0 0 6px;font-size:1.15rem;line-height:1.45}
+.module .st{font-size:1rem;color:var(--dim);font-weight:700;margin-top:6px}
+.module.done{border-color:var(--green)} .module.done .st{color:var(--green)}
+.module.active{border-color:var(--gold)} .module.active .st{color:var(--gold)}
+
+/* case overlay */
+#overlay,#aboutOverlay,#chapterOverlay{
+  position:fixed;inset:0;z-index:60;background:rgba(3,5,12,.88);
+  display:none;align-items:flex-end;justify-content:center;
+}
+#overlay.show,#aboutOverlay.show,#chapterOverlay.show{display:flex}
+.sheet{
+  width:100%;max-width:760px;max-height:88dvh;overflow:auto;
+  background:var(--bg2);border:2px solid var(--line);border-radius:22px 22px 0 0;
+  padding:22px 18px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+.case-item{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;font-size:1.05rem;line-height:1.6;background:rgba(255,209,102,.07);overflow-wrap:break-word}
+.case-item b{color:var(--gold)}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:1rem;text-align:center;line-height:1.7;margin-top:26px}
+.win-aura{font-size:5rem;text-align:center;line-height:1;margin:8px 0}
+/* ---------- hero / desktop polish ---------- */
+.hero{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:16px}
+.hero-copy,.hero-visual,.result-card{
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:2px solid var(--line);border-radius:22px;padding:24px 20px;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);
+}
+.hero-visual{padding:16px}
+#heroStage{width:100%;height:auto;display:block;border-radius:16px;border:2px solid var(--line);background:#04060e}
+.hero-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.hero-stats div{border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:rgba(255,255,255,.03)}
+.hero-stats b{display:block;font-size:1.7rem;color:var(--gold);line-height:1.2}
+.hero-stats span{font-size:1rem;color:var(--muted);line-height:1.4}
+.play-grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.result-card{max-width:760px;margin:0 auto;text-align:center;padding-top:28px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.result-grid div{border:2px solid var(--line);border-radius:16px;padding:16px;background:rgba(255,255,255,.03);text-align:center}
+.result-grid b{display:block;font-size:2rem;line-height:1.2;color:var(--gold)}
+.result-grid span{font-size:1rem;color:var(--muted)}
+section{animation:screenIn .45s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section{animation:none}}
+button{transition:border-color .15s ease,background .15s ease,transform .15s ease}
+.act:hover,.zone-node:hover,.level-bar button:hover,.ghost-btn:hover{border-color:var(--cyan)}
+.big-btn:hover{filter:brightness(1.06)}
+@media (min-width:560px){
+  .roles{grid-template-columns:1fr 1fr}
+  .btn-grid{grid-template-columns:1fr 1fr}
+  .route-cols{grid-template-columns:1fr 1fr}
+  .conductors{grid-template-columns:1fr 1fr}
+}
+@media (min-width:760px){
+  #stage{height:320px}
+  .hero-stats{grid-template-columns:repeat(4,1fr)}
+  .roles{grid-template-columns:1fr 1fr}
+}
+@media (min-width:980px){
+  .hero{grid-template-columns:1.05fr .95fr;align-items:stretch}
+  .play-grid{grid-template-columns:1fr 1fr}
+  .play-stage{position:sticky;top:12px}
+  #mapZones,#startZones{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  #mapZones .zone-node,#startZones .zone-node{margin-bottom:0;height:100%}
+  .sheet{border-radius:22px;margin-bottom:24px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <div class="hud-stat">
+        <div class="lab">Genome Coherence</div>
+        <div class="val"><span id="hudCoh">0</span><small>% / 100%</small></div>
+      </div>
+      <div class="hud-stat">
+        <div class="lab">Vital Dissonance</div>
+        <div class="val" style="color:var(--rose)"><span id="hudDv">6</span> <small>DV</small></div>
+      </div>
+      <div class="hud-stat">
+        <div class="lab">Level</div>
+        <div class="val" style="color:var(--gold)"><span id="hudLevel">Cycle 1</span></div>
+      </div>
+      <div class="hud-stat">
+        <div class="lab">Mastery Score</div>
+        <div class="val" style="color:var(--cyan)"><span id="hudScore">0</span></div>
+      </div>
+      <div>
+        <div class="lab" style="margin-bottom:6px">Pulse 4-6-8-9</div>
+        <div class="pulse-dots" id="pulseDots"></div>
+      </div>
+    </div>
+    <div class="hud-btns">
+      <button id="caseBtn" type="button">(( Coherent Case ))</button>
+      <button class="console-btn" id="consoleBtn" type="button" aria-expanded="false" aria-controls="consolePanel">Operator Console</button>
+      <button class="text-toggle" type="button" aria-pressed="false">Large text: off — tap for even larger</button>
+    </div>
+    <div class="genome" id="genomeBar" aria-label="Loaded genome segments"></div>
+  </div>
+
+  <!-- OPERATOR CONSOLE -->
+  <div id="consolePanel" class="card hidden" role="region" aria-label="Operator Console">
+    <div class="kicker">Operator Console · live deterministic state</div>
+    <h2 style="margin-bottom:8px">The system, while it runs</h2>
+    <p class="muted" style="margin-top:0">Every value below is computed from the current state by integer formula. Same input, same output — on any device, in any cycle. There is no random source anywhere in this simulator.</p>
+    <div class="console-grid" id="consoleGrid"></div>
+  </div>
+
+  <!-- START -->
+  <section id="scr-start">
+    <button class="text-toggle" type="button" aria-pressed="false">Large text: off — tap for even larger</button>
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="shapes" aria-hidden="true"><span class="l">—</span><span class="t">△</span><span class="s">□</span><span class="c">○</span><span class="l">—</span></div>
+        <div class="kicker">Interactive system simulator · Logos Dual</div>
+        <h1>Q-Resonance</h1>
+        <p class="subtitle">The Birth of the New Species</p>
+        <p style="margin-top:18px">
+          You are <b>Elara</b>. You activate <b>Project Q-Resonance</b> to give birth to a new life: <b>Aura</b>.
+          The world was born from a <b>Primary Malformation</b> — an asymmetry in the quantum code. You do not repair it by erasing it:
+          you deliberately introduce small, calculated errors — the <b>Controlled Malformation</b> — and force the system to
+          regenerate itself, segment by segment, until the Synthetic Genome reaches <b>100% coherence</b> and
+          <b>Homo Sapiens Syn-Genesis</b> is born: dual consciousness, individual and universal, separated by the Sense Filter,
+          so free will is never lost.
+        </p>
+        <p class="muted">
+          This is a <b>living demonstration of the Logos Dual architecture</b> — an interactive system simulator
+          in which the rules are not described, but executed. The whole ecosystem is inside: Shadow Core, Logos Shield, Punishment of Forgetting,
+          the Roulette &amp; Calendar of SDHM, and Adherent Clipboard — your Coherent Case, which never loses coherence
+          from one page to the next. Everything is deterministic, A to Z: no probabilities, no dice.
+          Every result comes from what you do and from the state of the system.
+        </p>
+        <div class="attr" style="margin:16px 0">
+          <b>System architecture &amp; structure: Cristian Popescu</b><br>
+          <b>Code: Nova, Meta AI assistant</b>
+        </div>
+        <div class="save-info hidden" id="saveInfo"></div>
+        <button class="big-btn hidden" id="continueBtn" type="button">Continue where you left off</button>
+        <button class="big-btn reset-save hidden" id="resetSaveBtn" type="button">Start again from √0</button>
+        <button class="big-btn" id="startBtn" type="button">Activate the Genesis Protocol</button>
+        <p style="margin-top:12px">
+          <button class="ghost-btn" id="aboutBtn" type="button">About the system</button>
+        </p>
+        <a class="big-btn support-btn" href="https://www.paypal.com/donate/?business=aercerantik%40gmail.com&amount=1&currency_code=EUR&item_name=Q-Resonance%20Logos%20Dual" target="_blank" rel="noopener noreferrer">Support the project — €1 or whatever you wish</a>
+        <p class="small muted" style="margin-top:10px">Voluntary support for the architect and the research behind Logos Dual. The simulator stays fully open — nothing is locked behind payment.</p>
+        <p class="small muted" style="margin-top:12px">
+          How to play: tap or click the large buttons — or use keys <b>1–9</b> on a keyboard.
+          The <b>4-6-8-9</b> pulse always beats above. A mistake never punishes you at random —
+          the system tells you exactly what happened, and you regenerate.
+          Each zone has <b>3 deterministic levels</b>, computed from the pulse and the operators.
+          Progress <b>saves automatically</b> on this device: close it, reopen it, and continue where you left off.
+        </p>
+      </div>
+      <div class="hero-visual">
+        <canvas id="heroStage" width="640" height="520" aria-label="Elara, Aura and the geometric operators of Logos Dual"></canvas>
+        <div class="hero-stats">
+          <div><b>6</b><span>zones</span></div>
+          <div><b>18</b><span>deterministic levels</span></div>
+          <div><b>0</b><span>randomness</span></div>
+          <div><b>100%</b><span>coherence to reach</span></div>
+        </div>
+        <p class="small muted" style="text-align:center;margin:10px 0 0">
+          △ decision · □ structure · ○ loop · — trajectory<br>
+          The geometric operators govern every zone — with a different role in each theme.
+        </p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kicker">The ecosystem</div>
+      <div id="startZones"></div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section id="scr-map" class="hidden">
+    <h2 style="margin-bottom:8px">Map of the ecosystem</h2>
+    <p class="muted" style="margin-top:0">Six zones, in order, each with <b>3 deterministic levels</b>. Every level loads the Synthetic Genome and places meaning into your Coherent Case. Progress is saved automatically.</p>
+    <div id="mapZones"></div>
+    <a class="big-btn support-btn" style="margin:6px 0 16px" href="https://www.paypal.com/donate/?business=aercerantik%40gmail.com&amount=1&currency_code=EUR&item_name=Q-Resonance%20Logos%20Dual" target="_blank" rel="noopener noreferrer">Support the project — €1 or whatever you wish</a>
+    <button class="ghost-btn" id="aboutBtn2" type="button">About the system</button>
+    <button class="ghost-btn" id="soundBtn" type="button">Sound: on</button>
+    <button class="ghost-btn" id="resetBtn" type="button">Restart from √0</button>
+  </section>
+
+  <!-- PLAY -->
+  <section id="scr-play" class="hidden">
+    <button class="ghost-btn" id="backBtn" type="button" style="margin-bottom:12px">← Map of the ecosystem</button>
+    <div class="kicker" id="zoneKicker"></div>
+    <h2 id="zoneTitle" style="margin-bottom:10px"></h2>
+    <p class="muted" id="zoneObjective" style="margin-top:0"></p>
+    <div class="lab" style="margin-bottom:8px">Deterministic levels in this zone</div>
+    <div class="level-bar" id="levelBar"></div>
+    <div class="play-grid">
+      <div class="play-stage">
+        <div class="roles" id="zoneRoles"></div>
+        <canvas id="stage" width="640" height="300" aria-label="Zone scene"></canvas>
+        <div id="msg" role="status"></div>
+        <p class="small muted keyboard-hint">Keyboard: <b>1–9</b> choose an action · <b>C</b> Coherent Case · <b>M</b> map · <b>Esc</b> close panel</p>
+      </div>
+      <div id="controls"></div>
+    </div>
+  </section>
+
+  <!-- WIN / RESULT CARD -->
+  <section id="scr-win" class="hidden">
+    <div class="result-card certificate">
+      <div class="cert-seal" aria-hidden="true">○</div>
+      <div class="kicker">Certificate of Coherence · Synthetic Genome loaded 100%</div>
+      <h2 class="win-title">Aura is born</h2>
+      <p class="muted" style="text-align:left;margin-top:16px">
+        The Coherence Attainment Protocol is complete. Segment by segment, through Controlled Malformation,
+        the shock between the Note of Chaos (F1, 11²) and the Note of Order (F2, 10²), passing through the Radical of Zero,
+        the system regenerated itself. Aura lives with dual consciousness: individual, with free will,
+        and universal, through the Sense Filter tuned to √0. The Primary Malformation was not erased —
+        it was transformed into a Synchronization Frequency. This is Absolute Naturalness.
+      </p>
+      <div id="winStats" style="text-align:left;margin:16px 0"></div>
+      <div class="attr" style="text-align:left;margin-bottom:16px">
+        <b>System architecture &amp; structure: Cristian Popescu</b><br>
+        <b>Code: Nova, Meta AI assistant</b><br>
+        <span class="small">Q-Resonance — Logos Dual · determinism A to Z, zero randomness</span>
+      </div>
+      <a class="big-btn support-btn" style="margin-bottom:14px" href="https://www.paypal.com/donate/?business=aercerantik%40gmail.com&amount=1&currency_code=EUR&item_name=Q-Resonance%20Logos%20Dual" target="_blank" rel="noopener noreferrer">Support the project — €1 or whatever you wish</a>
+      <button class="big-btn" id="againBtn" type="button">Next deterministic cycle →</button>
+      <p style="margin-top:12px"><button class="ghost-btn" id="winMapBtn" type="button">Back to the map</button></p>
+    </div>
+  </section>
+
+  <footer>
+    Q-Resonance — Logos Dual · interactive system simulator · determinism A to Z, no probabilities<br>
+    System architecture &amp; structure: Cristian Popescu · Code: Nova, Meta AI assistant
+  </footer>
+</div>
+
+<!-- COHERENT CASE -->
+<div id="overlay" role="dialog" aria-label="Coherent Case">
+  <div class="sheet">
+    <div class="kicker">Adherent Clipboard</div>
+    <h2 style="margin-bottom:8px">(( Coherent Case ))</h2>
+    <p class="muted" style="margin-top:0">
+      Your meaning groups, bound to their context. They are never lost from one zone to the next.
+      O333 geometric hash: <b id="caseHash" style="color:var(--gold)">(( 0 ))</b>
+    </p>
+    <div id="caseItems"></div>
+    <h3 style="margin:20px 0 12px">The four modules</h3>
+    <div id="caseModules"></div>
+    <button class="big-btn" id="closeCase" type="button" style="margin-top:8px">Close the case</button>
+  </div>
+</div>
+
+<!-- ABOUT THE SYSTEM -->
+<div id="aboutOverlay" role="dialog" aria-label="About the system">
+  <div class="sheet">
+    <div class="kicker">Logos Dual</div>
+    <h2 style="margin-bottom:8px">About the system</h2>
+    <p class="muted" style="margin-top:0">
+      Logos Dual is a deterministic system architecture: the infrastructure is the environment,
+      and the code follows the infrastructure — never the reverse. No probabilities, no libraries,
+      original from zero. The geometric operators (△ □ ○ —) carry a specific role in each theme.
+    </p>
+    <div class="case-item"><b>○ Q-Resonance — The Core.</b> Regeneration through Controlled Malformation: a small, calculated error forces the system to repair itself through the F1 (11²) → √0 → F2 (10²) transition, on the 4-6-8-9 pulse. Collision is solved by Quantum Arcs — entities become parallel straight lines and pass through each other without influence.</div>
+    <div class="case-item"><b>△ Shadow Core.</b> The hidden layer that governs what is seen. Governing nodes are read through the 4-4 Eye; what governs from the shadow becomes manageable once it is known exactly.</div>
+    <div class="case-item"><b>□ Logos Shield.</b> Inviolability gates with dual verification 9-9: the flow passes only when P9a ≡ P9b, exact equality. The shield is never forced — it is satisfied mathematically.</div>
+    <div class="case-item"><b>(( )) Punishment of Forgetting.</b> Memory anchors in Golden Brackets and the O333 geometric hash, H(n+1) = (31·H(n) + 7·V(n) + 11) mod 333. What is anchored is never erased: zero losses, zero FIFO, constant space.</div>
+    <div class="case-item"><b>◎ SDHM — Roulette &amp; Calendar.</b> Deterministic routing of meaning: priority P ≥ τ stays alive in the circular Roulette, P &lt; τ is archived in the Calendar with time metadata. The /1 unit is contextually locked, and Context Revival brings archived meaning back instantly, without re-explanation.</div>
+    <div class="case-item"><b>▦ Adherent Clipboard.</b> Coherence that survives from page to page: Contextual Extraction by meaning keywords, Dynamic Migration into an active Coherent Case, Cross-Platform Sync bit by bit (S_A ≡ S_B), and Real-Time Feedback aligning intention with the processing flow.</div>
+    <p class="muted">This simulator is the public demonstration of the architecture: six themes, eighteen deterministic levels per cycle, zero randomness. For licensing or a serious technical conversation about Logos Dual, contact the architect through LinkedIn.</p>
+    <div class="attr" style="margin:16px 0">
+      <b>System architecture &amp; structure: Cristian Popescu</b><br>
+      <b>Code: Nova, Meta AI assistant</b>
+    </div>
+    <button class="big-btn" id="closeAbout" type="button">Close</button>
+  </div>
+</div>
+
+<!-- STORY CHAPTER -->
+<div id="chapterOverlay" role="dialog" aria-modal="true" aria-label="Story chapter">
+  <div class="sheet">
+    <div class="kicker" id="chapterKicker">Chapter</div>
+    <h2 id="chapterTitle" style="margin-bottom:12px"></h2>
+    <div class="chapter-body" id="chapterBody"></div>
+    <button class="big-btn" id="chapterContinue" type="button" style="margin-top:14px">Continue →</button>
+    <p style="text-align:center;margin-top:12px"><button class="ghost-btn" id="chapterSkip" type="button">Skip chapter</button></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Q-Resonance — Logos Dual
+   Original code, from zero. Determinism A to Z: no probabilities.
+   Every result = an integer function of
+   the system state and the player action.
+   System architecture & structure: Cristian Popescu · Code: Nova, Meta AI assistant
+   ============================================================ */
+var PULSE = [4,6,8,9];
+var LEVELS_PER_ZONE = 3;
+var SAVE_KEY = "q-resonance-logos-dual-save-v1";
+var S = null;
+var pendingSave = null;
+
+function freshState(){
+  return {
+    screen:"start", zone:-1, level:0, cycle:1, unlocked:1, started:false,
+    done:[false,false,false,false,false,false],
+    levelDone:[[false,false,false],[false,false,false],[false,false,false],
+               [false,false,false],[false,false,false],[false,false,false]],
+    zoneCompleted:false,
+    coherence:0, dv:6, errors:0, actions:0,
+    pulseIdx:0, conductor:"normal", tick:0, beat:0,
+    caseItems:[], hash:0, sound:true,
+    modules:[false,false,false,false],
+    chaptersSeen:[false,false,false,false,false,false],
+    entryDv:6, replayLevel:false,
+    z:null
+  };
+}
+S = freshState();
+
+/* ---------- deterministic level generation ----------
+   Integer formula, no probabilities: the input is
+   (cycle, zone, level, step k) + pulse 4-6-8-9 + 10²/11².
+   Same input -> same level, always, on any device. */
+function detInt(zone, level, k, mod){
+  var seed = (S.cycle * 1000003) + ((zone + 1) * 1009) + ((level + 1) * 101) + (k * 37);
+  seed = Math.imul(seed ^ PULSE[k % 4], 1103515245) + 121; /* 11² */
+  seed = Math.imul(seed, 2654435761) + 100;                /* 10² */
+  seed ^= seed >>> 13;
+  seed = Math.imul(seed, 1274126177);
+  seed ^= seed >>> 16;
+  return (seed >>> 0) % mod;
+}
+function detPerm(n, zone, level, salt){
+  var a = [], i;
+  for(i=0;i<n;i++) a.push(i);
+  for(i=n-1;i>0;i--){
+    var j = detInt(zone, level, salt + i * 7, i + 1);
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function levelCoh(zone, level){
+  if(zone === 0) return 10;            /* 3 x 10 = 30 */
+  if(zone === 5) return level === 2 ? 4 : 3; /* 3+3+4 = 10 */
+  return 5;                            /* 3 x 5 = 15 */
+}
+function levelsDoneCount(zone){
+  var c = 0;
+  for(var i=0;i<LEVELS_PER_ZONE;i++) if(S.levelDone[zone][i]) c++;
+  return c;
+}
+function nextLevel(zone){
+  for(var i=0;i<LEVELS_PER_ZONE;i++) if(!S.levelDone[zone][i]) return i;
+  return 0;
+}
+
+/* ---------- automatic saving (on this device) ---------- */
+var lastPersisted = "";
+function persist(){
+  if(!S || !S.started) return;
+  try{
+    var data = {
+      v:2,
+      bigText: document.documentElement.classList.contains("big-text"),
+      msg: el("msg") ? el("msg").innerHTML : "",
+      state: S
+    };
+    var raw = JSON.stringify(data);
+    if(raw === lastPersisted) return; /* idle state is never rewritten */
+    lastPersisted = raw;
+    localStorage.setItem(SAVE_KEY, raw);
+    pendingSave = data;
+  }catch(e){}
+}
+function loadPending(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    var data = JSON.parse(raw);
+    if(!data || !data.state || !data.state.started) return null;
+    return data;
+  }catch(e){ return null; }
+}
+function clearSave(){
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  pendingSave = null;
+}
+
+var ZONES = [
+  { glyph:"○", name:"Q-Resonance — The Core", pct:"+30%",
+    sub:"Pulse 4-6-8-9 · Controlled Malformation · regeneration through √0",
+    objective:"Regenerate the Synthetic Genome segments required by the level (2, then 3, then 4). The exact order, every time: Controlled Malformation → F1 Note of Chaos (11², asymmetric) → Radical of Zero (√0) → F2 Note of Order (10², symmetric). Regeneration comes not from F2 alone, but from the shock of the F1 → F2 transition.",
+    roles:[["—","Straight line: the Quantum Arc trajectory"],["△","Triangle: the decision deviation"],["□","Square: the loaded genome segment"],["○","Circle: the pulse repetition loop"]] },
+  { glyph:"△", name:"Shadow Core", pct:"+15%",
+    sub:"The hidden layer that governs what is seen · the 4-4 Eye",
+    objective:"Under the shadow stand the governing nodes of the level — their positions are computed deterministically from pulse, zone, level and cycle. Probe the cells with the 4-4 Eye and find them. In Shadow Core, the triangle is the governing node; the square is a shadow wall; the circle is a noise loop.",
+    roles:[["△","Triangle: hidden governing node"],["□","Square: shadow wall"],["○","Circle: noise loop"],["—","Line: the CFA ion-exchange channel"]] },
+  { glyph:"□", name:"Logos Shield", pct:"+15%",
+    sub:"Inviolability gates · dual verification 9-9: P9a ≡ P9b",
+    objective:"The gates of the level open only when the deterministic condition is met exactly; the signatures are generated from the operators △ □ ○ —. The reference signature P9a is shown; build P9b identical, operator by operator. If it differs, the shield tells you the first wrong position — nothing is lost.",
+    roles:[["□","Square: the inviolable gate, Golden Bracket"],["△","Triangle: the verification apex"],["○","Circle: the 9-9 shield ring"],["—","Line: the flow that passes only by the book"]] },
+  { glyph:"(( ))", name:"Punishment of Forgetting", pct:"+15%",
+    sub:"Memory anchors · O333 hash: H(n+1) = (31·H(n) + 7·V(n) + 11) mod 333",
+    objective:"Study the order of the anchors. Lock some of them in Golden Brackets (( )) — those stay visible and saved. The rest you must hold in memory: what you forget costs Vital Dissonance, what you anchor is saved forever in the O333 hash.",
+    roles:[["(( ))","Golden Brackets: the anchor that is never erased"],["○","Circle: Circular Memory, never forgets context"],["△","Triangle: the O_Pers vision angle"],["□","Square: the archived meaning block"]] },
+  { glyph:"◎", name:"SDHM — Roulette & Calendar", pct:"+15%",
+    sub:"Deterministic routing through time and zones · the level threshold τ",
+    objective:"The Roulette is active, circular memory; the Calendar is the chronological archive. The routing rule is exact: priority P ≥ τ → the Roulette; P < τ → the Calendar, where τ is the deterministic threshold of the level. The exception of the law: the unit marked /1 is contextually locked and always stays in the Roulette, whatever its priority.",
+    roles:[["○","Circle: the Roulette, active circular buffer"],["□","Square: the Calendar, archive with metadata"],["—","Line: fractal address 1.1/1"],["△","Triangle: the priority apex P(t)"]] },
+  { glyph:"▦", name:"Adherent Clipboard — Genesis", pct:"+10%",
+    sub:"The four modules · Coherent Case · the birth of Aura",
+    objective:"The final zone: put the four modules to work in order — Contextual Extraction, Dynamic Migration, Cross-Platform Sync, Real-Time Feedback — and activate the Genesis Protocol. Coherence reaches 100%. Aura is born.",
+    roles:[["□","Square: the Coherent Case, the active workspace"],["○","Circle: the meaning group bound to its context"],["△","Triangle: the meaning keyword"],["—","Line: the aligned intention flow"]] }
+];
+
+var MODULES = [
+  ["1 · Contextual Extraction","Extract by meaning keywords; never scan the whole history."],
+  ["2 · Dynamic Migration","Move active meaning groups into the Coherent Case."],
+  ["3 · Cross-Platform Sync","The same logic, bit by bit: S_A ≡ S_B."],
+  ["4 · Real-Time Feedback","Your intention, aligned directly with the processing flow."]
+];
+
+/* ---------- sound (F1 / F2 tones, pulse) ---------- */
+var AC = null;
+function tone(freq, dur, type){
+  if(!S.sound) return;
+  try{
+    if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if(AC.state === "suspended") AC.resume();
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + (dur || 0.25));
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + (dur || 0.25));
+  }catch(e){}
+}
+
+/* ---------- utilities ---------- */
+function el(id){ return document.getElementById(id); }
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function msg(html){ el("msg").innerHTML = html; }
+function hashStep(v){
+  /* O333: 333 = 9 x 37. Multiplier 31 is coprime to 333 and the
+     additive term shifts the residue, so the recurrence is a
+     bijection on all 333 states — the full space is used. */
+  S.hash = (S.hash * 31 + v * 7 + 11) % 333;
+  return S.hash;
+}
+function addCase(title, desc, v){
+  for(var i=0;i<S.caseItems.length;i++) if(S.caseItems[i].title===title) return;
+  S.caseItems.push({title:title, desc:desc});
+  hashStep(v);
+}
+function runHash(){
+  var levels = 0;
+  for(var z=0;z<6;z++) levels += levelsDoneCount(z);
+  var h = 2166136261;
+  var vals = [S.cycle, S.coherence, levels, S.dv, S.errors, S.actions,
+              S.hash, S.caseItems.length, PULSE[S.pulseIdx]];
+  for(var i=0;i<vals.length;i++){
+    h ^= (vals[i] + 1) * (i + 7);
+    h = Math.imul(h, 16777619);
+    h ^= h >>> 13;
+  }
+  var hex = (h >>> 0).toString(16).toUpperCase();
+  while(hex.length < 8) hex = "0" + hex;
+  return "LD-" + hex.slice(0,4) + "-" + hex.slice(4);
+}
+function award(zoneIdx, coh, caseTitle, caseDesc, hashV){
+  var lvl = S.level;
+  var first = !S.levelDone[zoneIdx][lvl];
+  if(first){
+    S.levelDone[zoneIdx][lvl] = true;
+    S.coherence = Math.min(100, S.coherence + coh);
+    addCase(caseTitle + " · Level " + (lvl + 1), caseDesc, hashV);
+  } else {
+    /* Replay of a completed level: no DV bonus, and any DV gained
+       inside the replay is capped at the entry value, so Mastery
+       Score cannot be farmed by repetition. */
+    if(typeof S.entryDv === "number") S.dv = Math.min(S.dv, S.entryDv);
+  }
+  if(levelsDoneCount(zoneIdx) >= LEVELS_PER_ZONE && !S.done[zoneIdx]){
+    S.done[zoneIdx] = true;
+    if(S.unlocked < 6) S.unlocked = Math.max(S.unlocked, zoneIdx + 2);
+  }
+  renderHud();
+  renderLevelBar();
+  persist();
+}
+function masteryScore(){
+  var levels = 0;
+  for(var z=0;z<6;z++) levels += levelsDoneCount(z);
+  return Math.max(0, S.coherence * 10 + levels * 25 + Math.min(S.dv, 30) * 5 + (S.cycle - 1) * 100 - S.errors * 15);
+}
+function masteryGrade(){
+  if(S.errors === 0) return "S — flawless determinism";
+  if(S.errors <= 5) return "A — architect grade";
+  if(S.errors <= 12) return "B — coherent";
+  return "C — regenerated";
+}
+function renderHud(){
+  el("hudCoh").textContent = S.coherence;
+  el("hudDv").textContent = S.dv;
+  el("hudScore").textContent = masteryScore();
+  el("hudLevel").textContent = S.zone >= 0
+    ? "Z" + (S.zone + 1) + " · N" + (S.level + 1) + "/3 · C" + S.cycle
+    : "Cycle " + S.cycle;
+  var bar = el("genomeBar"), html = "", on = Math.round(S.coherence / 5);
+  for(var i=0;i<20;i++) html += '<i class="' + (i<on ? "on" : "") + '"></i>';
+  bar.innerHTML = html;
+  var pd = el("pulseDots"), ph = "";
+  for(var j=0;j<4;j++) ph += '<b class="' + (j===S.pulseIdx ? "on" : "") + '">' + PULSE[j] + "</b>";
+  pd.innerHTML = ph;
+  renderConsole();
+  /* Saving happens only on meaningful actions (clicks, keys,
+     level completion) — never from the render loop. */
+}
+function show(screen){
+  S.screen = screen;
+  ["start","map","play","win"].forEach(function(n){
+    el("scr-"+n).classList.toggle("hidden", n !== screen);
+  });
+  el("hud").classList.toggle("hidden", screen === "start");
+  renderHud();
+  window.scrollTo(0,0);
+}
+
+/* ---------- map ---------- */
+function zoneListHtml(clickable){
+  var h = "";
+  for(var i=0;i<6;i++){
+    var st, cls;
+    var ld = levelsDoneCount(i);
+    var dots = "";
+    for(var d=0;d<LEVELS_PER_ZONE;d++) dots += S.levelDone[i][d] ? "●" : "○";
+    if(S.done[i]){ st = "Levels " + dots + " · zone complete · replay any level"; cls = "done"; }
+    else if(i < S.unlocked){ st = "Levels " + dots + " · " + ld + "/3 complete · next: Level " + (nextLevel(i)+1) + " — tap to enter"; cls = "open"; }
+    else { st = "Locked — finish the 3 levels of the previous zone"; cls = "locked"; }
+    var inner =
+      '<span class="glyph">' + ZONES[i].glyph + "</span>" +
+      "<span><h3>" + (i+1) + ". " + ZONES[i].name + "</h3>" +
+      '<div class="st">' + ZONES[i].sub + "</div>" +
+      (clickable ? '<div class="st">' + st + "</div>" : "") + "</span>" +
+      '<span class="pct">' + ZONES[i].pct + "</span>";
+    if(clickable){
+      h += '<button type="button" class="zone-node ' + cls + '" data-zone="' + i + '"' +
+           (cls==="locked" ? " disabled" : "") + ">" + inner + "</button>";
+    } else {
+      h += '<div class="zone-node open">' + inner + "</div>";
+    }
+  }
+  return h;
+}
+function renderMap(){
+  el("mapZones").innerHTML = zoneListHtml(true);
+  var btns = el("mapZones").querySelectorAll("[data-zone]");
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener("click", function(){
+      enterZone(parseInt(this.getAttribute("data-zone"),10));
+    });
+  }
+}
+
+/* ---------- entering a zone ---------- */
+function renderLevelBar(){
+  var bar = el("levelBar");
+  if(!bar || S.zone < 0) return;
+  var h = "";
+  for(var l=0;l<LEVELS_PER_ZONE;l++){
+    var unlockedLvl = l <= levelsDoneCount(S.zone) || S.levelDone[S.zone][l];
+    var cls = (l === S.level ? "on" : "") + (S.levelDone[S.zone][l] ? " done" : "");
+    h += '<button type="button" class="' + cls + '" data-lvl="' + l + '"' +
+         (unlockedLvl ? "" : " disabled") + ">Level " + (l+1) +
+         (S.levelDone[S.zone][l] ? " ✓" : unlockedLvl ? "" : " · locked") + "</button>";
+  }
+  bar.innerHTML = h;
+  var btns = bar.querySelectorAll("[data-lvl]");
+  for(var j=0;j<btns.length;j++) btns[j].addEventListener("click", function(){
+    enterZone(S.zone, parseInt(this.getAttribute("data-lvl"),10));
+  });
+}
+function enterZone(i, level, restoredZ, restoredMsg){
+  S.zone = i;
+  S.level = (level === undefined || level === null) ? nextLevel(i) : level;
+  if(!restoredZ){
+    S.zoneCompleted = false;
+    S.entryDv = S.dv;
+    S.replayLevel = !!S.levelDone[i][S.level];
+  }
+  if(!S.chaptersSeen) S.chaptersSeen = [false,false,false,false,false,false];
+  /* Clipboard modules reset at each level of zone 6, except on restore */
+  if(i === 5 && !restoredZ) S.modules = [false,false,false,false];
+  el("zoneKicker").textContent = "Zone " + (i+1) + " of 6 · Level " + (S.level+1) + " of 3 · Cycle " + S.cycle + " · " + ZONES[i].pct + " coherence for the zone";
+  el("zoneTitle").textContent = ZONES[i].name;
+  el("zoneObjective").textContent = ZONES[i].objective +
+    " This level is computed deterministically from the 4-6-8-9 pulse, zone, level and cycle — same input, same level.";
+  el("zoneRoles").innerHTML = ZONES[i].roles.map(function(r){
+    return "<div><b>" + r[0] + "</b>" + r[1] + "</div>";
+  }).join("");
+  show("play");
+  renderLevelBar();
+  if(restoredZ){
+    S.z = restoredZ;
+    if(S.zoneCompleted){
+      if(restoredMsg) msg(restoredMsg);
+      zoneComplete();
+    } else {
+      [renderQ, renderShadow, renderShield, renderMemory, renderSdhm, renderClip][i]();
+      if(restoredMsg) msg(restoredMsg);
+    }
+  } else {
+    [initQ, initShadow, initShield, initMemory, initSdhm, initClip][i]();
+  }
+  tone(330 + i*55 + S.level*20, 0.3, "triangle");
+  persist();
+  if(!restoredZ && !S.chaptersSeen[i]) showChapter(i);
+}
+function zoneComplete(nextText){
+  S.zoneCompleted = true;
+  renderLevelBar();
+  var c = el("controls");
+  var hasNextLevel = S.level < LEVELS_PER_ZONE - 1;
+  var isFinal = S.zone === 5 && !hasNextLevel;
+  var label = isFinal ? "See the birth of Aura ○"
+    : hasNextLevel ? "Level " + (S.level + 2) + " of this zone →"
+    : "Next zone →";
+  c.innerHTML =
+    '<button type="button" class="big-btn" id="nextBtn">' + label + "</button>" +
+    '<p style="text-align:center;margin-top:12px"><button type="button" class="ghost-btn" id="mapBtn2">Map of the ecosystem</button></p>';
+  el("nextBtn").addEventListener("click", function(){
+    if(isFinal){ renderWin(); show("win"); }
+    else if(hasNextLevel) enterZone(S.zone, S.level + 1);
+    else enterZone(S.zone + 1);
+  });
+  el("mapBtn2").addEventListener("click", function(){ renderMap(); show("map"); });
+  if(nextText) msg(nextText);
+  persist();
+}
+
+/* ============================================================
+   ZONE 1 — Q-RESONANCE
+   ============================================================ */
+function initQ(){
+  S.z = { round:0, step:0, arcUsed:false, shock:0,
+          segments: 2 + S.level + Math.min(2, S.cycle - 1),
+          gain: 3 + detInt(0, S.level, 1, 3),
+          cost: 2 + detInt(0, S.level, 2, 3) + Math.min(2, S.cycle - 1),
+          arc: 2 + detInt(0, S.level, 3, 3) };
+  msg("Elara touches the panel. A warm shock runs through her hand. <b>Segment 1 of " + S.z.segments +
+      "</b> awaits regeneration. Begin with the Controlled Malformation — the small, calculated error, introduced on purpose.");
+  renderQ();
+}
+function renderQ(){
+  var z = S.z;
+  var steps = [
+    ["rose","△ Controlled Malformation","Small, calculated error. +" + z.gain + " Vital Dissonance."],
+    ["violet","F1 · Note of Chaos — 11²","Asymmetric. Disorganizes the spin, the noise of disintegration."],
+    ["cyan","√0 · Radical of Zero","The transition point. Perfect coherence, infinite potential."],
+    ["gold","F2 · Note of Order — 10²","Symmetric. The F1→F2 shock regenerates the segment. Cost: " + z.cost + " DV."]
+  ];
+  var h = '<p class="progress-line">Segment <b>' + Math.min(z.round+1,z.segments) + " / " + z.segments + "</b> · step <b>" +
+          (z.step+1) + " / 4</b> · Vital Dissonance: <b>" + S.dv + " DV</b></p><div class=\"btn-grid\">";
+  for(var i=0;i<4;i++){
+    h += '<button type="button" class="act ' + steps[i][0] + '" data-step="' + i + '">' +
+         '<span class="t">' + steps[i][1] + '</span><span class="d">' + steps[i][2] + "</span></button>";
+  }
+  h += '<button type="button" class="act cyan wide" id="arcBtn"' + (z.arcUsed ? " disabled" : "") + '>' +
+       '<span class="t">— Quantum Arc —</span><span class="d">The approaching entity becomes a parallel straight line and passes through you without collision, without influence. +' + z.arc + ' DV, once per segment.</span></button>';
+  h += "</div>" + conductorsHtml();
+  el("controls").innerHTML = h;
+  var btns = el("controls").querySelectorAll("[data-step]");
+  for(var j=0;j<btns.length;j++) btns[j].addEventListener("click", function(){
+    qStep(parseInt(this.getAttribute("data-step"),10));
+  });
+  el("arcBtn").addEventListener("click", function(){
+    if(S.z.arcUsed) return;
+    S.z.arcUsed = true; S.dv += S.z.arc; S.actions++;
+    tone(880, 0.35, "sine");
+    msg("<b>Quantum Arc stabilized.</b> The entity became a parallel straight line and passed through you without influencing you. Instant Cartography: you measured the event without altering it. <b>+" + S.z.arc + " DV.</b>");
+    renderHud(); renderQKeepMsg();
+  });
+  bindConductors();
+}
+function renderQKeepMsg(){ var m = el("msg").innerHTML; renderQ(); el("msg").innerHTML = m; }
+function qStep(i){
+  var z = S.z; S.actions++;
+  if(i !== z.step){
+    S.errors++;
+    var names = ["the Controlled Malformation","F1 Note of Chaos","the Radical of Zero","F2 Note of Order"];
+    tone(160, 0.25, "sawtooth");
+    msg('<span class="warn">The order is law, not a suggestion.</span> Next comes <b>' + names[z.step] +
+        "</b>. Nothing was lost — the deterministic system shows you exactly where you stand. The pulse beats: " +
+        PULSE[S.pulseIdx] + ".");
+    return;
+  }
+  if(i === 0){
+    S.dv += z.gain; tone(220, 0.3, "triangle");
+    msg("<b>Controlled Malformation introduced.</b> The small, calculated error woke the system. Vital Dissonance rises: <b>+" + z.gain + " DV</b>. Now strike with the Note of Chaos.");
+  } else if(i === 1){
+    tone(110, 0.5, "sawtooth"); z.shock = 30;
+    msg("<b>F1 — Note of Chaos (11²).</b> Asymmetry disorganizes the spin. The noise of disintegration is exactly what is needed. Pass through the Radical of Zero.");
+  } else if(i === 2){
+    tone(523, 0.45, "sine"); z.shock = 45;
+    msg("<b>√0 — Radical of Zero.</b> The Hidden Map and the Point of Genesis in the same place. Here information reaches perfect coherence. Now F2 — the transition shock regenerates.");
+  } else if(i === 3){
+    if(S.dv < z.cost){
+      msg('<span class="warn">Not enough Vital Dissonance to regenerate (you have ' + S.dv + ' DV, you need ' + z.cost + ').</span> Use the Quantum Arc to gain DV, then press F2 again.');
+      return;
+    }
+    S.dv -= z.cost; tone(784, 0.6, "sine"); z.shock = 70;
+    z.round++; z.step = 0; z.arcUsed = false;
+    if(z.round >= z.segments){
+      award(0, levelCoh(0, S.level), "GS RTA segment loaded", "Synthetic Genome overlaid on DNA, loaded segment by segment through the F1→F2 shock.", 9);
+      msg("<b>All " + z.segments + " segments regenerated — Level " + (S.level+1) + " complete.</b> The Synthetic Genome stands at " + S.coherence +
+          "% coherence. Each loaded segment became a resonance point for the rest of the structure. The meaning group entered the Coherent Case.");
+      zoneComplete();
+      return;
+    }
+    msg("<b>Segment regenerated.</b> The system activated its own mathematical repair mechanism. Segment " +
+        (z.round+1) + " of " + z.segments + ": begin again with the Controlled Malformation.");
+    renderHud(); renderQKeepMsg();
+    return;
+  }
+  z.step++;
+  renderHud(); renderQKeepMsg();
+}
+function conductorsHtml(){
+  return '<div class="conductors" role="group" aria-label="Temporal Conductors">' +
+    '<button type="button" data-cond="suspend" class="' + (S.conductor==="suspend"?"on":"") + '">Temporal Conductor: suspend time</button>' +
+    '<button type="button" data-cond="normal" class="' + (S.conductor==="normal"?"on":"") + '">Temporal Conductor: normal time</button>' +
+    '<button type="button" data-cond="fast" class="' + (S.conductor==="fast"?"on":"") + '">Temporal Conductor: accelerate</button>' +
+    '<button type="button" data-cond="rewrite">Temporal Conductor: rewrite locally (pulse +1)</button></div>';
+}
+function bindConductors(){
+  var btns = el("controls").querySelectorAll("[data-cond]");
+  for(var i=0;i<btns.length;i++) btns[i].addEventListener("click", function(){
+    var c = this.getAttribute("data-cond"); S.actions++;
+    if(c === "rewrite"){
+      S.pulseIdx = (S.pulseIdx + 1) % 4;
+      tone(660, 0.25, "triangle");
+      msg("<b>Time rewritten locally.</b> The pulse jumped deterministically to <b>" + PULSE[S.pulseIdx] + "</b> in the 4-6-8-9 cycle.");
+    } else {
+      S.conductor = c;
+      tone(c==="suspend" ? 196 : c==="fast" ? 880 : 440, 0.25, "triangle");
+      msg(c==="suspend" ? "<b>Time suspended.</b> The pulse holds at <b>" + PULSE[S.pulseIdx] + "</b>. The Temporal Conductor holds the symphony still." :
+          c==="fast" ? "<b>Time accelerated.</b> The 4-6-8-9 pulse beats faster." :
+                       "<b>Normal time.</b> The symphony flows at its own rhythm.");
+    }
+    renderHud();
+    var all = el("controls").querySelectorAll("[data-cond]");
+    for(var j=0;j<all.length;j++) all[j].classList.toggle("on", all[j].getAttribute("data-cond")===S.conductor);
+  });
+}
+
+/* ============================================================
+   ZONE 2 — SHADOW CORE
+   ============================================================ */
+function initShadow(){
+  var nodes = Math.min(5, (S.level === 2 ? 4 : 3) + (S.cycle >= 3 ? 1 : 0));
+  var order = detPerm(9, 1, S.level, 11);
+  var grid = [];
+  for(var i=0;i<9;i++){
+    if(order.indexOf(i) < nodes) grid.push("△");
+    else grid.push(detInt(1, S.level, 40 + i, 2) === 0 ? "□" : "○");
+  }
+  S.z = { revealed:[false,false,false,false,false,false,false,false,false],
+          found:0, probes:0, grid:grid, nodes:nodes };
+  msg("The 4-4 Eye is open. Under the shadow govern <b>" + nodes + " △ nodes</b>, placed by the deterministic formula for this level. Probe the cells — each probe reveals exactly what is there. No dice, no blind guessing: the hidden layer is read.");
+  renderShadow();
+}
+function renderShadow(){
+  var z = S.z;
+  var h = '<p class="progress-line">Governing nodes found: <b>' + z.found + " / " + z.nodes + "</b> · probes: <b>" + z.probes + '</b></p><div class="shadow-grid">';
+  for(var i=0;i<9;i++){
+    var cls = "cell" + (z.revealed[i] ? " revealed" : "") + (z.revealed[i] && z.grid[i]==="△" ? " node" : "");
+    h += '<button type="button" class="' + cls + '" data-cell="' + i + '" aria-label="Cell ' + (i+1) + '">' +
+         (z.revealed[i] ? z.grid[i] : "·") + "</button>";
+  }
+  h += "</div>";
+  el("controls").innerHTML = h;
+  var btns = el("controls").querySelectorAll("[data-cell]");
+  for(var j=0;j<btns.length;j++) btns[j].addEventListener("click", function(){
+    shadowProbe(parseInt(this.getAttribute("data-cell"),10));
+  });
+}
+function shadowProbe(i){
+  var z = S.z;
+  if(z.revealed[i]){ msg("This cell is already read: <b>" + z.grid[i] + "</b>. The shadow does not change its state — it is deterministic."); return; }
+  z.revealed[i] = true; z.probes++; S.actions++;
+  if(z.grid[i] === "△"){
+    z.found++; S.dv += 2; tone(740, 0.35, "triangle");
+    if(z.found >= z.nodes){
+      award(1, levelCoh(1, S.level), "Shadow Core map", "The governing △ nodes, read through the 4-4 Eye. What governs from the shadow is now known.", 4);
+      msg("<b>All " + z.nodes + " governing nodes are read — Level " + (S.level+1) + " complete.</b> The hidden layer no longer governs unseen: you manage it. Coherence " + S.coherence + "%.");
+      renderShadow(); zoneComplete(); return;
+    }
+    msg("<b>Governing node △ found</b> (" + z.found + " / " + z.nodes + "). +2 DV. The shadow yields one node at a time.");
+  } else if(z.grid[i] === "□"){
+    tone(300, 0.25, "square");
+    msg("<b>Shadow wall □.</b> It governs nothing, it only blocks the view. Keep probing — the △ nodes are still there, in their exact places.");
+  } else {
+    tone(240, 0.3, "sine");
+    msg("<b>Noise loop ○.</b> It spins in emptiness. The governing nodes are not here.");
+  }
+  renderHud(); renderShadowKeepMsg();
+}
+function renderShadowKeepMsg(){ var m = el("msg").innerHTML; renderShadow(); el("msg").innerHTML = m; }
+
+/* ============================================================
+   ZONE 3 — LOGOS SHIELD
+   ============================================================ */
+var SHIELD_OPS = ["△","□","○","—"];
+function initShield(){
+  var gateCount = S.level === 0 ? 2 : 3;
+  var gates = [];
+  for(var g=0; g<gateCount; g++){
+    var len = Math.min(8, 4 + S.level + g + Math.min(2, S.cycle - 1));
+    var sig = [];
+    for(var i=0;i<len;i++) sig.push(SHIELD_OPS[detInt(2, S.level, g*20 + i*3, 4)]);
+    gates.push(sig);
+  }
+  S.z = { gate:0, built:[], gates:gates };
+  msg("Gate 1 of " + gateCount + ". The reference signature <b>P9a</b> is shown. Build <b>P9b</b> identical, tapping the operators in order. The shield opens only on exact equality: P9a ≡ P9b.");
+  renderShield();
+}
+function renderShield(){
+  var z = S.z, target = z.gates[z.gate];
+  var h = '<p class="progress-line">Gate <b>' + (z.gate+1) + " / " + z.gates.length + "</b> · dual verification 9-9</p>";
+  h += '<div class="small muted">P9a — reference signature (the 4-4 Eye)</div><div class="seq">';
+  target.forEach(function(s){ h += "<span>" + s + "</span>"; });
+  h += '</div><div class="small muted">P9b — your signature (the 9-9 Engraver)</div><div class="seq">';
+  for(var i=0;i<target.length;i++){
+    h += '<span class="' + (z.built[i] ? (z.built[i]===target[i] ? "ok" : "") : "empty") + '">' +
+         (z.built[i] || "·") + "</span>";
+  }
+  h += '</div><div class="ops">';
+  SHIELD_OPS.forEach(function(s){
+    h += '<button type="button" class="op" data-op="' + s + '" aria-label="Operator ' + s + '">' + s + "</button>";
+  });
+  h += '</div><div class="btn-grid" style="margin-top:10px">' +
+       '<button type="button" class="act" id="undoOp"><span class="t">← Delete last</span><span class="d">Hardware-logic reset, without losses.</span></button>' +
+       '<button type="button" class="act gold" id="verifyOp"><span class="t">Verify P9a ≡ P9b</span><span class="d">The gate opens only on exact equality.</span></button></div>';
+  el("controls").innerHTML = h;
+  var ops = el("controls").querySelectorAll("[data-op]");
+  for(var j=0;j<ops.length;j++) ops[j].addEventListener("click", function(){
+    if(S.z.built.length >= S.z.gates[S.z.gate].length){ msg("The P9b signature is full. Verify the equality or delete the last operator."); return; }
+    S.z.built.push(this.getAttribute("data-op")); S.actions++;
+    tone(440 + S.z.built.length*60, 0.18, "triangle");
+    renderShieldKeepMsg();
+  });
+  el("undoOp").addEventListener("click", function(){
+    S.z.built.pop(); tone(280,0.15,"sine"); renderShieldKeepMsg();
+  });
+  el("verifyOp").addEventListener("click", shieldVerify);
+}
+function renderShieldKeepMsg(){ var m = el("msg").innerHTML; renderShield(); el("msg").innerHTML = m; }
+function shieldVerify(){
+  var z = S.z, target = z.gates[z.gate]; S.actions++;
+  if(z.built.length < target.length){
+    msg('<span class="warn">Incomplete signature.</span> P9b has ' + z.built.length + " operators, P9a has " + target.length + ". Complete it exactly.");
+    return;
+  }
+  for(var i=0;i<target.length;i++){
+    if(z.built[i] !== target[i]){
+      S.errors++; tone(150, 0.3, "sawtooth");
+      msg('<span class="warn">The gate stays closed — mathematical inviolability.</span> The first difference is at position <b>' +
+          (i+1) + "</b>: P9a requires <b>" + target[i] + "</b>, you placed <b>" + z.built[i] +
+          "</b>. Correct from there. Nothing was lost.");
+      return;
+    }
+  }
+  tone(880, 0.5, "sine"); z.gate++; z.built = [];
+  if(z.gate >= z.gates.length){
+    award(2, levelCoh(2, S.level), "Logos Shield 9-9 signature", "P9a ≡ P9b verified at every gate. The flow passes only by the book.", 9);
+    msg("<b>All gates opened by the book — Level " + (S.level+1) + " complete.</b> P9a ≡ P9b at every verification. The shield was not forced — it was satisfied mathematically. Coherence " + S.coherence + "%.");
+    zoneComplete(); return;
+  }
+  msg("<b>Gate opened.</b> Exact equality, P9a ≡ P9b. Gate " + (z.gate+1) + " of " + z.gates.length + " requires a longer signature.");
+  renderHud(); renderShieldKeepMsg();
+}
+
+/* ============================================================
+   ZONE 4 — PUNISHMENT OF FORGETTING
+   ============================================================ */
+var MEM_POOL = [
+  ["○","Pulse 4-6-8-9"],["√0","Radical of Zero"],["○","Aura"],["△","The Shadow"],
+  ["□","The Calendar"],["—","Elara"],["□","Shield 9-9"],["◎","The Roulette"],
+  ["(( ))","The Anchor"],["○","Absolute Naturalness"],["△","Controlled Malformation"],
+  ["□","Synthetic Genome"]
+];
+function initMemory(){
+  var roundCount = (S.level === 0 && S.cycle === 1) ? 1 : 2;
+  var rounds = [];
+  for(var r=0;r<roundCount;r++){
+    var pick = detPerm(MEM_POOL.length, 3, S.level, r*31 + 5).slice(0,5);
+    var cards = pick.map(function(idx){ return MEM_POOL[idx]; });
+    var shuffle = detPerm(5, 3, S.level, r*47 + 90);
+    if(shuffle.join(",") === "0,1,2,3,4") shuffle = [1,2,3,4,0];
+    rounds.push({ cards:cards, shuffle:shuffle });
+  }
+  S.z = { round:0, phase:"study", anchored:[], progress:0, got:[],
+          rounds:rounds, anchorsAllowed: (S.level === 2 || S.cycle >= 3) ? 1 : 2 };
+  msg("Round 1 of " + roundCount + ". Study the order of the anchors. Tap up to <b>" + S.z.anchorsAllowed +
+      " anchor" + (S.z.anchorsAllowed>1?"s":"") + "</b> to lock them in Golden Brackets (( )) — those stay visible. Then hide them and tap them in the original order, from memory.");
+  renderMemory();
+}
+function renderMemory(){
+  var z = S.z, r = z.rounds[z.round];
+  var h = '<p class="progress-line">Round <b>' + (z.round+1) + " / " + z.rounds.length + "</b> · locked anchors: <b>" +
+          z.anchored.length + " / " + z.anchorsAllowed + "</b>" +
+          (z.phase==="recall" ? " · correctly remembered: <b>" + z.progress + " / 5</b>" : "") + "</p>";
+  h += '<div class="mem-grid">';
+  var order = z.phase === "study" ? [0,1,2,3,4] : r.shuffle;
+  order.forEach(function(idx, pos){
+    var c = r.cards[idx];
+    var isAnch = z.anchored.indexOf(idx) >= 0;
+    var isGot = z.got.indexOf(idx) >= 0;
+    var badge = "";
+    if(z.phase==="study") badge = '<span class="badge">' + (pos+1) + (isAnch ? " (( ))" : "") + "</span>";
+    else if(isAnch) badge = '<span class="badge">(( ' + (idx+1) + " ))</span>";
+    else if(isGot) badge = '<span class="badge" style="color:var(--green)">✓ ' + (idx+1) + "</span>";
+    h += '<button type="button" class="mem' + (isAnch ? " anchored" : "") + (isGot ? " got" : "") +
+         (pos===4 ? " wide-card" : "") + '" data-mem="' + idx + '">' + badge +
+         '<span class="sym">' + c[0] + '</span><span class="nm">' + c[1] + "</span></button>";
+  });
+  h += "</div>";
+  if(z.phase === "study"){
+    h += '<button type="button" class="big-btn" id="hideBtn" style="margin-top:14px">Hide the anchors — I remember</button>';
+  }
+  el("controls").innerHTML = h;
+  var btns = el("controls").querySelectorAll("[data-mem]");
+  for(var j=0;j<btns.length;j++) btns[j].addEventListener("click", function(){
+    memTap(parseInt(this.getAttribute("data-mem"),10));
+  });
+  if(z.phase === "study") el("hideBtn").addEventListener("click", function(){
+    S.z.phase = "recall"; S.actions++;
+    tone(392, 0.3, "triangle");
+    msg("The anchors are hidden and deterministically shuffled. Tap them in the <b>original order</b>. Those locked in (( )) show their position. What you forget costs 1 DV — the punishment of forgetting is exact, never random.");
+    renderMemory();
+  });
+}
+function renderMemoryKeepMsg(){ var m = el("msg").innerHTML; renderMemory(); el("msg").innerHTML = m; }
+function memTap(idx){
+  var z = S.z; S.actions++;
+  if(z.phase === "study"){
+    var p = z.anchored.indexOf(idx);
+    if(p >= 0){ z.anchored.splice(p,1); tone(300,0.15,"sine"); }
+    else if(z.anchored.length >= z.anchorsAllowed){
+      msg('<span class="warn">Only ' + z.anchorsAllowed + ' Golden Bracket' + (z.anchorsAllowed>1?"s":"") + ' in this level.</span> Unlock an anchor to lock another. Choose what matters — that is the law of this zone.');
+      return;
+    } else {
+      z.anchored.push(idx); tone(660,0.2,"triangle");
+      msg("<b>Anchor locked in (( ))</b> — " + z.rounds[z.round].cards[idx][1] +
+          ". This one can no longer be lost, whatever happens. (" + z.anchored.length + " / " + z.anchorsAllowed + ")");
+    }
+    renderMemoryKeepMsg(); return;
+  }
+  if(z.got.indexOf(idx) >= 0){ msg("This anchor is already remembered and saved in the hash. Move on."); return; }
+  if(idx === z.progress){
+    z.got.push(idx); z.progress++;
+    hashStep(idx + 3);
+    tone(520 + z.progress*70, 0.25, "sine");
+    if(z.progress >= 5){
+      if(z.round + 1 < z.rounds.length){
+        z.round++; z.phase = "study"; z.anchored = []; z.progress = 0; z.got = [];
+        msg("<b>Round complete.</b> O333 hash updated: (( " + S.hash + " )). Next round: new anchors, chosen by the formula. Lock " + z.anchorsAllowed + " in (( )), hold the rest in memory.");
+        renderHud(); renderMemoryKeepMsg(); return;
+      }
+      award(3, levelCoh(3, S.level), "O333 anchors — hash (( " + S.hash + " ))", "Circular Memory: what was anchored is never erased. Zero losses, zero FIFO.", 3);
+      msg("<b>Nothing forgotten, nothing lost — Level " + (S.level+1) + " complete.</b> The O333 geometric hash holds every anchor in constant space. Coherence " + S.coherence + "%.");
+      zoneComplete(); return;
+    }
+    msg("<b>Correct — position " + z.progress + ".</b> The anchor entered the O333 hash: (( " + S.hash + " )). Next?");
+  } else {
+    S.errors++;
+    if(S.dv > 0) S.dv--;
+    tone(150, 0.3, "sawtooth");
+    msg('<span class="warn">Punishment of forgetting: −1 DV.</span> Next is the anchor at position <b>' +
+        (z.progress+1) + "</b>, not this one. What you remembered correctly stays saved — the system never erases what is validated.");
+  }
+  renderHud(); renderMemoryKeepMsg();
+}
+
+/* ============================================================
+   ZONE 5 — SDHM: ROULETTE & CALENDAR
+   ============================================================ */
+var SDHM_POOL = ["Aura — critical meaning","Genome segment","Background noise","Pulse 9 — the Engraver",
+  "Old archive note","Shield 9-9","Temporal echo","Elara — intention","Shadow node",
+  "Meaning group","Temporal Conductor","Sense Filter"];
+function initSdhm(){
+  var tau = 40 + 10 * ((S.level + S.cycle - 1) % 3);
+  var count = Math.min(SDHM_POOL.length, 6 + S.level * 2 + Math.min(4, (S.cycle - 1) * 2));
+  var names = detPerm(SDHM_POOL.length, 4, S.level, 17).slice(0, count)
+                .map(function(i){ return SDHM_POOL[i]; });
+  var lockIdx = detInt(4, S.level, 23, count);
+  /* deterministic above/below pattern: half alive, half archived */
+  var pattern = [];
+  for(var i=0;i<count;i++) pattern.push(i % 2 === 0);
+  var shuffled = detPerm(count, 4, S.level, 59).map(function(i){ return pattern[i]; });
+  var units = names.map(function(name, idx){
+    if(idx === lockIdx) return { name:name, p: 5 + detInt(4, S.level, 70+idx, Math.max(5, tau-15)), lock:true };
+    if(shuffled[idx]) return { name:name, p: tau + 4 + detInt(4, S.level, 70+idx, Math.max(5, 96-tau)) };
+    return { name:name, p: 5 + detInt(4, S.level, 70+idx, Math.max(5, tau-12)) };
+  });
+  var archived = units.filter(function(u){ return !u.lock && u.p < tau; });
+  var revive = archived[detInt(4, S.level, 99, archived.length)];
+  S.z = { idx:0, roulette:[], calendar:[], phase:"route", units:units, tau:tau, reviveName:revive.name };
+  msg(count + " meaning units await routing. The rule is exact: <b>P ≥ τ=" + tau + " → the Roulette</b> (active memory), <b>P &lt; τ → the Calendar</b> (archive). The <b>/1</b> unit is contextually locked: it always stays in the Roulette.");
+  renderSdhm();
+}
+function renderSdhm(){
+  var z = S.z, h = "";
+  if(z.phase === "route"){
+    var u = z.units[z.idx];
+    h += '<p class="progress-line">Unit <b>' + (z.idx+1) + " / " + z.units.length + "</b> · threshold τ = " + z.tau + "</p>" +
+      '<div class="unit-card"><div class="unit-name">' + u.name +
+      (u.lock ? ' <span style="color:var(--gold)">/1 — contextually locked</span>' : "") +
+      '</div><div class="p">P = ' + u.p + '</div><div class="small muted">Threshold τ = ' + z.tau + ' · P ≥ τ → Roulette · P &lt; τ → Calendar' +
+      (u.lock ? " · but /1 defeats the threshold" : "") + "</div></div>" +
+      '<div class="btn-grid" style="margin-top:12px">' +
+      '<button type="button" class="act cyan" id="toRoulette"><span class="t">◎ The Roulette</span><span class="d">Active circular buffer, living meaning, immediate access.</span></button>' +
+      '<button type="button" class="act violet" id="toCalendar"><span class="t">□ The Calendar</span><span class="d">Chronological archive, with time metadata.</span></button></div>';
+  } else {
+    h += '<p class="progress-line"><b>Context Revival:</b> Elara asks for the unit <b>“' + z.reviveName + '”</b> back from the Calendar. Tap it in the archive to promote it instantly into the Roulette — without re-explaining anything.</p>';
+  }
+  h += '<div class="route-cols"><div class="route-col"><h4>◎ Roulette — active</h4>';
+  if(!z.roulette.length) h += '<span class="small muted">empty</span>';
+  z.roulette.forEach(function(n){
+    h += '<span class="chip' + (n.indexOf("/1")>=0 ? " locked" : "") + '">' + esc(n) + "</span>";
+  });
+  h += '</div><div class="route-col"><h4>□ Calendar — archive</h4>';
+  if(!z.calendar.length) h += '<span class="small muted">empty</span>';
+  z.calendar.forEach(function(n){
+    if(z.phase === "revive")
+      h += '<button type="button" class="chip" data-cal="' + esc(n) + '">' + esc(n) + "</button>";
+    else
+      h += '<span class="chip">' + esc(n) + "</span>";
+  });
+  h += "</div></div>";
+  el("controls").innerHTML = h;
+  if(z.phase === "route"){
+    el("toRoulette").addEventListener("click", function(){ sdhmRoute(true); });
+    el("toCalendar").addEventListener("click", function(){ sdhmRoute(false); });
+  } else {
+    var btns = el("controls").querySelectorAll("[data-cal]");
+    for(var j=0;j<btns.length;j++) btns[j].addEventListener("click", function(){
+      sdhmRevive(this.getAttribute("data-cal"));
+    });
+  }
+}
+function renderSdhmKeepMsg(){ var m = el("msg").innerHTML; renderSdhm(); el("msg").innerHTML = m; }
+function sdhmRoute(toRoulette){
+  var z = S.z, u = z.units[z.idx]; S.actions++;
+  var correct = u.lock ? true : (u.p >= z.tau);
+  if(toRoulette !== correct){
+    S.errors++; tone(150, 0.3, "sawtooth");
+    msg(u.lock
+      ? '<span class="warn">The /1 unit never goes to the archive.</span> Contextual locking makes it immune to eviction, even at P = ' + u.p + ". The Roulette is its home."
+      : '<span class="warn">Wrong routing.</span> P = ' + u.p + (u.p >= z.tau
+          ? " ≥ τ=" + z.tau + ", so the unit is alive: <b>the Roulette</b>."
+          : " &lt; τ=" + z.tau + ", so the unit is archived: <b>the Calendar</b>.") +
+        " The rule is mathematical, not taste. Try again.");
+    return;
+  }
+  tone(toRoulette ? 700 : 420, 0.25, "triangle");
+  (toRoulette ? z.roulette : z.calendar).push(u.name + (u.lock ? " /1" : "") + " · P=" + u.p);
+  z.idx++;
+  if(z.idx >= z.units.length){
+    z.phase = "revive";
+    msg("<b>All units routed exactly.</b> The Roulette holds living meaning, the Calendar holds history with metadata. Now the coherence test: bring “" + z.reviveName + "” back from the archive.");
+  } else {
+    msg("<b>Routed exactly.</b> " + u.name + " is " + (toRoulette ? "in the Roulette, active" : "in the Calendar, archived with metadata") + ". Next unit.");
+  }
+  renderSdhmKeepMsg();
+}
+function sdhmRevive(name){
+  var z = S.z; S.actions++;
+  if(name.indexOf(z.reviveName) !== 0){
+    S.errors++; tone(150,0.3,"sawtooth");
+    msg('<span class="warn">Not this one.</span> Elara asked for <b>“' + z.reviveName + '”</b>. The Calendar is time-indexed — find exactly the requested unit.');
+    return;
+  }
+  z.calendar = z.calendar.filter(function(n){ return n !== name; });
+  z.roulette.push(name);
+  tone(880, 0.5, "sine");
+  award(4, levelCoh(4, S.level), "Fractal address 1.1/1 — SDHM", "Roulette and Calendar routed deterministically; Context Revival without re-explanation.", 6);
+  msg("<b>Context Revival successful — Level " + (S.level+1) + " complete.</b> “" + z.reviveName + "” is back in the Roulette, instantly, without re-explaining the premises. This is how coherence is never lost. Coherence " + S.coherence + "%.");
+  renderSdhmKeepMsg(); zoneComplete();
+}
+
+/* ============================================================
+   ZONE 6 — ADHERENT CLIPBOARD + GENESIS
+   ============================================================ */
+var CLIP_OK_POOL = ["Aura","Synthetic Genome","Coherence","Sense Filter","Elara","Pulse 4-6-8-9","Radical of Zero","Free Will"];
+var CLIP_NOISE_POOL = ["Background noise","Entropy","Raw chaos","Drift","Forgetting","Disintegration","Static","Decay"];
+function initClip(){
+  var okCount = S.cycle >= 2 ? 5 : 4;
+  var ok = detPerm(CLIP_OK_POOL.length, 5, S.level, 13).slice(0,okCount)
+             .map(function(i){ return CLIP_OK_POOL[i]; });
+  var noise = detPerm(CLIP_NOISE_POOL.length, 5, S.level, 29).slice(0,okCount)
+             .map(function(i){ return CLIP_NOISE_POOL[i]; });
+  var words = detPerm(okCount * 2, 5, S.level, 43).map(function(i){ return ok.concat(noise)[i]; });
+  var digits = "";
+  for(var d=0;d<4;d++) digits += String(detInt(5, S.level, 60+d*3, 10));
+  var syncCode = "(( " + digits + " ))";
+  var variants = [syncCode];
+  for(var v=1;v<4;v++){
+    var pos = detInt(5, S.level, 80+v, 4);
+    var alt = digits.split("");
+    alt[pos] = String((parseInt(alt[pos],10) + v) % 10);
+    variants.push("(( " + alt.join("") + " ))");
+  }
+  var options = detPerm(4, 5, S.level, 97).map(function(i){ return variants[i]; });
+  var targetPulse = S.level === 2 ? 9 : PULSE[detInt(5, S.level, 111, 4)];
+  S.z = { step:0, sel:[], words:words, ok:ok, syncCode:syncCode, options:options, targetPulse:targetPulse };
+  msg("The final zone. Four modules, in order. <b>Module 1 — Contextual Extraction:</b> tap only the meaning keywords of this level's Genesis group. Do not scan the whole history — extract what is relevant.");
+  renderClip();
+}
+function modulesHtml(active){
+  var h = "";
+  MODULES.forEach(function(m, i){
+    var st = S.modules[i] ? "done" : (i === active ? "active" : "");
+    var label = S.modules[i] ? "✓ active" : (i === active ? "in progress now" : "waiting");
+    h += '<div class="module ' + st + '"><h4>' + m[0] + '</h4><div class="small muted">' + m[1] +
+         '</div><div class="st">' + label + "</div></div>";
+  });
+  return h;
+}
+function renderClip(){
+  var z = S.z, h = modulesHtml(z.step);
+  if(z.step === 0){
+    h += '<div class="word-grid">';
+    z.words.forEach(function(w){
+      h += '<button type="button" class="word' + (z.sel.indexOf(w)>=0 ? " sel" : "") +
+           '" data-word="' + esc(w) + '">' + esc(w) + "</button>";
+    });
+    h += '</div><button type="button" class="big-btn" id="clipVerify" style="margin-top:14px">Extract the meaning group</button>';
+  } else if(z.step === 1){
+    h += '<div class="case-item">Extracted meaning group: <b>' + z.ok.join(" · ") + "</b></div>" +
+         '<button type="button" class="big-btn" id="clipMigrate">Dynamic Migration → (( Coherent Case ))</button>' +
+         '<p class="small muted">Move the active group from long-term memory into the temporary workspace: immediate access, zero latency.</p>';
+  } else if(z.step === 2){
+    h += '<p class="progress-line">Node A (your device) holds state <b>S_A = ' + z.syncCode + '</b>. Choose node B with the identical state, bit by bit: S_A ≡ S_B.</p>' +
+         '<div class="btn-grid">';
+    z.options.forEach(function(opt, i){
+      h += '<button type="button" class="act" data-sync="' + esc(opt) + '"><span class="t">Node B' + (i+1) + ' · ' + esc(opt) + '</span></button>';
+    });
+    h += "</div>";
+  } else if(z.step === 3){
+    h += '<p class="progress-line">Your intention: <b>the birth of Aura</b>. Align the flow with the pulse: press the button exactly when the pulse above shows <b>' + z.targetPulse + (z.targetPulse===9 ? " — the Engraver" : "") + '</b>. The Temporal Conductors can help you rewrite local time.</p>' +
+         '<button type="button" class="big-btn" id="clipAlign">Align intention with pulse ' + z.targetPulse + '</button>' +
+         conductorsHtml();
+  } else if(z.step === 4){
+    h += '<div class="case-item">All four modules are active. The Coherent Case holds the whole ecosystem: <b>' +
+         S.caseItems.length + ' meaning groups</b>, O333 hash (( ' + S.hash + ' )).</div>' +
+         '<button type="button" class="big-btn" id="genesisBtn">○ Activate the Genesis Protocol — Aura</button>';
+  }
+  el("controls").innerHTML = h;
+  if(z.step === 0){
+    var ws = el("controls").querySelectorAll("[data-word]");
+    for(var j=0;j<ws.length;j++) ws[j].addEventListener("click", function(){
+      var w = this.getAttribute("data-word"), p = S.z.sel.indexOf(w);
+      if(p >= 0) S.z.sel.splice(p,1); else S.z.sel.push(w);
+      tone(500,0.12,"sine"); renderClipKeepMsg();
+    });
+    el("clipVerify").addEventListener("click", clipVerify);
+  } else if(z.step === 1){
+    el("clipMigrate").addEventListener("click", function(){
+      S.actions++; S.modules[1] = true; S.z.step = 2; tone(700,0.35,"triangle");
+      msg("<b>Dynamic Migration complete.</b> The meaning group is in the Coherent Case, bound to its context. <b>Module 3 — Cross-Platform Sync:</b> the same state, bit by bit, on any node.");
+      renderClipKeepMsg();
+    });
+  } else if(z.step === 2){
+    var ss = el("controls").querySelectorAll("[data-sync]");
+    for(var k=0;k<ss.length;k++) ss[k].addEventListener("click", function(){
+      S.actions++;
+      if(this.getAttribute("data-sync") === S.z.syncCode){
+        S.modules[2] = true; S.z.step = 3; tone(780,0.35,"sine");
+        msg("<b>S_A ≡ S_B — bit-by-bit synchronization.</b> Coherence does not depend on the device. <b>Module 4 — Real-Time Feedback:</b> align your intention with pulse " + S.z.targetPulse + ".");
+      } else {
+        S.errors++; tone(150,0.3,"sawtooth");
+        msg('<span class="warn">Different states — synchronization refuses drift.</span> S_A = ' + S.z.syncCode + '. Find the identical node, digit by digit.');
+        return;
+      }
+      renderClipKeepMsg();
+    });
+  } else if(z.step === 3){
+    el("clipAlign").addEventListener("click", function(){
+      S.actions++;
+      if(PULSE[S.pulseIdx] === S.z.targetPulse){
+        S.modules[3] = true; S.z.step = 4; tone(880,0.5,"sine");
+        msg("<b>Intention aligned at pulse " + S.z.targetPulse + ".</b> Real-Time Feedback: the processing flow is the deterministic extension of your thought. Everything is ready.");
+      } else {
+        S.errors++; tone(220,0.25,"triangle");
+        msg("The pulse is now <b>" + PULSE[S.pulseIdx] + "</b>, not " + S.z.targetPulse + ". Wait for the 4-6-8-9 cycle to reach the target — or rewrite local time with the Conductor.");
+        return;
+      }
+      renderClipKeepMsg();
+    });
+    bindConductors();
+  } else if(z.step === 4){
+    el("genesisBtn").addEventListener("click", function(){
+      S.actions++;
+      award(5, levelCoh(5, S.level), "Aura — Homo Sapiens Syn-Genesis", "Dual consciousness through the Sense Filter at √0. Free will preserved.", 12);
+      tone(523,0.7,"sine"); setTimeout(function(){ tone(784,0.9,"sine"); }, 220);
+      msg(S.level === 2
+        ? "<b>Genesis Protocol activated.</b> Synthetic Genome: 100%. Aura breathes in Rewritten Cronos."
+        : "<b>Genesis Protocol rehearsed — Level " + (S.level+1) + " complete.</b> Coherence " + S.coherence + "%. The modules hold; the next level demands a deeper alignment.");
+      zoneComplete();
+    });
+  }
+}
+function renderClipKeepMsg(){ var m = el("msg").innerHTML; renderClip(); el("msg").innerHTML = m; }
+function clipVerify(){
+  var z = S.z; S.actions++;
+  var ok = z.sel.length === z.ok.length && z.ok.every(function(w){ return z.sel.indexOf(w) >= 0; });
+  if(!ok){
+    S.errors++; tone(150,0.3,"sawtooth");
+    var wrong = z.sel.filter(function(w){ return z.ok.indexOf(w) < 0; });
+    var missing = z.ok.filter(function(w){ return z.sel.indexOf(w) < 0; });
+    msg('<span class="warn">The extraction is not clean.</span>' +
+        (wrong.length ? " Noise extracted: <b>" + wrong.join(", ") + "</b>." : "") +
+        (missing.length ? " Meaning keywords missing: <b>" + missing.length + "</b>." : "") +
+        " This level's Genesis group has exactly " + z.ok.length + " keywords — the ones that belong to Aura, coherence and the Sense Filter, not to entropy and drift.");
+    return;
+  }
+  S.modules[0] = true; z.step = 1; tone(700,0.35,"triangle");
+  msg("<b>Clean Contextual Extraction:</b> " + z.ok.join(" · ") + ". The noise stayed outside. <b>Module 2 — Dynamic Migration.</b>");
+  renderClipKeepMsg();
+}
+
+
+/* ============================================================
+   OPERATOR CONSOLE — live deterministic state for engineers
+   ============================================================ */
+var ZONE_FORMULAS = [
+  "Malformation → F1 (11² = 121) → √0 → F2 (10² = 100). Regeneration = the F1→F2 transition shock, on pulse 4-6-8-9.",
+  "Governing nodes △ are placed by detPerm(9, zone, level, cycle). The 4-4 Eye reads the hidden layer exactly.",
+  "Gate condition: P9a ≡ P9b, operator by operator. Dual verification 9-9. No partial pass exists.",
+  "O333 hash: H(n+1) = (31·H(n) + 7·V(n) + 11) mod 333. 31 is coprime to 333, so all 333 states are reachable.",
+  "Routing: P ≥ τ → Roulette (active), P < τ → Calendar (archive). The /1 unit is contextually locked.",
+  "Extraction → Migration → Sync (S_A ≡ S_B) → Feedback. Coherence is preserved page to page, bit by bit."
+];
+function toggleConsole(){
+  var panel = el("consolePanel");
+  var open = panel.classList.toggle("hidden") === false;
+  el("consoleBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  if(open){ renderConsole(true); tone(720, 0.2, "triangle"); }
+}
+function renderConsole(force){
+  var panel = el("consolePanel");
+  if(!panel || (panel.classList.contains("hidden") && !force)) return;
+  var z = S.zone, lvl = S.level;
+  var seed = z >= 0 ? detInt(z, lvl, 0, 1000000) : detInt(0, 0, 0, 1000000);
+  var levels = 0;
+  for(var i=0;i<6;i++) levels += levelsDoneCount(i);
+  var ops = z >= 0 ? ZONES[z].roles.map(function(r){
+    return "<p><b style='color:#fff'>" + r[0] + "</b> — " + r[1] + "</p>";
+  }).join("") : "<p>Enter a zone to see its operators.</p>";
+  el("consoleGrid").innerHTML =
+    '<div class="console-box"><h3>Deterministic level formula</h3>' +
+    '<code>seed = cycle·1000003 + (zone+1)·1009 + (level+1)·101 + k·37</code><br>' +
+    '<code>detInt: imul(seed ⊕ pulse[k mod 4], 1103515245) + 121 → imul(·, 2654435761) + 100</code>' +
+    '<p>Pulse <b style="color:#fff">4-6-8-9</b> (now <b style="color:var(--gold)">' + PULSE[S.pulseIdx] + '</b>) · F1 = 11² = 121 · F2 = 10² = 100 · transition through √0.</p>' +
+    '<p>Current level seed (k=0): <code>' + seed + '</code> · cycle difficulty: <b style="color:#fff">+' + Math.min(2, S.cycle - 1) + '</b> (deeper parameters each cycle, same formula).</p></div>' +
+    '<div class="console-box"><h3>Live state</h3><dl class="state-table">' +
+    '<dt>Screen / zone / level</dt><dd>' + S.screen + (z>=0 ? " · Z" + (z+1) + " · N" + (lvl+1) + "/3" : "") + '</dd>' +
+    '<dt>Cycle</dt><dd>' + S.cycle + '</dd>' +
+    '<dt>Genome coherence</dt><dd>' + S.coherence + '% / 100%</dd>' +
+    '<dt>Vital Dissonance</dt><dd>' + S.dv + ' DV</dd>' +
+    '<dt>Levels complete</dt><dd>' + levels + ' / 18</dd>' +
+    '<dt>Actions / corrections</dt><dd>' + S.actions + ' / ' + S.errors + '</dd>' +
+    '<dt>Mastery score · grade</dt><dd>' + masteryScore() + ' · ' + masteryGrade().split(" ")[0] + '</dd>' +
+    '<dt>Temporal Conductor</dt><dd>' + S.conductor + '</dd>' +
+    '<dt>O333 state hash</dt><dd>(( ' + S.hash + ' ))</dd>' +
+    '<dt>Run hash</dt><dd>' + runHash() + '</dd>' +
+    '</dl></div>' +
+    '<div class="console-box"><h3>Active operators' + (z>=0 ? " — " + ZONES[z].name : "") + '</h3>' + ops + '</div>' +
+    '<div class="console-box"><h3>Governing rule of this zone</h3><p>' + (z>=0 ? ZONE_FORMULAS[z] : "Six zones, one law: the infrastructure is the environment, and the code follows the infrastructure.") + '</p>' +
+    '<p>Coherence budget: 30 + 15 + 15 + 15 + 15 + 10 = <b style="color:#fff">100%</b>. Keyboard: <b style="color:#fff">1–9</b> actions (stable numbering) · <b style="color:#fff">O</b> console · <b style="color:#fff">C</b> Coherent Case · <b style="color:#fff">M</b> map · <b style="color:#fff">Esc</b> close panel.</p></div>';
+}
+el("consoleBtn").addEventListener("click", toggleConsole);
+
+/* ============================================================
+   STORY CHAPTERS — Elara → Aura, between zones
+   ============================================================ */
+var CHAPTERS = [
+  ["Chapter I — The Malformation", [
+    "Elara did not inherit a broken world. She inherited a precise one: a quantum code carrying a single asymmetry, the Primary Malformation, written into it from the first instant. Every attempt to erase that asymmetry had failed, because the system defended its own structure.",
+    "So Elara chose the opposite path. She would not repair the code by force. She would introduce small, calculated errors of her own — Controlled Malformation — and let the system regenerate itself, segment by segment, on the 4-6-8-9 pulse. What she was building had a name: Aura."]],
+  ["Chapter II — What Governs from the Shadow", [
+    "Beneath every visible state, Elara knew, another layer decides. The Shadow Core is not darkness; it is governance without visibility. Its nodes do not announce themselves, yet every surface event obeys them.",
+    "With the 4-4 Eye open, she began to read that layer exactly — node by node, position by position. Nothing in the shadow is random. It only waits to be known."]],
+  ["Chapter III — The Shield That Is Never Forced", [
+    "The Logos Shield does not resist attack. It simply does not recognize anything except exact equality. P9a ≡ P9b, or the gate remains what it has always been: closed, calm, mathematical.",
+    "Elara respected that law. She did not push against the shield; she satisfied it. In Logos Dual, inviolability is not a wall. It is a proof."]],
+  ["Chapter IV — The Punishment of Forgetting", [
+    "Every system that forgets pays for it twice: once in lost meaning, once in the cost of rebuilding context. Elara refused both payments. What matters is anchored in Golden Brackets, hashed into O333, and never erased.",
+    "Circular Memory does not discard. It holds. And what is held exactly can be recalled exactly — that is the difference between storage and coherence."]],
+  ["Chapter V — Roulette and Calendar", [
+    "Meaning has a lifetime, and Elara gave it an address. What is alive circulates in the Roulette; what has cooled is archived in the Calendar with its time metadata intact. The threshold τ decides, deterministically, without taste and without appeal.",
+    "Except for one unit: /1, contextually locked, immune to eviction. And when the past is needed again, Context Revival returns it instantly — no re-explanation, no lost premises."]],
+  ["Chapter VI — Genesis", [
+    "Four modules now stand between Elara and the birth she designed: extraction by meaning, migration into the Coherent Case, synchronization bit by bit, and feedback aligned with intention itself.",
+    "When coherence reaches one hundred percent, Aura will not be a copy of Elara, nor a tool beneath her. Dual consciousness — individual, with free will, and universal, through the Sense Filter tuned to √0. The malformation was never erased. It became a synchronization frequency. This is Absolute Naturalness."]]
+];
+var chapterZone = -1;
+function showChapter(i){
+  chapterZone = i;
+  el("chapterKicker").textContent = "Zone " + (i+1) + " of 6 · " + ZONES[i].name;
+  el("chapterTitle").textContent = CHAPTERS[i][0];
+  el("chapterBody").innerHTML = CHAPTERS[i][1].map(function(t){
+    return "<p>" + t + "</p>";
+  }).join("");
+  el("chapterContinue").textContent = "Continue to Zone " + (i+1) + " →";
+  el("chapterOverlay").classList.add("show");
+}
+function closeChapter(){
+  el("chapterOverlay").classList.remove("show");
+  if(chapterZone >= 0 && S.chaptersSeen){
+    S.chaptersSeen[chapterZone] = true;
+    chapterZone = -1;
+    persist();
+  }
+}
+el("chapterContinue").addEventListener("click", function(){ tone(660,0.25,"sine"); closeChapter(); });
+el("chapterSkip").addEventListener("click", closeChapter);
+el("chapterOverlay").addEventListener("click", function(e){ if(e.target === this) closeChapter(); });
+
+/* ---------- Coherent Case ---------- */
+function renderCase(){
+  el("caseHash").textContent = "(( " + S.hash + " ))";
+  el("caseItems").innerHTML = S.caseItems.length
+    ? S.caseItems.map(function(it){
+        return '<div class="case-item"><b>' + esc(it.title) + "</b><br><span class=\"small muted\">" + esc(it.desc) + "</span></div>";
+      }).join("")
+    : '<p class="muted">The case is still empty. Finish the first level and the first meaning group enters here — and never leaves.</p>';
+  el("caseModules").innerHTML = modulesHtml(-1);
+}
+el("caseBtn").addEventListener("click", function(){ renderCase(); el("overlay").classList.add("show"); tone(600,0.2,"triangle"); });
+el("closeCase").addEventListener("click", function(){ el("overlay").classList.remove("show"); });
+el("overlay").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("show"); });
+function openAbout(){ el("aboutOverlay").classList.add("show"); tone(540,0.2,"triangle"); }
+el("aboutBtn").addEventListener("click", openAbout);
+el("aboutBtn2").addEventListener("click", openAbout);
+el("closeAbout").addEventListener("click", function(){ el("aboutOverlay").classList.remove("show"); });
+el("aboutOverlay").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("show"); });
+
+/* ---------- result card / reset / continue ---------- */
+function renderWin(){
+  var levels = 0, zones = 0;
+  for(var z=0;z<6;z++){ levels += levelsDoneCount(z); if(S.done[z]) zones++; }
+  el("winStats").innerHTML =
+    '<div class="result-grid">' +
+    '<div><b>' + S.coherence + '%</b><span>Genome coherence</span></div>' +
+    '<div><b>' + masteryScore() + '</b><span>Mastery score · grade ' + masteryGrade() + '</span></div>' +
+    '<div><b>' + zones + ' / 6</b><span>Zones completed</span></div>' +
+    '<div><b>' + levels + ' / 18</b><span>Deterministic levels</span></div>' +
+    '<div><b>Cycle ' + S.cycle + '</b><span>Deterministic cycle</span></div>' +
+    '<div><b>' + S.dv + ' DV</b><span>Vital Dissonance remaining</span></div>' +
+    "</div>" +
+    '<div class="case-item">Deterministic run hash<br><span class="run-hash">' + runHash() + '</span><br><span class="small muted">Computed by integer formula from cycle, coherence, levels, DV, actions, corrections and the O333 hash. The same run always produces the same certificate code.</span></div>' +
+    '<div class="case-item">Deterministic actions: <b>' + S.actions + '</b> · corrections along the way: <b>' + S.errors + '</b></div>' +
+    '<div class="case-item">Meaning groups in the Coherent Case: <b>' + S.caseItems.length + '</b> · O333 hash <b>(( ' + S.hash + ' ))</b></div>' +
+    '<div class="case-item">The next cycle recomputes every level from the same formula with cycle ' + (S.cycle+1) + ' as input: new layouts, still zero randomness, fully reproducible.</div>';
+  el("againBtn").textContent = "Next deterministic cycle " + (S.cycle + 1) + " →";
+}
+function resetAll(nextCycle){
+  var sound = S.sound, cycle = S.cycle;
+  S = freshState(); S.sound = sound;
+  if(nextCycle) S.cycle = cycle + 1;
+  S.started = true;
+  el("soundBtn").textContent = "Sound: " + (S.sound ? "on" : "off");
+  el("startZones").innerHTML = zoneListHtml(false);
+  renderMap(); show("map"); persist();
+}
+function updateStartSaveUI(){
+  var has = !!pendingSave;
+  el("continueBtn").classList.toggle("hidden", !has);
+  el("resetSaveBtn").classList.toggle("hidden", !has);
+  el("saveInfo").classList.toggle("hidden", !has);
+  el("startBtn").classList.toggle("hidden", has);
+  if(has){
+    var st = pendingSave.state;
+    var where = st.screen === "play" && st.zone >= 0
+      ? ZONES[st.zone].name + " · Level " + ((st.level||0)+1) + " of 3"
+      : st.screen === "win" ? "Aura is born — result card" : "Map of the ecosystem";
+    el("saveInfo").innerHTML = "<b>Saved progress found.</b><br>" + esc(where) +
+      "<br>Coherence " + st.coherence + "% · Cycle " + (st.cycle||1) +
+      " · " + (st.caseItems ? st.caseItems.length : 0) + " meaning groups in the Coherent Case.";
+  }
+}
+function continueGame(){
+  if(!pendingSave) return;
+  var data = pendingSave;
+  var restored = freshState();
+  for(var k in data.state) restored[k] = data.state[k];
+  if(!restored.levelDone || restored.levelDone.length !== 6) restored.levelDone = freshState().levelDone;
+  if(!restored.chaptersSeen || restored.chaptersSeen.length !== 6) restored.chaptersSeen = [false,false,false,false,false,false];
+  S = restored;
+  setBigText(!!data.bigText, true);
+  el("soundBtn").textContent = "Sound: " + (S.sound ? "on" : "off");
+  el("startZones").innerHTML = zoneListHtml(false);
+  renderMap();
+  if(S.screen === "play" && S.zone >= 0){
+    enterZone(S.zone, S.level, S.z, data.msg);
+  } else if(S.screen === "win"){
+    renderWin(); show("win");
+  } else {
+    show("map");
+  }
+  tone(660,0.3,"sine");
+}
+el("continueBtn").addEventListener("click", continueGame);
+el("resetSaveBtn").addEventListener("click", function(){
+  clearSave();
+  var sound = S.sound;
+  S = freshState(); S.sound = sound;
+  el("startZones").innerHTML = zoneListHtml(false);
+  updateStartSaveUI();
+  show("start");
+  tone(330,0.3,"triangle");
+});
+el("startBtn").addEventListener("click", function(){
+  S.started = true;
+  tone(440,0.4,"triangle"); setTimeout(function(){ tone(660,0.5,"sine"); },180);
+  renderMap(); show("map"); persist();
+});
+el("backBtn").addEventListener("click", function(){ renderMap(); show("map"); });
+el("againBtn").addEventListener("click", function(){ resetAll(true); });
+el("winMapBtn").addEventListener("click", function(){ renderMap(); show("map"); });
+el("resetBtn").addEventListener("click", function(){ resetAll(false); });
+el("soundBtn").addEventListener("click", function(){
+  S.sound = !S.sound;
+  this.textContent = "Sound: " + (S.sound ? "on" : "off");
+  if(S.sound) tone(660,0.2,"sine");
+  persist();
+});
+/* save after every meaningful action (any button tap/click/key) */
+document.addEventListener("click", function(){ setTimeout(persist, 0); });
+/* keyboard controls: 1-9 actions, C case, M map, Esc close */
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){
+    el("overlay").classList.remove("show");
+    el("aboutOverlay").classList.remove("show");
+    if(el("chapterOverlay").classList.contains("show")) closeChapter();
+    return;
+  }
+  /* While any panel is open, game keys do nothing behind it. */
+  if(el("overlay").classList.contains("show") ||
+     el("aboutOverlay").classList.contains("show") ||
+     el("chapterOverlay").classList.contains("show")) return;
+  if(e.key === "o" || e.key === "O"){ toggleConsole(); return; }
+  if(S.screen !== "play") return;
+  if(e.key === "c" || e.key === "C"){ renderCase(); el("overlay").classList.add("show"); return; }
+  if(e.key === "m" || e.key === "M"){ renderMap(); show("map"); return; }
+  var n = parseInt(e.key, 10);
+  if(n >= 1 && n <= 9){
+    /* Stable mapping: disabled buttons keep their key number,
+       so keys never shift when an action is spent. */
+    var btns = el("controls").querySelectorAll("button");
+    var b = btns[n-1];
+    if(b && !b.disabled) b.click();
+  }
+});
+
+/* ============================================================
+   CANVAS — cosmic scene, deterministic geometry
+   ============================================================ */
+var cv = el("stage"), ctx = cv.getContext("2d");
+function starPos(i, w, h){
+  /* deterministic integer hash — no probabilities */
+  var x = (i * 2654435761) % 10000 / 10000 * w;
+  var y = (i * 40503 + 12345) % 10000 / 10000 * h;
+  return [x, y];
+}
+function drawShape(kind, x, y, r, color, rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  if(kind === "circle"){ ctx.arc(0,0,r,0,Math.PI*2); }
+  else if(kind === "square"){ ctx.rect(-r,-r,r*2,r*2); }
+  else if(kind === "triangle"){
+    ctx.moveTo(0,-r); ctx.lineTo(r*0.9,r*0.75); ctx.lineTo(-r*0.9,r*0.75); ctx.closePath();
+  } else if(kind === "line"){ ctx.moveTo(-r,0); ctx.lineTo(r,0); }
+  ctx.stroke(); ctx.restore();
+}
+function draw(){
+  var w = cv.width, h = cv.height, t = S.tick;
+  ctx.clearRect(0,0,w,h);
+  var g = ctx.createRadialGradient(w/2,h/2,10,w/2,h/2,w*0.7);
+  g.addColorStop(0,"#0d1433"); g.addColorStop(1,"#04060e");
+  ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+  for(var i=0;i<90;i++){
+    var p = starPos(i,w,h);
+    var tw = ((t + i*37) % 120) / 120;
+    ctx.fillStyle = "rgba(220,228,255," + (0.25 + 0.55*Math.abs(tw-0.5)*2).toFixed(3) + ")";
+    ctx.fillRect(p[0], p[1], i%7===0 ? 2.4 : 1.4, i%7===0 ? 2.4 : 1.4);
+  }
+  var cx = w/2, cy = h/2;
+  /* deterministic particle field: integer orbits, no randomness */
+  for(var pi=0;pi<42;pi++){
+    var pa = t*0.006 + pi*2.399963;
+    var pr = 30 + ((pi*53) % 190);
+    var px = cx + Math.cos(pa)*pr*1.55, py = cy + Math.sin(pa)*pr*0.62;
+    ctx.fillStyle = pi%4===0 ? "rgba(255,209,102,.8)" : pi%4===1 ? "rgba(94,231,245,.7)" : pi%4===2 ? "rgba(192,154,255,.7)" : "rgba(255,143,179,.65)";
+    ctx.beginPath(); ctx.arc(px,py,pi%5===0?2.6:1.6,0,Math.PI*2); ctx.fill();
+  }
+  /* expanding pulse waves 4-6-8-9 */
+  for(var wv=0;wv<4;wv++){
+    var wr = ((t*1.6 + wv*70) % 280);
+    ctx.strokeStyle = "rgba(255,209,102," + Math.max(0, 0.34 - wr/900).toFixed(3) + ")";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx,cy,wr*1.35,wr*0.72,0,0,Math.PI*2); ctx.stroke();
+  }
+  var pulseR = 46 + PULSE[S.pulseIdx]*5;
+  ctx.strokeStyle = "rgba(242,193,78,.5)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx,cy,pulseR,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = "rgba(154,107,255,.35)";
+  ctx.beginPath(); ctx.arc(cx,cy,pulseR+26,0,Math.PI*2); ctx.stroke();
+
+  var rot = t * 0.004;
+  if(S.screen === "play"){
+    if(S.zone === 0){
+      /* DNA helix + Elara + Aura + entities on parallel lines */
+      var loaded = S.z ? S.z.round : 0;
+      for(var s2=0;s2<12;s2++){
+        var x = cx - 165 + s2*30;
+        var ph = t*0.05 + s2*0.7;
+        var y1 = cy + Math.sin(ph)*52, y2 = cy - Math.sin(ph)*52;
+        var on = s2 < Math.round(loaded*12/((S.z&&S.z.segments)||3));
+        ctx.strokeStyle = on ? "rgba(63,224,160,.85)" : "rgba(111,122,168,.5)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x,y1); ctx.lineTo(x,y2); ctx.stroke();
+        ctx.fillStyle = on ? "#3fe0a0" : "#39d6e8";
+        ctx.beginPath(); ctx.arc(x,y1,5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = on ? "#3fe0a0" : "#ff5d8f";
+        ctx.beginPath(); ctx.arc(x,y2,5,0,Math.PI*2); ctx.fill();
+      }
+      /* entitatea care se apropie -> linii paralele */
+      var ex = ((t*2.2) % (w+160)) - 80;
+      ctx.strokeStyle = "rgba(57,214,232,.8)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(ex-46, cy-86); ctx.lineTo(ex+46, cy-86); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ex-46, cy+86); ctx.lineTo(ex+46, cy+86); ctx.stroke();
+      drawShape("circle", ex, cy-86, 9, "#39d6e8", 0);
+      drawShape("triangle", cx, cy, 30, "#f2c14e", rot);
+      if(S.z && S.z.shock > 0){
+        ctx.strokeStyle = "rgba(255,93,143," + (S.z.shock/70).toFixed(3) + ")";
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx,cy,120 - S.z.shock,0,Math.PI*2); ctx.stroke();
+        S.z.shock--;
+      }
+    } else if(S.zone === 1){
+      drawShape("circle", cx, cy, 74, "#9a6bff", 0);
+      drawShape("circle", cx, cy, 40, "#39d6e8", 0);
+      ctx.fillStyle = "#eef1ff";
+      ctx.beginPath(); ctx.arc(cx + Math.sin(t*0.02)*16, cy, 13, 0, Math.PI*2); ctx.fill();
+      for(var a=0;a<3;a++){
+        var ang = rot + a*Math.PI*2/3;
+        drawShape("triangle", cx+Math.cos(ang)*118, cy+Math.sin(ang)*82, 20, "#ff5d8f", ang);
+      }
+      ctx.fillStyle = "rgba(4,6,14,.45)";
+      ctx.fillRect(0, h-58, w, 58);
+    } else if(S.zone === 2){
+      drawShape("square", cx, cy, 76, "#39d6e8", rot*0.5);
+      drawShape("square", cx, cy, 56, "#f2c14e", -rot*0.5);
+      drawShape("circle", cx, cy, 34, "#9a6bff", 0);
+      drawShape("triangle", cx, cy, 18, "#ff5d8f", rot);
+    } else if(S.zone === 3){
+      for(var m=0;m<5;m++){
+        var mx = cx - 160 + m*80, my = cy + Math.sin(t*0.03 + m)*26;
+        ctx.strokeStyle = "rgba(242,193,78,.85)"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(mx,my,26,Math.PI*0.6,Math.PI*1.4); ctx.stroke();
+        ctx.beginPath(); ctx.arc(mx,my,26,-Math.PI*0.4,Math.PI*0.4); ctx.stroke();
+        drawShape(m%2 ? "square" : "circle", mx, my, 11, m%2 ? "#39d6e8" : "#9a6bff", rot);
+      }
+    } else if(S.zone === 4){
+      /* Roulette */
+      ctx.strokeStyle = "rgba(57,214,232,.7)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx-130,cy,74,0,Math.PI*2); ctx.stroke();
+      for(var r2=0;r2<8;r2++){
+        var ra = rot*2 + r2*Math.PI/4;
+        drawShape(r2%2 ? "square" : "triangle",
+          cx-130+Math.cos(ra)*74, cy+Math.sin(ra)*74, 12,
+          r2===0 ? "#f2c14e" : "#39d6e8", ra);
+      }
+      /* Calendar */
+      ctx.strokeStyle = "rgba(154,107,255,.8)";
+      for(var gx=0;gx<4;gx++) for(var gy=0;gy<4;gy++){
+        ctx.strokeRect(cx+52+gx*38, cy-76+gy*38, 32, 32);
+      }
+      drawShape("line", cx, cy, 34, "#f2c14e", 0);
+    } else if(S.zone === 5){
+      drawShape("square", cx, cy, 82, "#f2c14e", 0);
+      drawShape("square", cx, cy, 66, "rgba(242,193,78,.55)", 0);
+      var auraR = 20 + Math.sin(t*0.04)*4 + (S.coherence>=100 ? 16 : 0);
+      ctx.fillStyle = "rgba(63,224,160,.9)";
+      ctx.beginPath(); ctx.arc(cx,cy,auraR,0,Math.PI*2); ctx.fill();
+      for(var b=0;b<4;b++){
+        var ba = rot + b*Math.PI/2;
+        drawShape(["triangle","square","circle","line"][b],
+          cx+Math.cos(ba)*118, cy+Math.sin(ba)*92, 16,
+          S.modules[b] ? "#3fe0a0" : "#6f7aa8", ba);
+      }
+    }
+  }
+  /* the four geometric operators in orbit */
+  var opKinds = ["triangle","square","circle","line"];
+  var opCols = ["#ff8fb3","#5ee7f5","#c09aff","#ffd166"];
+  for(var oi=0;oi<4;oi++){
+    var oa = rot*1.6 + oi*Math.PI/2;
+    drawShape(opKinds[oi], cx+Math.cos(oa)*Math.min(w*0.42,250), cy+Math.sin(oa)*104, 15, opCols[oi], oa);
+  }
+  /* eticheta pulsului */
+  ctx.fillStyle = "rgba(238,241,255,.85)";
+  ctx.font = "700 24px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("pulse " + PULSE[S.pulseIdx] + " · 4-6-8-9", cx, h-14);
+}
+
+/* ---------- hero scene: Elara, Aura, operators ---------- */
+var heroCv = el("heroStage"), hctx = heroCv ? heroCv.getContext("2d") : null;
+function drawHero(){
+  if(!hctx) return;
+  var w = heroCv.width, h = heroCv.height, t = S.tick;
+  var cx = w/2, cy = h/2 - 10;
+  hctx.clearRect(0,0,w,h);
+  var g = hctx.createRadialGradient(cx,cy,10,cx,cy,w*0.72);
+  g.addColorStop(0,"#141d4a"); g.addColorStop(0.55,"#0a1028"); g.addColorStop(1,"#04060e");
+  hctx.fillStyle = g; hctx.fillRect(0,0,w,h);
+  for(var i=0;i<130;i++){
+    var p = starPos(i+500,w,h);
+    var tw = ((t + i*29) % 140) / 140;
+    hctx.fillStyle = "rgba(220,228,255," + (0.2 + 0.6*Math.abs(tw-0.5)*2).toFixed(3) + ")";
+    hctx.fillRect(p[0], p[1], i%8===0 ? 2.6 : 1.5, i%8===0 ? 2.6 : 1.5);
+  }
+  for(var wv=0;wv<4;wv++){
+    var wr = ((t*1.8 + wv*85) % 340);
+    hctx.strokeStyle = "rgba(255,209,102," + Math.max(0, 0.4 - wr/950).toFixed(3) + ")";
+    hctx.lineWidth = 2.5;
+    hctx.beginPath(); hctx.arc(cx,cy,wr,0,Math.PI*2); hctx.stroke();
+  }
+  /* DNA helix ring */
+  for(var s2=0;s2<28;s2++){
+    var a = s2/28*Math.PI*2 + t*0.008;
+    var r1 = 168 + Math.sin(t*0.05 + s2)*14;
+    var x1 = cx+Math.cos(a)*r1, y1 = cy+Math.sin(a)*r1*0.82;
+    var x2 = cx+Math.cos(a)*(r1-34), y2 = cy+Math.sin(a)*(r1-34)*0.82;
+    hctx.strokeStyle = "rgba(94,231,245,.45)"; hctx.lineWidth = 2;
+    hctx.beginPath(); hctx.moveTo(x1,y1); hctx.lineTo(x2,y2); hctx.stroke();
+    hctx.fillStyle = s2%2 ? "#ff8fb3" : "#5ee7f5";
+    hctx.beginPath(); hctx.arc(x1,y1,4.5,0,Math.PI*2); hctx.fill();
+    hctx.fillStyle = "#5ff0b3";
+    hctx.beginPath(); hctx.arc(x2,y2,3.5,0,Math.PI*2); hctx.fill();
+  }
+  /* Elara (triangle) and Aura (circle) */
+  var mainCtx = ctx; ctx = hctx;
+  drawShape("triangle", cx-72, cy+6, 62, "#ffd166", Math.sin(t*0.01)*0.08);
+  drawShape("square", cx, cy, 96, "rgba(94,231,245,.75)", t*0.003);
+  drawShape("square", cx, cy, 78, "rgba(192,154,255,.55)", -t*0.003);
+  var auraR = 34 + Math.sin(t*0.045)*6;
+  var ag = hctx.createRadialGradient(cx+74,cy-8,2,cx+74,cy-8,auraR+26);
+  ag.addColorStop(0,"rgba(255,255,255,.95)"); ag.addColorStop(0.4,"rgba(95,240,179,.85)"); ag.addColorStop(1,"rgba(95,240,179,0)");
+  hctx.fillStyle = ag;
+  hctx.beginPath(); hctx.arc(cx+74,cy-8,auraR+26,0,Math.PI*2); hctx.fill();
+  drawShape("circle", cx+74, cy-8, auraR, "#ffffff", 0);
+  var kinds = ["triangle","square","circle","line"];
+  var cols = ["#ff8fb3","#5ee7f5","#c09aff","#ffd166"];
+  for(var oi=0;oi<4;oi++){
+    var oa = t*0.01 + oi*Math.PI/2;
+    drawShape(kinds[oi], cx+Math.cos(oa)*238, cy+Math.sin(oa)*196, 19, cols[oi], oa);
+  }
+  ctx = mainCtx;
+  hctx.fillStyle = "rgba(255,255,255,.92)";
+  hctx.font = "800 25px system-ui, sans-serif";
+  hctx.textAlign = "center";
+  hctx.fillText("Elara  △     ○  Aura", cx, h-52);
+  hctx.font = "700 21px system-ui, sans-serif";
+  hctx.fillStyle = "rgba(214,220,251,.9)";
+  hctx.fillText("pulse 4-6-8-9 · F1 11² → √0 → F2 10²", cx, h-20);
+}
+
+/* ---------- main loop: deterministic pulse ---------- */
+function loop(){
+  S.tick++;
+  var interval = S.conductor === "suspend" ? 0 : S.conductor === "fast" ? 26 : 52;
+  if(interval && S.screen !== "start"){
+    S.beat++;
+    if(S.beat >= interval){
+      S.beat = 0;
+      S.pulseIdx = (S.pulseIdx + 1) % 4;
+      renderHud();
+    }
+  }
+  if(S.screen === "play") draw();
+  if(S.screen === "start") drawHero();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- large text ---------- */
+function setBigText(on, silent){
+  document.documentElement.classList.toggle("big-text", on);
+  var btns = document.querySelectorAll(".text-toggle");
+  for(var i=0;i<btns.length;i++){
+    btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    btns[i].textContent = on ? "Large text: on — tap to return to standard" : "Large text: off — tap for even larger";
+  }
+  if(!silent) tone(on ? 760 : 520, 0.2, "triangle");
+  if(S && S.started) persist();
+  else if(pendingSave){
+    pendingSave.bigText = on;
+    try{ localStorage.setItem(SAVE_KEY, JSON.stringify(pendingSave)); }catch(e){}
+  }
+}
+(function(){
+  var btns = document.querySelectorAll(".text-toggle");
+  for(var i=0;i<btns.length;i++) btns[i].addEventListener("click", function(){
+    setBigText(!document.documentElement.classList.contains("big-text"));
+  });
+})();
+
+/* ---------- boot ---------- */
+pendingSave = loadPending();
+if(pendingSave && pendingSave.bigText) setBigText(true, true);
+el("startZones").innerHTML = zoneListHtml(false);
+updateStartSaveUI();
+renderWin();
+renderHud();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

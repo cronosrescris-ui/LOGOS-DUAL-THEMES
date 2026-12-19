@@ -1,0 +1,1227 @@
+AXIAL-LOGOS OMEGA V16-CYBER — Industrial System Architecture
+Architect: Cristian PopescuDoctrine: Pure Determinism | Fixed-Point 10^18 | Zero Entropy | L = 0.
+0. Architectural Foundation, Domain Key Separation & Industrial Reference Pipeline (V17-INDUSTRIAL)
+The AXIAL-LOGOS OMEGA industrial architecture enforces deterministic access control without floating-point drift, hidden auto-compensation, or shared root credentials across perimeters:
+True Per-Door & Per-Domain Key Separation: Instead of sharing a single root password across all doors, CyberMasterKey derives isolated domain keys via HMAC-SHA256 (KDF, MAC, AUDIT) and binds every token, mirror signature, and Key-as-Password credential (KEYPWD-<64 hex>) to the exact (door_id, operator_id, mode, tick) tuple in full 256-bit space without truncation. Compromising one door or mode cannot compromise any other door or the root secret.
+Full 256-Bit Cryptographic Space: All seeds, digests, and keys operate in full 256-bit space (MASK_256 = (1 << 256) - 1) without 64-bit truncation, eliminating brute-force surface while keeping deterministic integer balance verification in fixed-point 10^18 (ONE = 10**18).
+Pure Zero-Sum L = 0 Enforcement: Context vectors are verified strictly as supplied (sum(context_vector) == 0) with zero hidden auto-compensation.
+Persistent Append-Only SHA-256 Audit Chain with Strict Reload Verification: Sha256AuditJournal links every verdict via canonical SHA-256 hashes, validates structural and cryptographic integrity upon disk reload (raising AuditTamperError on corruption or tampering), and exports complete verification chains to JSON, TXT, and JSONL.
+— OTHER VARIANTS AND METHODS OF WORKING IN THE MANIFESTO BELOW —https://notebooklm.link.google/Y3RDH0NieJqy 
+1. System Summary
+AXIAL-LOGOS OMEGA V16-CYBER is a deterministic architecture for access control, domain-separated door password authentication (Key-as-Password), inter-node HMAC-SHA256 signed signaling (SignedNodeEnvelope), and persistent chained cryptographic audit logging (Sha256AuditJournal). Starting from a single master secret (CyberMasterKey), the system derives isolated 256-bit domain keys per door (DOOR), mode, operator, and tick, producing door-bound KEYPWD-<64 hex> credentials alongside full 256-bit (64 hex) differentiated tokens and mirror signatures with zero truncation.
+All context balance checks execute in fixed-point integer arithmetic at scale 10^18 (ONE = 10**18), eliminating floating-point drift. The zero-sum invariant L = 0 is enforced purely (sum(context_vector) == 0) with zero hidden auto-compensation, triggering an immediate deterministic lockdown on any imbalance.
+2. Operating Principle
+2.1 Domain Key Separation, Key-as-Password & Differentiated Derivation
+CyberMasterKey derives isolated 256-bit domain keys (KDF and MAC) from master_secret via HMAC-SHA256 and caches per-door domain subkeys (_door_domain_cache), ensuring cryptographic isolation across doors and perimeters.
+derive_door_password and issue_key_password bind the KEYPWD-<64 hex> credential directly to the specific (door_id, operator_id, mode, effective_tick) tuple in full 256-bit resolution without truncation. Verification via verify_key_as_password normalizes credentials through SHA-256 digests before constant-time hmac.compare_digest evaluation, preventing any timing leaks regardless of input length. On any denied verdict (access_granted=False), key_password is masked as "REDACTED-DENIED".
+effective_tick evaluates to tick for evolutive regimes (SEPARAT_EVOLUTIV, UNISON_EVOLUTIV) and 0 for static regimes (SEPARAT_STATIC, UNISON_STATIC), ensuring deterministic repeatability in static anchors and strict temporal progression in evolutive channels.
+2.2 The 4 Operational Regimes (4-Infinite)
+Regime (AccessMode)
+Tick Evolution
+Channel Scope (channel_scope)
+Alignment
+Operational Role
+SEPARAT_STATIC
+No (effective_tick = 0)
+SEPARAT_LOCAL
+Local isolated
+Fixed local anchor with no temporal evolution
+SEPARAT_EVOLUTIV
+Yes (effective_tick = tick)
+SEPARAT_LOCAL
+Local isolated
+Local adaptation per tick and context without global bus synchronization
+UNISON_STATIC
+No (effective_tick = 0)
+UNISON_BUS
+Network synchronized
+Coordinated perimeter or network alignment in a fixed state
+UNISON_EVOLUTIV
+Yes (effective_tick = tick)
+UNISON_BUS
+Network synchronized
+Dynamic flow synchronized on tick and network state
+2.3 Node Validation, Tick Window, Anti-Replay & Pure L = 0 Enforcement
+DifferentiatedDoorNode checks sequentially: anti-oscillation flapping lockdown, presence and constant-time validity of the full 256-bit door-bound Key-as-Password credential (evaluated prior to policy and tick checks to neutralize timing oracles), membership of mode in allowed_modes, clearance_level >= min_security_level, tick-window and anti-replay constraints on evolutive regimes (tick > prev_tick and tick - prev_tick <= max_tick_drift), and pure L = 0 zero-sum balance on the 10^18-scaled context vector without auto-compensation.
+Tracking the last accepted tick per evolutive regime and recording every verdict in the persistent SHA-256 chain guarantees full auditability and rejects replays or out-of-window jumps.
+evaluate_and_sign binds the access verdict to a SignedNodeEnvelope authenticated with HMAC-SHA256 over root_fingerprint, sender_door_id, target_node_id, channel_scope, and payload, verified via verify_envelope using hmac.compare_digest.Architect: Cristian PopescuDoctrine: Pure Determinism | Fixed-Point 10^18 | Zero Entropy | L = 0.
+3. Industrial Python Implementation
+
+
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+AXIAL-LOGOS OMEGA V17-INDUSTRIAL REFERENCE PIPELINE (ADVERSARIALLY HARDENED)
+Architect: Cristian Popescu
+Doctrine: Pure Determinism | Fixed-Point 10^18 | Zero Truncation (256-Bit) | Constant-Time | Persistent Audit
+"""
+
+from dataclasses import dataclass
+from enum import Enum
+import hashlib
+import hmac
+import json
+import math
+from pathlib import Path
+import time
+from typing import Dict, List, Optional, Tuple, Union
+
+ONE: int = 10**18
+MASK_256: int = (1 << 256) - 1
+
+
+class AuditTamperError(RuntimeError):
+    """Raised when persisted journal entries fail cryptographic hash or linkage validation on reload."""
+    pass
+
+
+class AccessMode(str, Enum):
+    SEPARAT_STATIC = "SEPARAT_STATIC"
+    SEPARAT_EVOLUTIV = "SEPARAT_EVOLUTIV"
+    UNISON_STATIC = "UNISON_STATIC"
+    UNISON_EVOLUTIV = "UNISON_EVOLUTIV"
+
+
+@dataclass(frozen=True)
+class RegimeSpec:
+    evolutive: bool
+    unison: bool
+    channel_scope: str
+
+
+REGIME_SPECS: Dict[AccessMode, RegimeSpec] = {
+    AccessMode.SEPARAT_STATIC: RegimeSpec(evolutive=False, unison=False, channel_scope="SEPARAT_LOCAL"),
+    AccessMode.SEPARAT_EVOLUTIV: RegimeSpec(evolutive=True, unison=False, channel_scope="SEPARAT_LOCAL"),
+    AccessMode.UNISON_STATIC: RegimeSpec(evolutive=False, unison=True, channel_scope="UNISON_BUS"),
+    AccessMode.UNISON_EVOLUTIV: RegimeSpec(evolutive=True, unison=True, channel_scope="UNISON_BUS"),
+}
+
+
+@dataclass(frozen=True)
+class CyberAccessVerdict:
+    door_id: str
+    operator_id: str
+    tick: int
+    mode: AccessMode
+    access_granted: bool
+    differentiated_token: str
+    key_password: str
+    mirror_signature: str
+    context_vector: List[int]
+    l0_balance: List[int]
+    reason: str
+
+
+@dataclass(frozen=True)
+class SignedNodeEnvelope:
+    sender_door_id: str
+    target_node_id: str
+    channel_scope: str
+    mode: AccessMode
+    tick: int
+    payload: dict
+    message_signature: str
+
+
+@dataclass(frozen=True)
+class AuditLogEntry:
+    index: int
+    prev_hash: str
+    entry_hash: str
+    payload: dict
+
+
+def verify_l0_invariant_pure(values: List[int]) -> Tuple[bool, List[int], str]:
+    """Pure L=0 verification in 10^18 fixed-point scale without auto-compensation."""
+    if not values:
+        return True, [], "L=0 COHERENT (EMPTY)"
+    scaled = [v * ONE for v in values]
+    total_scaled = sum(scaled)
+    if total_scaled != 0:
+        return False, list(values), f"TOPOLOGICAL LOCKDOWN: L=0 invariant violated (sum={sum(values)} != 0)"
+    return True, list(values), "L=0 COHERENT"
+
+
+class Sha256AuditJournal:
+    def __init__(
+        self,
+        genesis_label: str = "GENESIS-CRONOS-L0",
+        storage_path: Optional[Union[str, Path]] = None,
+    ) -> None:
+        self.genesis_label: str = genesis_label
+        self._genesis_hash: str = hashlib.sha256(genesis_label.encode("utf-8")).hexdigest()
+        self._last_hash: str = self._genesis_hash
+        self.entries: List[AuditLogEntry] = []
+        self.storage_path: Optional[Path] = Path(storage_path) if storage_path is not None else None
+        if self.storage_path is not None:
+            self.storage_path.parent.mkdir(parents=True, exist_ok=True)
+            if self.storage_path.exists():
+                self._load_existing()
+
+    def _load_existing(self) -> None:
+        if self.storage_path is None:
+            return
+        expected_prev = self._genesis_hash
+        loaded_entries: List[AuditLogEntry] = []
+        for line_no, line in enumerate(self.storage_path.read_text(encoding="utf-8").splitlines(), start=1):
+            if not line.strip():
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError as err:
+                raise AuditTamperError(f"Corrupted JSON on line {line_no}: {err}") from err
+            for field in ("index", "prev_hash", "entry_hash", "payload"):
+                if field not in item:
+                    raise AuditTamperError(f"Missing field '{field}' on line {line_no}")
+            idx = item["index"]
+            prev_hash = item["prev_hash"]
+            entry_hash = item["entry_hash"]
+            payload = item["payload"]
+            expected_idx = len(loaded_entries)
+            if idx != expected_idx:
+                raise AuditTamperError(f"Index mismatch on line {line_no}: expected {expected_idx}, got {idx}")
+            if not hmac.compare_digest(prev_hash, expected_prev):
+                raise AuditTamperError(f"Broken hash chain link on line {line_no}: expected prev_hash {expected_prev}, got {prev_hash}")
+            recomputed = self._compute_entry_hash(idx, prev_hash, payload)
+            if not hmac.compare_digest(recomputed, entry_hash):
+                raise AuditTamperError(f"Hash tamper detected on line {line_no}: recomputed {recomputed} != recorded {entry_hash}")
+            entry = AuditLogEntry(index=idx, prev_hash=prev_hash, entry_hash=entry_hash, payload=payload)
+            loaded_entries.append(entry)
+            expected_prev = entry_hash
+        self.entries = loaded_entries
+        self._last_hash = expected_prev
+
+    @staticmethod
+    def _compute_entry_hash(index: int, prev_hash: str, payload: dict) -> str:
+        canonical = json.dumps(
+            {"index": index, "prev_hash": prev_hash, "payload": payload},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+    def append_verdict(self, verdict: CyberAccessVerdict) -> AuditLogEntry:
+        idx = len(self.entries)
+        pwd_digest = (
+            hashlib.sha256(verdict.key_password.encode("utf-8")).hexdigest()
+            if verdict.access_granted
+            else "DENIED"
+        )
+        payload = {
+            "door_id": verdict.door_id,
+            "operator_id": verdict.operator_id,
+            "tick": verdict.tick,
+            "mode": verdict.mode.value,
+            "access_granted": verdict.access_granted,
+            "differentiated_token": verdict.differentiated_token,
+            "key_password_digest": pwd_digest,
+            "mirror_signature": verdict.mirror_signature,
+            "context_vector": verdict.context_vector,
+            "l0_balance": verdict.l0_balance,
+            "reason": verdict.reason,
+        }
+        entry_hash = self._compute_entry_hash(idx, self._last_hash, payload)
+        entry = AuditLogEntry(index=idx, prev_hash=self._last_hash, entry_hash=entry_hash, payload=payload)
+        self.entries.append(entry)
+        self._last_hash = entry_hash
+        if self.storage_path is not None:
+            record = json.dumps(
+                {"index": entry.index, "prev_hash": entry.prev_hash, "entry_hash": entry.entry_hash, "payload": entry.payload},
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+            with self.storage_path.open("a", encoding="utf-8") as fh:
+                fh.write(record + "\n")
+        return entry
+
+    def verify_chain(self) -> bool:
+        expected_prev = self._genesis_hash
+        for expected_idx, entry in enumerate(self.entries):
+            if entry.index != expected_idx or not hmac.compare_digest(entry.prev_hash, expected_prev):
+                return False
+            if not hmac.compare_digest(self._compute_entry_hash(entry.index, entry.prev_hash, entry.payload), entry.entry_hash):
+                return False
+            expected_prev = entry.entry_hash
+        return True
+
+    @staticmethod
+    def verify_exported_json(json_path: Union[str, Path]) -> bool:
+        data = json.loads(Path(json_path).read_text(encoding="utf-8"))
+        genesis_label = data.get("genesis_label", "GENESIS-CRONOS-L0")
+        entries = data.get("entries", [])
+        expected_prev = hashlib.sha256(genesis_label.encode("utf-8")).hexdigest()
+        for expected_idx, item in enumerate(entries):
+            idx = item.get("index")
+            prev_hash = item.get("prev_hash")
+            entry_hash = item.get("entry_hash")
+            payload = item.get("payload")
+            if idx != expected_idx or not hmac.compare_digest(str(prev_hash), expected_prev):
+                return False
+            if not hmac.compare_digest(Sha256AuditJournal._compute_entry_hash(idx, prev_hash, payload), str(entry_hash)):
+                return False
+            expected_prev = entry_hash
+        return hmac.compare_digest(str(data.get("head_hash")), expected_prev) and data.get("total_entries") == len(entries)
+
+    def export_json(self, output_path: Union[str, Path]) -> Path:
+        path = Path(output_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        document = {
+            "genesis_label": self.genesis_label,
+            "chain_valid": self.verify_chain(),
+            "total_entries": len(self.entries),
+            "head_hash": self._last_hash,
+            "entries": [
+                {"index": e.index, "prev_hash": e.prev_hash, "entry_hash": e.entry_hash, "payload": e.payload}
+                for e in self.entries
+            ],
+        }
+        path.write_text(json.dumps(document, indent=2, sort_keys=True), encoding="utf-8")
+        return path
+
+    def export_txt(self, output_path: Union[str, Path]) -> Path:
+        path = Path(output_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        lines = [
+            "AXIAL-LOGOS OMEGA V17-INDUSTRIAL SHA-256 AUDIT JOURNAL",
+            f"Genesis Label: {self.genesis_label}",
+            f"Chain Valid: {self.verify_chain()}",
+            f"Total Entries: {len(self.entries)}",
+            f"Head Hash: {self._last_hash}",
+            "=" * 72,
+        ]
+        for e in self.entries:
+            p = e.payload
+            lines.extend([
+                f"Entry #{e.index} | granted={p['access_granted']} | door={p['door_id']} | op={p['operator_id']} | mode={p['mode']}",
+                f"  tick={p['tick']} | token={p['differentiated_token']} | pwd_digest={p['key_password_digest']} | mirror={p['mirror_signature']}",
+                f"  context={p['context_vector']} | L0={p['l0_balance']}",
+                f"  prev_hash={e.prev_hash}",
+                f"  entry_hash={e.entry_hash}",
+                f"  reason={p['reason']}",
+                "-" * 72,
+            ])
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return path
+
+
+class CyberMasterKey:
+    """256-bit HMAC-SHA256 Master Key with zero truncation and strict domain separation."""
+
+    def __init__(self, master_secret: str) -> None:
+        secret_bytes = master_secret.encode("utf-8")
+        self._kdf_key: bytes = hmac.new(secret_bytes, b"AXIAL-LOGOS-DOMAIN-KDF-256", hashlib.sha256).digest()
+        self._mac_key: bytes = hmac.new(secret_bytes, b"AXIAL-LOGOS-DOMAIN-MAC-256", hashlib.sha256).digest()
+        self.root_fingerprint: str = hashlib.sha256(self._kdf_key).hexdigest()
+        self._door_domain_cache: Dict[str, bytes] = {}
+
+    def _get_door_domain_key(self, door_id: str) -> bytes:
+        cached = self._door_domain_cache.get(door_id)
+        if cached is not None:
+            return cached
+        dk = hmac.new(self._kdf_key, f"DOMAIN:DOOR:{door_id}".encode("utf-8"), hashlib.sha256).digest()
+        self._door_domain_cache[door_id] = dk
+        return dk
+
+    def derive_door_password(self, door_id: str, operator_id: str, mode: AccessMode, tick: int) -> str:
+        spec = REGIME_SPECS[mode]
+        effective_tick = tick if spec.evolutive else 0
+        door_key = self._get_door_domain_key(door_id)
+        msg = f"DOORPWD:{door_id}:{operator_id}:{mode.value}:{effective_tick}".encode("utf-8")
+        digest = hmac.new(door_key, msg, hashlib.sha256).hexdigest()
+        return f"KEYPWD-{digest}"
+
+    def derive_key_for_door(self, door_id: str, operator_id: str, mode: AccessMode, tick: int) -> Tuple[str, str]:
+        spec = REGIME_SPECS[mode]
+        effective_tick = tick if spec.evolutive else 0
+        door_key = self._get_door_domain_key(door_id)
+        token_hex = hmac.new(
+            door_key,
+            f"TOKEN:{door_id}:{operator_id}:{spec.channel_scope}:{mode.value}:{effective_tick}".encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        mirror_hex = hmac.new(
+            door_key,
+            f"MIRROR:{token_hex}:{door_id}:{operator_id}:{effective_tick}".encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        return token_hex, f"MIRROR-{mirror_hex}"
+
+    def issue_key_password(self, door_id: str, operator_id: str, mode: AccessMode, tick: int) -> Tuple[str, str, str]:
+        token_hex, mirror_sig = self.derive_key_for_door(door_id, operator_id, mode, tick)
+        key_password = self.derive_door_password(door_id, operator_id, mode, tick)
+        return token_hex, key_password, mirror_sig
+
+    def verify_key_as_password(
+        self,
+        presented_password: Optional[str],
+        door_id: str,
+        operator_id: str,
+        mode: AccessMode,
+        tick: int,
+    ) -> bool:
+        expected_password = self.derive_door_password(door_id, operator_id, mode, tick)
+        pres_bytes = presented_password.encode("utf-8") if isinstance(presented_password, str) else b"\x00"
+        exp_bytes = expected_password.encode("utf-8")
+        d_pres = hashlib.sha256(pres_bytes).digest()
+        d_exp = hashlib.sha256(exp_bytes).digest()
+        hash_match = hmac.compare_digest(d_pres, d_exp)
+        len_match = len(pres_bytes) == len(exp_bytes)
+        val_match = hmac.compare_digest(pres_bytes, exp_bytes if len_match else pres_bytes)
+        return isinstance(presented_password, str) and hash_match and len_match and val_match
+
+    def sign_verdict_envelope(self, verdict: CyberAccessVerdict, target_node_id: str) -> SignedNodeEnvelope:
+        channel_scope = REGIME_SPECS[verdict.mode].channel_scope
+        pwd_digest = (
+            hashlib.sha256(verdict.key_password.encode("utf-8")).hexdigest()
+            if verdict.access_granted
+            else "DENIED"
+        )
+        payload = {
+            "door_id": verdict.door_id,
+            "operator_id": verdict.operator_id,
+            "target_node_id": target_node_id,
+            "tick": verdict.tick,
+            "mode": verdict.mode.value,
+            "channel_scope": channel_scope,
+            "access_granted": verdict.access_granted,
+            "differentiated_token": verdict.differentiated_token,
+            "key_password_digest": pwd_digest,
+            "mirror_signature": verdict.mirror_signature,
+            "context_vector": verdict.context_vector,
+            "l0_balance": verdict.l0_balance,
+            "reason": verdict.reason,
+        }
+        canonical = json.dumps(
+            {
+                "root_fingerprint": self.root_fingerprint,
+                "sender_door_id": verdict.door_id,
+                "target_node_id": target_node_id,
+                "channel_scope": channel_scope,
+                "payload": payload,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        sig = hmac.new(self._mac_key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+        return SignedNodeEnvelope(
+            sender_door_id=verdict.door_id,
+            target_node_id=target_node_id,
+            channel_scope=channel_scope,
+            mode=verdict.mode,
+            tick=verdict.tick,
+            payload=payload,
+            message_signature=sig,
+        )
+
+    def verify_envelope(self, envelope: SignedNodeEnvelope, expected_receiver_node_id: str) -> bool:
+        if envelope.target_node_id != expected_receiver_node_id or envelope.payload.get("target_node_id") != expected_receiver_node_id:
+            return False
+        if envelope.channel_scope != REGIME_SPECS[envelope.mode].channel_scope:
+            return False
+        canonical = json.dumps(
+            {
+                "root_fingerprint": self.root_fingerprint,
+                "sender_door_id": envelope.sender_door_id,
+                "target_node_id": envelope.target_node_id,
+                "channel_scope": envelope.channel_scope,
+                "payload": envelope.payload,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        expected_sig = hmac.new(self._mac_key, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+        return hmac.compare_digest(expected_sig, envelope.message_signature)
+
+
+@dataclass
+class DoorNode:
+    door_id: str
+    allowed_modes: List[AccessMode]
+    min_security_level: int = 1
+    max_tick_drift: int = 5
+    max_flapping_window: int = 3
+
+    def __post_init__(self) -> None:
+        if not self.door_id or not self.allowed_modes:
+            raise ValueError("door_id and allowed_modes cannot be empty")
+        self._allowed_set = set(self.allowed_modes)
+        self._last_accepted_tick: Dict[AccessMode, int] = {}
+        self._flapping_ticks: Dict[str, List[int]] = {}
+
+    def _deny_verdict(
+        self,
+        operator_id: str,
+        tick: int,
+        mode: AccessMode,
+        token_hex: str,
+        mirror_sig: str,
+        ctx: List[int],
+        balanced_ctx: List[int],
+        reason: str,
+    ) -> CyberAccessVerdict:
+        return CyberAccessVerdict(
+            door_id=self.door_id,
+            operator_id=operator_id,
+            tick=tick,
+            mode=mode,
+            access_granted=False,
+            differentiated_token=token_hex,
+            key_password="REDACTED-DENIED",
+            mirror_signature=mirror_sig,
+            context_vector=list(ctx),
+            l0_balance=list(balanced_ctx),
+            reason=reason,
+        )
+
+    def _check_flapping(self, operator_id: str, mode: AccessMode, tick: int) -> bool:
+        flap_key = f"{operator_id}|{mode.value}"
+        hist = self._flapping_ticks.setdefault(flap_key, [])
+        hist.append(tick)
+        if len(hist) > self.max_flapping_window:
+            hist.pop(0)
+        return len(hist) == self.max_flapping_window and (hist[-1] - hist[0]) <= 2
+
+    def evaluate_access(
+        self,
+        key: CyberMasterKey,
+        operator_id: str,
+        mode: AccessMode,
+        tick: int,
+        clearance_level: int,
+        context_vector: List[int],
+        presented_password: Optional[str],
+    ) -> CyberAccessVerdict:
+        token_hex, issued_password, mirror_sig = key.issue_key_password(self.door_id, operator_id, mode, tick)
+        l0_valid, balanced_ctx, l0_msg = verify_l0_invariant_pure(context_vector)
+
+        if self._check_flapping(operator_id, mode, tick):
+            return self._deny_verdict(
+                operator_id, tick, mode, token_hex, mirror_sig, context_vector, balanced_ctx,
+                "Anti-oscillation flapping lockdown",
+            )
+
+        if presented_password is None or not key.verify_key_as_password(
+            presented_password, self.door_id, operator_id, mode, tick
+        ):
+            return self._deny_verdict(
+                operator_id, tick, mode, token_hex, mirror_sig, context_vector, balanced_ctx,
+                "Door-bound Key-as-Password mismatch",
+            )
+
+        if mode not in self._allowed_set or clearance_level < self.min_security_level:
+            return self._deny_verdict(
+                operator_id, tick, mode, token_hex, mirror_sig, context_vector, balanced_ctx,
+                "Policy or clearance denied",
+            )
+
+        spec = REGIME_SPECS[mode]
+        if spec.evolutive:
+            prev_tick = self._last_accepted_tick.get(mode)
+            if prev_tick is not None and (tick <= prev_tick or (tick - prev_tick) > self.max_tick_drift):
+                return self._deny_verdict(
+                    operator_id, tick, mode, token_hex, mirror_sig, context_vector, balanced_ctx,
+                    "Tick drift / replay detected",
+                )
+
+        if not l0_valid:
+            return self._deny_verdict(
+                operator_id, tick, mode, token_hex, mirror_sig, context_vector, balanced_ctx,
+                l0_msg,
+            )
+
+        if spec.evolutive:
+            self._last_accepted_tick[mode] = tick
+
+        return CyberAccessVerdict(
+            door_id=self.door_id,
+            operator_id=operator_id,
+            tick=tick,
+            mode=mode,
+            access_granted=True,
+            differentiated_token=token_hex,
+            key_password=issued_password,
+            mirror_signature=mirror_sig,
+            context_vector=list(context_vector),
+            l0_balance=list(balanced_ctx),
+            reason=f"Access granted | {l0_msg}",
+        )
+
+    def evaluate_and_sign(
+        self,
+        key: CyberMasterKey,
+        operator_id: str,
+        mode: AccessMode,
+        tick: int,
+        clearance_level: int,
+        context_vector: List[int],
+        presented_password: Optional[str],
+        target_node_id: str,
+    ) -> Tuple[CyberAccessVerdict, SignedNodeEnvelope]:
+        verdict = self.evaluate_access(
+            key=key,
+            operator_id=operator_id,
+            mode=mode,
+            tick=tick,
+            clearance_level=clearance_level,
+            context_vector=context_vector,
+            presented_password=presented_password,
+        )
+        envelope = key.sign_verdict_envelope(verdict, target_node_id)
+        return verdict, envelope
+
+
+@dataclass(frozen=True)
+class IndustrialOperator:
+    operator_id: str
+    role: str
+    clearance_level: int
+    preferred_mode: AccessMode
+
+
+class IndustrialEfficiencyPipeline:
+    """Coordinates industrial operators with 256-bit key separation and reload-verified SHA-256 audit."""
+
+    def __init__(self, master_secret: str, door: DoorNode, journal: Optional[Sha256AuditJournal] = None) -> None:
+        self.key = CyberMasterKey(master_secret)
+        self.door = door
+        self.journal = journal if journal is not None else Sha256AuditJournal()
+        self.operators: Dict[str, IndustrialOperator] = {}
+
+    def register_operator(self, op: IndustrialOperator) -> None:
+        self.operators[op.operator_id] = op
+
+    def dispatch_command(
+        self,
+        operator_id: str,
+        tick: int,
+        context_vector: List[int],
+        target_node_id: str,
+        mode: Optional[AccessMode] = None,
+        external_password: Optional[str] = None,
+    ) -> Tuple[CyberAccessVerdict, SignedNodeEnvelope, bool]:
+        op = self.operators[operator_id]
+        active_mode = mode if mode is not None else op.preferred_mode
+        used_pwd = (
+            external_password
+            if external_password is not None
+            else self.key.derive_door_password(self.door.door_id, op.operator_id, active_mode, tick)
+        )
+        verdict, envelope = self.door.evaluate_and_sign(
+            key=self.key,
+            operator_id=op.operator_id,
+            mode=active_mode,
+            tick=tick,
+            clearance_level=op.clearance_level,
+            context_vector=context_vector,
+            presented_password=used_pwd,
+            target_node_id=target_node_id,
+        )
+        envelope_valid = self.key.verify_envelope(envelope, target_node_id)
+        self.journal.append_verdict(verdict)
+        return verdict, envelope, envelope_valid
+
+
+def run_welch_timing_attack_test(samples: int = 20_000) -> float:
+    """Executes a Welch's t-test comparing latency distributions between mismatched passwords."""
+    key = CyberMasterKey("CRONOS-ROOT-SECRET")
+    correct = key.derive_door_password("DOOR-CORE-01", "OP-01", AccessMode.UNISON_EVOLUTIV, 100)
+    prefix = correct[:8]
+    wrong_first = ("KEYPWD-0" if prefix != "KEYPWD-0" else "KEYPWD-1") + correct[8:]
+    last_char = "0" if correct[-1] != "0" else "1"
+    wrong_last = correct[:-1] + last_char
+    latencies_first: List[int] = []
+    latencies_last: List[int] = []
+    for _ in range(500):
+        key.verify_key_as_password(wrong_first, "DOOR-CORE-01", "OP-01", AccessMode.UNISON_EVOLUTIV, 100)
+        key.verify_key_as_password(wrong_last, "DOOR-CORE-01", "OP-01", AccessMode.UNISON_EVOLUTIV, 100)
+    for i in range(samples):
+        if i % 2 == 0:
+            t0 = time.perf_counter_ns()
+            key.verify_key_as_password(wrong_first, "DOOR-CORE-01", "OP-01", AccessMode.UNISON_EVOLUTIV, 100)
+            t1 = time.perf_counter_ns()
+            latencies_first.append(t1 - t0)
+        else:
+            t0 = time.perf_counter_ns()
+            key.verify_key_as_password(wrong_last, "DOOR-CORE-01", "OP-01", AccessMode.UNISON_EVOLUTIV, 100)
+            t1 = time.perf_counter_ns()
+            latencies_last.append(t1 - t0)
+    mean_a = sum(latencies_first) / len(latencies_first)
+    mean_b = sum(latencies_last) / len(latencies_last)
+    var_a = sum((x - mean_a) ** 2 for x in latencies_first) / (len(latencies_first) - 1)
+    var_b = sum((x - mean_b) ** 2 for x in latencies_last) / (len(latencies_last) - 1)
+    denom = math.sqrt((var_a / len(latencies_first)) + (var_b / len(latencies_last)))
+    t_stat = (mean_a - mean_b) / denom if denom > 0 else 0.0
+    return t_stat
+
+
+def test_persistent_journal_tamper_detection(tmp_dir: Path) -> None:
+    """Verifies that Sha256AuditJournal raises AuditTamperError immediately upon disk tampering."""
+    stream_file = tmp_dir / "audit_tamper_test.jsonl"
+    if stream_file.exists():
+        stream_file.unlink()
+    journal = Sha256AuditJournal(storage_path=stream_file)
+    v = CyberAccessVerdict(
+        door_id="DOOR-CORE-01", operator_id="OP-01", tick=100, mode=AccessMode.UNISON_EVOLUTIV,
+        access_granted=True, differentiated_token="a" * 64, key_password="KEYPWD-" + "b" * 64,
+        mirror_signature="MIRROR-" + "c" * 64, context_vector=[10, -6, -4], l0_balance=[10, -6, -4],
+        reason="Access granted | L=0 COHERENT",
+    )
+    journal.append_verdict(v)
+    lines = stream_file.read_text(encoding="utf-8").splitlines()
+    data = json.loads(lines[0])
+    data["payload"]["operator_id"] = "MALICIOUS-INJECTOR"
+    stream_file.write_text(json.dumps(data) + "\n", encoding="utf-8")
+    try:
+        _ = Sha256AuditJournal(storage_path=stream_file)
+        raise AssertionError("AuditTamperError was NOT raised upon modified on-disk JSONL record!")
+    except AuditTamperError:
+        pass
+
+
+if __name__ == "__main__":
+    out_dir = Path("audit_output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    test_persistent_journal_tamper_detection(out_dir)
+    print("[Hardening Test 1/2] Persistent journal reload tamper detection: PASSED (AuditTamperError raised).")
+    t_val = run_welch_timing_attack_test(samples=20_000)
+    print(f"[Hardening Test 2/2] Welch's t-test timing attack statistic: t = {t_val:.4f} (assert |t| < 4.5)")
+    assert abs(t_val) < 4.5, f"Timing channel detected! t={t_val}"
+    door = DoorNode(
+        door_id="DOOR-CORE-01",
+        allowed_modes=[
+            AccessMode.UNISON_EVOLUTIV,
+            AccessMode.SEPARAT_STATIC,
+            AccessMode.UNISON_STATIC,
+            AccessMode.SEPARAT_EVOLUTIV,
+        ],
+        min_security_level=2,
+        max_tick_drift=5,
+    )
+    journal = Sha256AuditJournal(storage_path=out_dir / "audit_stream.jsonl")
+    pipeline = IndustrialEfficiencyPipeline("CRONOS-ROOT-SECRET", door, journal)
+    pipeline.register_operator(IndustrialOperator("OP-01", "CHIEF-DISPATCHER", 4, AccessMode.UNISON_EVOLUTIV))
+    pipeline.register_operator(IndustrialOperator("OP-02", "LINE-SUPERVISOR", 3, AccessMode.UNISON_EVOLUTIV))
+    pipeline.register_operator(IndustrialOperator("OP-FLOW-SYNC", "FLOW-BALANCE-ENGINEER", 4, AccessMode.UNISON_EVOLUTIV))
+    pipeline.register_operator(IndustrialOperator("OP-MAINT-LOCK", "MAINTENANCE-LOCKOUT", 3, AccessMode.SEPARAT_STATIC))
+    pipeline.register_operator(IndustrialOperator("OP-AUDIT-GUARD", "COMPLIANCE-VERIFIER", 4, AccessMode.UNISON_STATIC))
+    v1, _, ok1 = pipeline.dispatch_command("OP-01", 100, [10, -6, -4], "NODE-TARGET-A")
+    print(f"Request 1 [OP-01]: access={v1.access_granted} | env_ok={ok1} | token_len={len(v1.differentiated_token)} | reason: {v1.reason}")
+    v2, _, ok2 = pipeline.dispatch_command("OP-02", 102, [10, -5, -4], "NODE-TARGET-A")
+    print(f"Request 2 [OP-02]: access={v2.access_granted} | env_ok={ok2} | reason: {v2.reason}")
+    v3, _, ok3 = pipeline.dispatch_command("OP-02", 102, [10, -5, -4], "NODE-TARGET-A")
+    print(f"Request 3 [OP-02 REPLAY]: access={v3.access_granted} | env_ok={ok3} | reason: {v3.reason}")
+    json_path = journal.export_json(out_dir / "audit_journal.json")
+    txt_path = journal.export_txt(out_dir / "audit_journal.txt")
+    print(f"Audit chain valid: {journal.verify_chain()} | JSON valid: {Sha256AuditJournal.verify_exported_json(json_path)} | Entries: {len(journal.entries)}")
+4. Logos Dual Ecosystem — Component Roles
+
+Sistem / Modul
+Rol
+Domeniu și funcție
+AXIAL-LOGOS OMEGA
+Mathematical coherence core
+Fixed-point 10^18, pure L=0 zero-sum invariants, 256-bit HMAC-SHA256 digests, traceability, determinism.
+SHADOW CORE
+Self-correction system
+Detects divergences, isolates anomalies, performs single-pass rectification, retains corrections, and recognizes recurring errors.
+MEMORY BASKET
+Procedural memory
+Stores errors, remedies, and signatures, eliminating redundant recalculations as system experience memory.
+SDHM
+Cognitive / AI architecture
+Topology of meaning, contextual addressing, semantic continuity, information retrieval, and contextual memory.
+CFA (CONTINUOUS FLOW ARCHITECTURE)
+Mechanical architecture
+Continuous flow, crankshaft elimination, direct energy transfer, and reduced mechanical conversions.
+LOGOS-SHIELD
+Protection system
+Mathematical invariance, isolation, interception, and neutralization in security.
+ENDRO-SCAN
+Measurement system
+Scanning, continuous measurement, coherent control, and evaluation across biological and measurement systems.
+MACRO-GRID
+Distributed network
+Synchronization, coordination, distribution, and inter-node communication at infrastructure scale.
+SCU (UNIVERSAL CONFORMATION SYSTEM)
+Organization system
+Classification, mapping, structuring, and cross-domain correlation.
+AERO AXIAL-LOGOS
+Aerospace branch
+Navigation, avionics, control, and stabilization.
+AXIAL-LOGOS QUANTUM
+Quantum computing branch
+Quantum operators, resonance, modeling, and simulation.
+THE NEURAL TRAIN
+Universal memory model
+Static anchor, clockwise flow (CW), counter-clockwise flow (CCW), regeneration, and continuity without forgetting.
+LOGOS DUAL SOVEREIGN ARCHITECTURE
+Meta-architecture
+Integrates subsystems into a unified architecture (AXIAL-LOGOS OMEGA, SHADOW CORE, SDHM, CFA, LOGOS-SHIELD, ENDRO-SCAN, MACRO-GRID, SCU, AERO, QUANTUM, MEMORY BASKET, THE NEURAL TRAIN).
+5. Implementation Phases
+Phase 1: Independent integrity verifier for exported JSON (verify_exported_json), persistent SHA-256 chain (Sha256AuditJournal) with structural reload validation (AuditTamperError), and full .json / .txt / .jsonl export.
+Phase 2: Replay protection and tick window (max_tick_drift) on SEPARAT_EVOLUTIV and UNISON_EVOLUTIV regimes, with untruncated full 256-bit per-door Key-as-Password authentication (KEYPWD-<64 hex>) verified in constant time.
+Phase 3: HMAC-SHA256 signed inter-node envelope (SignedNodeEnvelope) bound to target_node_id and SEPARAT_LOCAL / UNISON_BUS scope.
+Phase 4: Autonomous coherence extension (Operator 12 dual order chains, Shadow Core single-pass rectification, UnforgettingLedger / NonErasableLedger O(1) blocking, and ROULETTE / CALENDAR zones).
+6. Implementarea Finală Industrială (AXIAL-LOGOS OMEGA V17-INDUSTRIAL)
+Implementarea finală industrială unifică separarea strictă a cheilor pe uși și domenii în spațiu integral de 256 de biți (CyberMasterKey), fără nicio trunchiere a credențialelor (KEYPWD-<64 hex>, jetoane de 64 hex, semnături de 64 hex), validarea secvențială imună la atacuri de temporizare în DoorNode (anti-oscilație flapping, Key-as-Password verificat în timp constant înainte de evaluarea politicilor și a ferestrei de tick, plus verificarea pură L=0 în punct fix 10^18 fără auto-compensare) și jurnalizarea persistentă SHA-256 cu protecție la reîncărcare împotriva falsificării (AuditTamperError) prin clasa IndustrialEfficiencyPipeline. Toate componentele sunt integrate direct în arhitectura de referință din Secțiunea 3.
+7. Extensia Autonomă de Coerență: Operatorul 12, Shadow Core & Pedeapsa Neuitării (Logos-Shield)
+Extensia Autonomă de Coerență acționează peste nucleul determinist prin verificarea simetrică a lanțurilor 7-8-11-333-555 și 555-333-11-8-7 (fără trucuri xor_diff care să forțeze egalitatea), rectificare într-o singură trecere (Shadow Core), blocare O(1) prin registrul neștergibil (UnforgettingLedger / NonErasableLedger) și escaladare deterministă prin TRIANGLE, SQUARE și CIRCLE.
+
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+AXIAL-LOGOS OMEGA: EXTENSIA AUTONOMĂ DE COERENȚĂ (OP-12 & LOGOS-SHIELD)
+"""
+
+from dataclasses import dataclass, field
+from enum import Enum
+import hashlib
+import json
+from typing import Dict, List, Optional, Tuple
+
+ONE: int = 10**18
+FORWARD_STEPS: List[int] = [7, 8, 11, 333, 555]
+REVERSE_STEPS: List[int] = [555, 333, 11, 8, 7]
+
+
+class ShieldGeometry(str, Enum):
+    NONE = "NONE"
+    TRIANGLE = "TRIANGLE"
+    SQUARE = "SQUARE"
+    CIRCLE = "CIRCLE"
+
+
+class Operator12DualChain:
+    """Verifies exact symmetric convergence between forward (7-8-11-333-555) and reverse (555-333-11-8-7) chains."""
+
+    @staticmethod
+    def _step_accumulate(seed_val: int, step: int) -> int:
+        return (seed_val + step) * ONE
+
+    @classmethod
+    def forward_chain(cls, seed_val: int) -> List[int]:
+        acc = 0
+        out: List[int] = []
+        for idx, step in enumerate(FORWARD_STEPS):
+            acc += cls._step_accumulate(seed_val + idx, step)
+            out.append(acc)
+        return out
+
+    @classmethod
+    def reverse_chain(cls, seed_val: int) -> List[int]:
+        acc = 0
+        out: List[int] = []
+        n = len(REVERSE_STEPS)
+        for idx, step in enumerate(REVERSE_STEPS):
+            fwd_idx = n - 1 - idx
+            acc += cls._step_accumulate(seed_val + fwd_idx, step)
+            out.append(acc)
+        return list(reversed(out))
+
+    @classmethod
+    def verify_symmetric_convergence(cls, seed_val: int) -> Tuple[bool, int, List[int], List[int]]:
+        fwd = cls.forward_chain(seed_val)
+        rev = cls.reverse_chain(seed_val)
+        max_delta = max(abs(a - b) for a, b in zip(fwd, rev))
+        return (max_delta == 0), max_delta, fwd, rev
+
+
+@dataclass
+class ZombieTrace:
+    entity_id: str
+    tick: int
+    rectified: bool = False
+    rectification_count: int = 0
+    last_delta: int = 0
+
+
+@dataclass
+class QuarantineRecord:
+    entity_id: str
+    shield_level: ShieldGeometry
+    unforgetting_sum: str
+    reasons: List[str] = field(default_factory=list)
+
+
+class NonErasableLedger:
+    def __init__(self) -> None:
+        self.quarantine_registry: Dict[str, QuarantineRecord] = {}
+        self.unforgetting_chain_hash: str = hashlib.sha256(b"GENESIS-UNFORGETTING-L0").hexdigest()
+
+    def is_quarantined(self, entity_id: str) -> Tuple[bool, ShieldGeometry]:
+        rec = self.quarantine_registry.get(entity_id)
+        if rec is None:
+            return False, ShieldGeometry.NONE
+        return True, rec.shield_level
+
+    def register_violation(self, entity_id: str, target_level: ShieldGeometry, reason: str) -> QuarantineRecord:
+        order = [ShieldGeometry.NONE, ShieldGeometry.TRIANGLE, ShieldGeometry.SQUARE, ShieldGeometry.CIRCLE]
+        existing = self.quarantine_registry.get(entity_id)
+        if existing is None:
+            reasons = [reason]
+            level = target_level
+        else:
+            reasons = existing.reasons + [reason]
+            level = order[max(order.index(existing.shield_level), order.index(target_level))]
+
+        canonical = json.dumps(
+            {
+                "prev_hash": self.unforgetting_chain_hash,
+                "entity_id": entity_id,
+                "level": level.value,
+                "reasons": reasons,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        self.unforgetting_chain_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        rec = QuarantineRecord(
+            entity_id=entity_id,
+            shield_level=level,
+            unforgetting_sum=self.unforgetting_chain_hash,
+            reasons=reasons,
+        )
+        self.quarantine_registry[entity_id] = rec
+        return rec
+
+
+class ShadowCoreSupervisor:
+    def __init__(self, max_flapping_window: int = 3) -> None:
+        self.ledger = NonErasableLedger()
+        self.zombie_traces: Dict[str, ZombieTrace] = {}
+        self.flapping_history: Dict[str, List[int]] = {}
+        self.max_flapping_window = max_flapping_window
+
+    def inspect_entity(self, entity_id: str, seed_val: int, tick: int) -> Tuple[bool, ShieldGeometry, str]:
+        quarantined, level = self.ledger.is_quarantined(entity_id)
+        if quarantined and level in (ShieldGeometry.SQUARE, ShieldGeometry.CIRCLE):
+            return False, level, f"O(1) Instant Block: {entity_id} sealed under {level.value}."
+
+        history = self.flapping_history.setdefault(entity_id, [])
+        history.append(tick)
+        if len(history) > self.max_flapping_window:
+            history.pop(0)
+        if len(history) == self.max_flapping_window and (history[-1] - history[0]) <= 2:
+            rec = self.ledger.register_violation(entity_id, ShieldGeometry.SQUARE, "Pulse-9 Anti-Oscillation Lockdown.")
+            return False, rec.shield_level, f"Anti-Oscillation Triggered: {rec.shield_level.value}"
+
+        ok, delta, _, _ = Operator12DualChain.verify_symmetric_convergence(seed_val)
+        trace = self.zombie_traces.setdefault(entity_id, ZombieTrace(entity_id=entity_id, tick=tick))
+
+        if ok:
+            if quarantined and level == ShieldGeometry.TRIANGLE:
+                return True, ShieldGeometry.TRIANGLE, "Coherent execution under TRIANGLE restricted scope."
+            return True, ShieldGeometry.NONE, "OP-12 Symmetric Convergence Verified (delta=0)."
+
+        if trace.rectification_count == 0:
+            trace.rectification_count += 1
+            trace.last_delta = delta
+            trace.rectified = True
+            rec = self.ledger.register_violation(entity_id, ShieldGeometry.TRIANGLE, f"Single-pass rectification logged for delta={delta}.")
+            return True, rec.shield_level, f"Shadow Core Rectified (Single-Pass): Scope demoted to {rec.shield_level.value}."
+
+        if level == ShieldGeometry.TRIANGLE:
+            rec = self.ledger.register_violation(entity_id, ShieldGeometry.SQUARE, "Recidivism under TRIANGLE: Escalating to SQUARE.")
+            return False, rec.shield_level, f"Escalated to {rec.shield_level.value}: Structural Lockdown."
+
+        rec = self.ledger.register_violation(entity_id, ShieldGeometry.CIRCLE, "Irrecoverable Divergence: Final CIRCLE Seal.")
+        return False, rec.shield_level, f"Escalated to {rec.shield_level.value}: Non-Erasable Ledger Sealed."
+
+
+if __name__ == "__main__":
+    supervisor = ShadowCoreSupervisor()
+    for name, seed, t in [
+        ("NODE-ALPHA", 100, 100),
+        ("NODE-BETA", 101, 101),
+        ("NODE-BETA", 102, 105),
+        ("NODE-BETA", 103, 110),
+        ("NODE-BETA", 100, 115),
+    ]:
+        ok, shield, msg = supervisor.inspect_entity(name, seed, t)
+        print(f"[{name}] ok={ok} | shield={shield.value} | {msg}")
+8. Logos Dual Ecosystem — Strict Role Separation & Architectural Boundaries
+Fiecare modul din ecosistem are un rol clar delimitat, fără amestec de competențe și fără auto-compensare ascunsă:
+Nucleu și autoreglare: AXIAL-LOGOS OMEGA asigură calculul determinist în punct fix 10^18 și verificarea pură L=0; SHADOW CORE rectifică într-o singură trecere; MEMORY BASKET păstrează experiența validată; THE NEURAL TRAIN menține continuitatea pe ancoră statică și fluxuri CW/CCW.
+Protecție, rețea și organizare: LOGOS-SHIELD izolează și neutralizează abaterile; MACRO-GRID sincronizează nodurile; SCU structurează și corelează datele.
+Domenii aplicate și metaarhitectură: SDHM (topologia înțelesului și memorie contextuală), CFA (flux mecanic continuu), ENDRO-SCAN (măsurare și metrologie), AERO AXIAL-LOGOS, AXIAL-LOGOS QUANTUM și LOGOS DUAL SOVEREIGN ARCHITECTURE.
+
+Componentă
+Rol Arhitectural
+Sinteza Funcției și a Limitării
+AXIAL-LOGOS OMEGA
+Mathematical Coherence Core
+Punct fix 10^18, invarianți puri L=0, separare chei 256 biți. Fără IA sau mecanică.
+SHADOW CORE
+Self-Correction System
+Detectează divergențele, aplică rectificare într-o singură trecere și reține corecția.
+MEMORY BASKET
+Procedural Memory
+Stochează erori, remedii și semnături fără recalculări redundante.
+THE NEURAL TRAIN
+Universal Memory Model
+Ancoră statică, fluxuri CW/CCW și continuitate fără pierderi.
+LOGOS-SHIELD
+Protection System
+Izolare, escaladare (TRIANGLE / SQUARE / CIRCLE) și neutralizare deterministă.
+MACRO-GRID
+Distributed Network
+Sincronizare și comunicație securizată inter-noduri.
+SCU
+Organization System
+Clasificare, cartografiere și corelare trans-domenii.
+SDHM
+Cognitive Architecture / AI
+Topologia înțelesului, zonele ROULETTE și CALENDAR, memorie contextuală.
+CFA
+Mechanical Architecture
+Flux mecanic continuu, transfer direct de energie.
+ENDRO-SCAN
+Measurement System
+Scanare continuă și metrologie coerentă.
+AERO AXIAL-LOGOS
+Aerospace Branch
+Navigație, avionică și control de traiectorie.
+AXIAL-LOGOS QUANTUM
+Quantum Computing Branch
+Operatori cuantici, rezonanță și simulare de stare.
+LOGOS DUAL SOVEREIGN
+Meta-Architecture
+Integrarea unitară și suverană a subsistemelor din ecosistem.
+9. Nucleu Unificat Rectificat (SDHM: Ruletă, Calendar și Pedeapsa Neuitării — Fără Auto-Compensare)
+Varianta unificată V18-UNIFIED verifică strict sum(context_vector) == 0 fără ajustarea automată a ultimei componente, asigură credențiale pe 256 de biți fără trunchiere (KEYPWD-<64 hex>), evaluează parola în timp constant, separă regimurile evolutive (ROULETTE) de cele statice (CALENDAR) și blochează instantaneu în O(1) cererile sau identitățile înregistrate în UnforgettingLedger.
+
+
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+AXIAL-LOGOS OMEGA: NUCLEU UNIFICAT RECTIFICAT (SDHM V18-UNIFIED)
+Pure L=0 (No Auto-Compensation) | Full 256-Bit (Zero Truncation) | Constant-Time | Unforgetting Ledger
+"""
+
+from dataclasses import dataclass
+from enum import Enum
+import hashlib
+import hmac
+import json
+from typing import Dict, List, Optional, Tuple
+
+ONE: int = 10**18
+
+
+class AccessMode(str, Enum):
+    SEPARAT_STATIC = "SEPARAT_STATIC"
+    SEPARAT_EVOLUTIV = "SEPARAT_EVOLUTIV"
+    UNISON_STATIC = "UNISON_STATIC"
+    UNISON_EVOLUTIV = "UNISON_EVOLUTIV"
+
+
+class MemoryZone(str, Enum):
+    ROULETTE = "ROULETTE"
+    CALENDAR = "CALENDAR"
+
+
+@dataclass(frozen=True)
+class RegimeSpec:
+    evolutive: bool
+    unison: bool
+    channel_scope: str
+    memory_zone: MemoryZone
+
+
+REGIME_SPECS: Dict[AccessMode, RegimeSpec] = {
+    AccessMode.SEPARAT_STATIC: RegimeSpec(False, False, "SEPARAT_LOCAL", MemoryZone.CALENDAR),
+    AccessMode.SEPARAT_EVOLUTIV: RegimeSpec(True, False, "SEPARAT_LOCAL", MemoryZone.ROULETTE),
+    AccessMode.UNISON_STATIC: RegimeSpec(False, True, "UNISON_BUS", MemoryZone.CALENDAR),
+    AccessMode.UNISON_EVOLUTIV: RegimeSpec(True, True, "UNISON_BUS", MemoryZone.ROULETTE),
+}
+
+
+@dataclass(frozen=True)
+class CyberAccessVerdict:
+    door_id: str
+    operator_id: str
+    tick: int
+    mode: AccessMode
+    access_granted: bool
+    differentiated_token: str
+    key_password: str
+    mirror_signature: str
+    context_vector: List[int]
+    reason: str
+
+
+class UnforgettingLedger:
+    def __init__(self) -> None:
+        self._blocked_hashes: Dict[str, str] = {}
+        self._chain_hash: str = hashlib.sha256(b"GENESIS-UNFORGETTING-V18").hexdigest()
+
+    def record_violation(self, key_identity: str, reason: str) -> str:
+        canonical = json.dumps(
+            {"prev_hash": self._chain_hash, "identity": key_identity, "reason": reason},
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        self._chain_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        self._blocked_hashes[key_identity] = self._chain_hash
+        return self._chain_hash
+
+    def is_blocked(self, key_identity: str) -> Tuple[bool, Optional[str]]:
+        sig = self._blocked_hashes.get(key_identity)
+        return (sig is not None), sig
+
+
+def verify_pure_l0_invariant(context_vector: List[int]) -> Tuple[bool, str]:
+    if not context_vector:
+        return True, "PURE L=0 COHERENT (EMPTY)"
+    total_scaled = sum(v * ONE for v in context_vector)
+    if total_scaled != 0:
+        return False, f"PURE L=0 LOCKDOWN: Sum non-zero ({sum(context_vector)} != 0). Auto-compensation prohibited."
+    return True, "PURE L=0 COHERENT"
+
+
+class UnifiedCyberMasterKey:
+    def __init__(self, master_secret: str) -> None:
+        secret_bytes = master_secret.encode("utf-8")
+        self._kdf_key: bytes = hmac.new(secret_bytes, b"AXIAL-LOGOS-V18-KDF", hashlib.sha256).digest()
+        self._door_cache: Dict[str, bytes] = {}
+
+    def _door_key(self, door_id: str) -> bytes:
+        cached = self._door_cache.get(door_id)
+        if cached is not None:
+            return cached
+        dk = hmac.new(self._kdf_key, f"DOOR:{door_id}".encode("utf-8"), hashlib.sha256).digest()
+        self._door_cache[door_id] = dk
+        return dk
+
+    def derive_door_password(self, door_id: str, operator_id: str, mode: AccessMode, tick: int) -> str:
+        eff_tick = tick if REGIME_SPECS[mode].evolutive else 0
+        msg = f"PWD:{door_id}:{operator_id}:{mode.value}:{eff_tick}".encode("utf-8")
+        digest = hmac.new(self._door_key(door_id), msg, hashlib.sha256).hexdigest()
+        return f"KEYPWD-{digest}"
+
+    def issue_credentials(self, door_id: str, operator_id: str, mode: AccessMode, tick: int) -> Tuple[str, str, str]:
+        eff_tick = tick if REGIME_SPECS[mode].evolutive else 0
+        dk = self._door_key(door_id)
+        token = hmac.new(dk, f"TOK:{operator_id}:{mode.value}:{eff_tick}".encode("utf-8"), hashlib.sha256).hexdigest()
+        pwd = self.derive_door_password(door_id, operator_id, mode, tick)
+        mirror = "MIRROR-" + hmac.new(dk, f"MIR:{token}:{eff_tick}".encode("utf-8"), hashlib.sha256).hexdigest()
+        return token, pwd, mirror
+
+    def verify_password(self, presented: Optional[str], door_id: str, operator_id: str, mode: AccessMode, tick: int) -> bool:
+        expected = self.derive_door_password(door_id, operator_id, mode, tick)
+        pres_bytes = presented.encode("utf-8") if isinstance(presented, str) else b"\x00"
+        exp_bytes = expected.encode("utf-8")
+        d_pres = hashlib.sha256(pres_bytes).digest()
+        d_exp = hashlib.sha256(exp_bytes).digest()
+        hash_match = hmac.compare_digest(d_pres, d_exp)
+        len_match = len(pres_bytes) == len(exp_bytes)
+        val_match = hmac.compare_digest(pres_bytes, exp_bytes if len_match else pres_bytes)
+        return isinstance(presented, str) and hash_match and len_match and val_match
+
+
+class UnifiedDoorNode:
+    def __init__(self, door_id: str, allowed_modes: List[AccessMode], min_security_level: int = 1, max_tick_drift: int = 5) -> None:
+        self.door_id = door_id
+        self.allowed_modes = set(allowed_modes)
+        self.min_security_level = min_security_level
+        self.max_tick_drift = max_tick_drift
+        self._last_accepted_tick: Dict[AccessMode, int] = {}
+        self.unforgetting_ledger = UnforgettingLedger()
+
+    def evaluate_access(
+        self,
+        key: UnifiedCyberMasterKey,
+        operator_id: str,
+        mode: AccessMode,
+        tick: int,
+        clearance_level: int,
+        context_vector: List[int],
+        presented_password: Optional[str] = None,
+    ) -> CyberAccessVerdict:
+        token_hex, issued_password, mirror_sig = key.issue_credentials(self.door_id, operator_id, mode, tick)
+        req_identity = f"{self.door_id}:{operator_id}:{mode.value}:{tick}"
+        blocked, block_sig = self.unforgetting_ledger.is_blocked(req_identity)
+        if blocked and block_sig is not None:
+            return CyberAccessVerdict(
+                self.door_id, operator_id, tick, mode, False, token_hex, "REDACTED-DENIED", mirror_sig,
+                list(context_vector), f"UNFORGETTING LEDGER BLOCK O(1): {block_sig[:16]}...",
+            )
+
+        if not key.verify_password(presented_password, self.door_id, operator_id, mode, tick):
+            self.unforgetting_ledger.record_violation(req_identity, "Key-as-Password mismatch")
+            return CyberAccessVerdict(
+                self.door_id, operator_id, tick, mode, False, token_hex, "REDACTED-DENIED", mirror_sig,
+                list(context_vector), "Door-bound Key-as-Password mismatch.",
+            )
+
+        if mode not in self.allowed_modes or clearance_level < self.min_security_level:
+            self.unforgetting_ledger.record_violation(req_identity, "Policy/Clearance denied")
+            return CyberAccessVerdict(
+                self.door_id, operator_id, tick, mode, False, token_hex, "REDACTED-DENIED", mirror_sig,
+                list(context_vector), "Policy or clearance denied.",
+            )
+
+        spec = REGIME_SPECS[mode]
+        if spec.evolutive:
+            prev_tick = self._last_accepted_tick.get(mode)
+            if prev_tick is not None and (tick <= prev_tick or (tick - prev_tick) > self.max_tick_drift):
+                self.unforgetting_ledger.record_violation(req_identity, "ROULETTE tick drift/replay")
+                return CyberAccessVerdict(
+                    self.door_id, operator_id, tick, mode, False, token_hex, "REDACTED-DENIED", mirror_sig,
+                    list(context_vector), "ROULETTE tick drift or replay detected.",
+                )
+
+        l0_ok, l0_msg = verify_pure_l0_invariant(context_vector)
+        if not l0_ok:
+            self.unforgetting_ledger.record_violation(req_identity, l0_msg)
+            return CyberAccessVerdict(
+                self.door_id, operator_id, tick, mode, False, token_hex, "REDACTED-DENIED", mirror_sig,
+                list(context_vector), l0_msg,
+            )
+
+        if spec.evolutive:
+            self._last_accepted_tick[mode] = tick
+
+        return CyberAccessVerdict(
+            self.door_id, operator_id, tick, mode, True, token_hex, issued_password, mirror_sig,
+            list(context_vector), f"Access granted under SDHM {spec.memory_zone.value} ({l0_msg}).",
+        )
+
+
+if __name__ == "__main__":
+    key = UnifiedCyberMasterKey("UNIFIED-ROOT-SECRET-V18")
+    node = UnifiedDoorNode("DOOR-UNIFIED-01", [AccessMode.UNISON_EVOLUTIV, AccessMode.SEPARAT_STATIC], min_security_level=2, max_tick_drift=5)
+    p1 = key.derive_door_password("DOOR-UNIFIED-01", "OP-ALPHA", AccessMode.UNISON_EVOLUTIV, 100)
+    print(node.evaluate_access(key, "OP-ALPHA", AccessMode.UNISON_EVOLUTIV, 100, 3, [10, -7, -3], p1))
+    p2 = key.derive_door_password("DOOR-UNIFIED-01", "OP-BETA", AccessMode.UNISON_EVOLUTIV, 102)
+    print(node.evaluate_access(key, "OP-BETA", AccessMode.UNISON_EVOLUTIV, 102, 3, [10, -5, -3], p2))
+    p3 = key.derive_door_password("DOOR-UNIFIED-01", "OP-GAMMA", AccessMode.SEPARAT_STATIC, 0)
+    print(node.evaluate_access(key, "OP-GAMMA", AccessMode.SEPARAT_STATIC, 0, 2, [15, -15], p3))
+10. Încheiere și Diagrama Fluxului Industrial Complet (Ce, Cum, Când, Aplicare)
+Arhitectura AXIAL-LOGOS OMEGA garantează determinismul prin separarea completă a cheilor pe uși și domenii în spațiul integral de 256 de biți (KEYPWD-<64 hex> fără trunchiere), verificarea imună la temporizare, integritatea structurală cu reîncărcare protejată (AuditTamperError) a jurnalului persistent SHA-256 și verificarea pură L=0 în punct fix 10^18 fără auto-compensare ascunsă.
+Cristian Popescu — Arhitect de sistemGemini — Partener tehnic
+
++---------------------------------------------------------------------------------------------------+
+| AXIAL-LOGOS OMEGA V17/V18 — INDUSTRIAL DATA & VERIFICATION FLOW LOGIC                             |
++---------------------------------------------------------------------------------------------------+
+| CE (System Purpose)                                                                               |
+
+|   - Per-door 256-bit HMAC-SHA256 key separation & door-bound Key-as-Password (KEYPWD-<64 hex>).   |
+|   - Signed inter-node envelopes (SignedNodeEnvelope) bound to target_node_id & channel_scope.      |
+|   - Pure zero-sum L=0 verification (scale 10^18) without auto-compensation & O(1) ledger block.   |
+
+|   - Persistent append-only SHA-256 audit chain (.jsonl, .json, .txt) with AuditTamperError check.  |
++---------------------------------------------------------------------------------------------------+
+                                                 |
+                                                 v
++---------------------------------------------------------------------------------------------------+
+| CUM (Derivation & Verification Mechanisms)                                                        |
+|   1. Domain Key Derivation : HMAC-SHA256 KDF & MAC per door_id, operator_id, mode & effective_tick.|
+|   2. Operational Regimes   : SEPARAT_STATIC (CALENDAR) | SEPARAT_EVOLUTIV (ROULETTE)                |
+|                              UNISON_STATIC (CALENDAR)   | UNISON_EVOLUTIV (ROULETTE)                  |
+|   3. Pure L=0 Scale 10^18  : Exact zero-sum check (sum == 0); any non-zero sum triggers lockdown.  |
+|   4. OP-12 & Shadow Core   : Symmetric 7-8-11-333-555 vs 555-333-11-8-7 check & single-pass fix.  |
+|   5. Logos-Shield & Ledger : Escalation (TRIANGLE -> SQUARE -> CIRCLE) & O(1) unforgetting block.  |
+|   6. Audit & Export        : Chained SHA-256 hashes verified in-memory and from exported JSON.     |
++---------------------------------------------------------------------------------------------------+
+https://github.com/cronosrescris-ui/Cristian--Popescu-Logos-Dual/blob/main/V16-9%20AXIAL-LOGOS%20OMEGA%20V16-CYBER%20%E2%80%94%20Industrial%20System%20Architecture%20(1).pdf.                                          🌐.                                             https://www.linkedin.com/in/cristian-logosdual                                       

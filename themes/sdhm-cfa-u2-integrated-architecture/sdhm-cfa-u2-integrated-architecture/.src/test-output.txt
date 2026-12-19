@@ -1,0 +1,49 @@
+PASS address locked
+PASS address unlocked
+PASS reject ''
+PASS reject '0.1'
+PASS reject '1..1'
+PASS reject '1/1/1'
+PASS reject 'a.b'
+PASS reject '1.-1'
+PASS locked never evicted capacity
+PASS locked survives 500 ticks
+PASS revive
+PASS ledger tamper detected
+PASS exact threshold roulette
+PASS one below threshold calendar
+PASS determinism identical anchor+seal
+PASS float priority rejected
+PASS float mul rejected
+PASS CFA volume 3092505
+PASS cooling exact threshold
+PASS cooling one below
+PASS repulsion value
+PASS keyword dedup inside markers
+PASS constants
+PASS exactly 50 of 50 held
+PASS 50/50 sovereignty locked, no false entropy
+PASS 51st evicts lowest unlocked, locked stays
+PASS sovereignty locked after 51st ingest
+PASS valid markers migrate inner block
+PASS missing both markers rejected
+PASS missing Pend rejected
+PASS missing Pstart rejected
+PASS reversed markers rejected
+PASS duplicated marker rejected
+PASS empty marked block rejected
+PASS markers must bound the block
+PASS unmarked payload cannot migrate
+PASS rejected migration leaves case and ledger untouched
+PASS respiration due on sixth tick
+PASS six directions in fixed order
+PASS revival check, no fabricated unit, ledger intact
+PASS respiration decay migrates below threshold
+PASS respiration deterministic
+PASS float respiration boost rejected
+PASS zombie reports malformed address
+PASS zombie corrects capacity overflow
+PASS zombie returns locked unit to roulette
+PASS zombie unknown anomaly, single pass each
+PASS zombie never rewrites broken history
+TOTAL 48 passed

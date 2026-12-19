@@ -1,0 +1,15 @@
+AXIAL-LOGOS OMEGA 10^18 - SDHM & CFA-U2
+core ROULETTE
+thermal ROULETTE
+archive CALENDAR
+cfa cooling True volume_mm3 3092505
+keywords ['deterministic', 'memory', 'coherence']
+case deterministic kernel
+respiration beats 50 directions INGEST>DECAY>MIGRATION>REVIVAL_CHECK>SEAL>LEDGER_ANCHOR
+after 300 ticks {'roulette_units': 1, 'calendar_units': 2, 'case_units': 1, 'tick': 300, 'pulse': 9, 'seal_o333': 293}
+revive ROULETTE
+zombie malformed False REPORT_ONLY pass 1
+overflow before ENTROPY_DETECTED roulette 2
+zombie capacity True EVICT_TO_CALENDAR SOVEREIGNTY_LOCKED
+sovereignty {'STATUS': 'SOVEREIGNTY_LOCKED', 'CHECKS': {'ROULETTE_WITHIN_CAPACITY': True, 'LOCKED_UNITS_IN_ROULETTE': True, 'CONTEXT_LOCK_PRESENT': True, 'LEDGER_INTACT': True, 'PULSE_IN_CYCLE': True, 'NO_UNIT_IN_BOTH_ZONES': True}, 'SEAL_O333': 326, 'TICK': 300, 'PULSE': 4}
+ledger records 358 intact True

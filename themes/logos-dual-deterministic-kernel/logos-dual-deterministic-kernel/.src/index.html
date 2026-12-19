@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Logos Dual - Deterministic Kernel and Dual Routing</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; print-color-adjust: exact;
+    -webkit-print-color-adjust: exact; }
+body { margin:0; font-family:'Liberation Sans','Noto Sans',sans-serif;
+  color:#16202b; font-size:11.5pt; line-height:1.5; }
+.page { min-height:297mm; padding:18mm 17mm 16mm; position:relative;
+  page-break-after:always; display:flow-root; }
+.page:last-child { page-break-after:auto; }
+h1 { font-size:30pt; line-height:1.15; margin:6mm 0 4mm; color:#0d2138; }
+h2 { font-size:17pt; margin:0 0 4mm; color:#0d2138;
+  border-bottom:2.5px solid #c99700; padding-bottom:2mm; }
+h3 { font-size:13pt; margin:6mm 0 2mm; color:#0d2138; }
+p { margin:0 0 3.5mm; max-width:165mm; }
+ul { margin:0 0 4mm; padding-left:6mm; }
+li { margin-bottom:1.8mm; }
+table { border-collapse:collapse; width:100%; margin:3mm 0 5mm;
+  font-size:11pt; }
+th { background:#0d2138; color:#fff; text-align:left;
+  padding:2.4mm 3mm; }
+td { border-bottom:1px solid #c9d2dc; padding:2.4mm 3mm;
+  vertical-align:top; }
+pre { font-family:'Liberation Mono','Noto Sans Mono',monospace;
+  font-size:9pt; line-height:1.42; background:#0d2138; color:#eef3f8;
+  padding:4mm; border-radius:2mm; white-space:pre; overflow:hidden;
+  margin:3mm 0 4mm; }
+pre.code { background:#f4f6f8; color:#16202b;
+  border:1px solid #c9d2dc; font-size:9.5pt; line-height:1.38; }
+.kicker { letter-spacing:2.5px; font-size:10pt; font-weight:700;
+  color:#8a6d00; text-transform:uppercase; }
+.lead { font-size:14pt; line-height:1.45; color:#33465c; }
+.attrib { margin-top:10mm; border-top:2.5px solid #c99700;
+  padding-top:4mm; font-size:12.5pt; line-height:1.6; }
+.rule { background:#f7f2df; border-left:4px solid #c99700;
+  padding:3.5mm 4.5mm; margin:4mm 0; }
+.foot { position:absolute; bottom:9mm; left:17mm; right:17mm;
+  font-size:9pt; color:#5a6b7c; border-top:1px solid #c9d2dc;
+  padding-top:2mm; display:flex; justify-content:space-between; }
+code { font-family:'Liberation Mono',monospace; font-size:10.5pt;
+  background:#eef1f4; padding:0 1mm; border-radius:1mm; }
+.shapes { margin:8mm 0 2mm; }
+</style>
+</head>
+<body>
+<section class="page">
+<div class="kicker">Logos Dual</div>
+<h1>Deterministic Kernel<br>and Dual Routing</h1>
+<p class="lead">One engine. Two independent verification paths.
+Integer arithmetic only. Nothing deleted, everything auditable.</p>
+
+<svg class="shapes" width="330" height="110" viewBox="0 0 330 110">
+<polygon points="55,8 102,96 8,96" fill="none" stroke="#0d2138"
+ stroke-width="7"/>
+<rect x="128" y="14" width="82" height="82" fill="none"
+ stroke="#c99700" stroke-width="7"/>
+<circle cx="272" cy="55" r="44" fill="none" stroke="#14666b"
+ stroke-width="7"/>
+</svg>
+<p>This document presents the kernel as one industrial
+construction: the architecture first, the code following it
+exactly. A packet is routed only when two independent paths
+agree. Every decision, every refusal and every recovery is
+written into a hash-chained ledger that cannot be altered
+without detection.</p>
+<div class="rule"><strong>The law of this kernel:</strong>
+no probabilities, no floating point in any decision,
+no wall clock in state, no external libraries.
+The same input sequence always produces the same ledger,
+record for record, hash for hash.</div>
+<div class="attrib">
+System architecture and structure: <strong>Cristian Popescu</strong><br>
+Code: <strong>Nova, Meta AI assistant</strong>
+</div>
+<div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 1 of 19</span></div></section>
+<section class="page">
+<h2>1. Architecture: infrastructure first</h2>
+<p>Logos Dual is not a probabilistic system. It is a deterministic
+kernel. The infrastructure defines the zones, the verdict and the
+memory; the code is the faithful execution of that structure,
+written from zero for this theme.</p>
+<h3>The three zones</h3>
+<table>
+<tr><th>Zone</th><th>Meaning</th><th>Entry condition</th></tr>
+<tr><td><strong>ROULETTE</strong></td>
+<td>Accepted. The packet is coherent and active.</td>
+<td>Both paths agree, deviation within the warn threshold.</td></tr>
+<tr><td><strong>CALENDAR</strong></td>
+<td>Warning accepted. Held in memory, recoverable.</td>
+<td>Both paths agree, deviation above warn, within block.</td></tr>
+<tr><td><strong>QUARANTINE</strong></td>
+<td>Blocked. Preserved, never erased, released only by
+correction.</td>
+<td>The paths disagree, or deviation exceeds block.</td></tr>
+</table>
+<h3>Punishment of Forgetting</h3>
+<p>Nothing is deleted. A quarantined packet keeps its identity,
+its history and its place in the ledger. A replayed identity is
+rejected and recorded, and the original record is never
+overwritten. Recovery is a recorded transition, not an erasure:
+the past state remains reconstructible from the ledger at any
+moment.</p>
+<h3>The geometric operators in this theme</h3>
+<ul>
+<li><strong>Triangle</strong> - the dual verdict: value, target
+and threshold, three points, one exact relation.</li>
+<li><strong>Square</strong> - the envelope: the packet frame,
+its start and end markers, its seal. Structure before content.</li>
+<li><strong>Circle</strong> - the ledger chain: every record
+bound to the previous one, closing the loop of audit.</li>
+</ul>
+<div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 2 of 19</span></div></section>
+<section class="page">
+<h2>2. The dual verdict</h2>
+<p>All quantities are scaled integers: the real quantity
+multiplied by 10<sup>18</sup>. Thresholds are exact integer
+ratios, recorded as the first ledger entry:
+warn = 5/100, block = 25/100. There is no rounding anywhere,
+so the boundary is exact to one scaled unit.</p>
+<h3>Path A - the distance invariant</h3>
+<pre>|value - target| x block_den  &lt;=  target x block_num</pre>
+<p>Path A measures distance from the target by integer
+subtraction. It answers one question: is the value close
+enough to what the infrastructure declared?</p>
+<h3>Path B - the envelope and seal invariant</h3>
+<pre>(block_den - block_num) x target
+    &lt;= block_den x value
+    &lt;= (block_den + block_num) x target
+and envelope markers intact, and seal intact</pre>
+<p>Path B never subtracts and never divides. It checks
+containment inside the ratio envelope by cross-multiplication,
+and it verifies a different invariant entirely: the packet
+frame (<code>&lt;PSTART&gt;</code> / <code>&lt;PEND&gt;</code>)
+and the seal binding identity, address, payload and both
+integers. The paths fail for different reasons: a forged seal
+passes Path A and fails Path B. Disagreement means quarantine.</p>
+<h3>The ledger</h3>
+<p>Every record carries a logical sequence number - never a
+wall-clock time - and the hash of the record before it.
+Mutating, deleting, inserting or reordering any record breaks
+the chain, and verification fails. The test suite demonstrates
+both attacks.</p>
+<h3>Recovery rules, stated and enforced</h3>
+<ul>
+<li><strong>Revive</strong> (Calendar to Roulette): only a packet
+pinned at intake, never revived before, still passing both
+paths on re-verification. Every attempt is recorded.</li>
+<li><strong>Quarantine release</strong>: only a corrected
+revision of the same identity, passing both paths and landing
+within the warn threshold. The quarantined revision stays in
+history.</li>
+<li><strong>Replay</strong>: a repeated packet identity is
+rejected to the ledger; the original is untouched.</li>
+</ul>
+<div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 3 of 19</span></div></section>
+<section class="page">
+<h2>3. Test suite - real output</h2>
+<p>The complete code in section 5 was executed as printed.
+The output below is the actual run, not an illustration.
+Boundaries are probed exactly, and one scaled unit past
+each boundary, on both sides.</p>
+<pre>TEST 01 perfect packet accepted to ROULETTE                  PASS
+TEST 02 10 percent deviation goes to CALENDAR                PASS
+TEST 03 50 percent deviation goes to QUARANTINE              PASS
+TEST 04 exact warn boundary 105/100 still ROULETTE           PASS
+TEST 05 one scaled unit above warn goes to CALENDAR          PASS
+TEST 06 exact block boundary 125/100 still CALENDAR          PASS
+TEST 07 one scaled unit above block goes to QUARANTINE       PASS
+TEST 08 exact lower block boundary 75/100 still CALENDAR     PASS
+TEST 09 one scaled unit below lower block QUARANTINE         PASS
+TEST 10 zero target quarantined, deviation undefined         PASS
+TEST 11 negative value quarantined                           PASS
+TEST 12 zero value quarantined                               PASS
+TEST 13 floating point input rejected with TypeError         PASS
+TEST 14 boolean input rejected with TypeError                PASS
+TEST 15 duplicate packet_id rejected as replay               PASS
+TEST 16 forged envelope: Path A true, Path B false           PASS
+TEST 17 forged seal: Path A true, Path B false               PASS
+TEST 18 unpinned Calendar packet cannot revive               PASS
+TEST 19 pinned Calendar packet revives to ROULETTE           PASS
+TEST 20 second revive refused                                PASS
+TEST 21 Quarantine packet cannot revive                      PASS
+TEST 22 unknown packet cannot revive                         PASS
+TEST 23 release refused when correction still warns          PASS
+TEST 24 release granted for corrected revision               PASS
+TEST 25 history preserved across release                     PASS
+TEST 26 release refused outside Quarantine                   PASS
+TEST 27 ledger chain verifies                                PASS
+TEST 28 mutated ledger record detected                       PASS
+TEST 29 deleted ledger record detected                       PASS
+TEST 30 determinism: identical ledger hash on replay         PASS
+TEST 31 determinism: identical ledger, record for record     PASS
+TEST 32 configuration recorded as ledger record 1            PASS
+TEST 33 logical sequence numbers, no wall clock              PASS
+--------------------------------------------------------------------
+33/33 tests passed
+ledger records: 24
+ledger verified: True
+ledger hash: 95a2abc200846cd984278b144394a6a4fc6e9801e1f7a4f58ab8182bc35e7885</pre>
+<div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 4 of 19</span></div></section>
+<section class="page">
+<h2>4. Demonstration run</h2>
+<p>Four packets against a target of 100: perfect, warning,
+blocked, and beyond the block threshold at 126. The pinned
+warning packet is then revived from Calendar to Roulette.</p>
+<pre>LOGOS DUAL - DETERMINISTIC KERNEL
+one engine, integer arithmetic, dual verdict
+--------------------------------------------------------------------
+PKT-001 -&gt; ROULETTE   ACCEPTED         deviation_ppm=0
+PKT-002 -&gt; CALENDAR   WARNING_ACCEPTED deviation_ppm=100000
+PKT-003 -&gt; QUARANTINE QUARANTINED      deviation_ppm=500000
+PKT-004 -&gt; QUARANTINE QUARANTINED      deviation_ppm=260000
+revive PKT-002 (pinned): True
+ROULETTE:   [&#x27;PKT-001&#x27;, &#x27;PKT-002&#x27;]
+CALENDAR:   []
+QUARANTINE: [&#x27;PKT-003&#x27;, &#x27;PKT-004&#x27;]
+ledger records: 6
+ledger verified: True
+ledger hash: 4f2aa67c90882e46a3b76f37ab5a06ebd857fd40b0f00030c8918a14fd34d32e
+Nothing deleted. Everything auditable.</pre>
+<h3>How to run it</h3>
+<pre>python3 kernel.py              demonstration
+python3 kernel.py --self-test  full test suite</pre>
+<p>Python 3 standard library only. No installation, no network,
+no configuration files. Deviation is reported in integer parts
+per million: 100000 means exactly 10 percent.</p>
+<h3>Reading the code</h3>
+<ul>
+<li><code>Config</code> - thresholds as integer ratios.</li>
+<li><code>Packet</code> and <code>compute_seal</code> - the
+immutable envelope and its seal.</li>
+<li><code>Kernel.verify</code> - Path A and Path B.</li>
+<li><code>Kernel.process</code> - intake, replay rejection,
+routing.</li>
+<li><code>Kernel.revive</code> and
+<code>Kernel.release_quarantine</code> - the recovery rules.</li>
+<li><code>Kernel.verify_ledger</code> - full chain audit.</li>
+<li><code>run_tests</code> - the 33 checks shown above.</li>
+</ul>
+<div class="rule">Floating point appears exactly once in the
+file: inside the test that proves it is rejected.</div>
+<div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 5 of 19</span></div></section>
+<section class="page"><h2>5. Complete runnable code - kernel.py</h2><p>Lines 1-48 of 597. Copy-clean plain text.</p><pre class="code">&quot;&quot;&quot;
+LOGOS DUAL - Deterministic Kernel and Dual Routing
+System architecture and structure: Cristian Popescu
+Code: Nova, Meta AI assistant
+
+One engine. Integer arithmetic only. No probabilities.
+No floating point in any decision. No wall clock in state.
+No external libraries: Python standard library only.
+
+Run the demonstration:  python3 kernel.py
+Run the test suite:     python3 kernel.py --self-test
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import hashlib
+import sys
+from dataclasses import dataclass, field
+
+SCALE = 10 ** 18
+GENESIS_HASH = &quot;0&quot; * 64
+P_START = &quot;&lt;PSTART&gt;&quot;
+P_END = &quot;&lt;PEND&gt;&quot;
+
+ZONE_ROULETTE = &quot;ROULETTE&quot;
+ZONE_CALENDAR = &quot;CALENDAR&quot;
+ZONE_QUARANTINE = &quot;QUARANTINE&quot;
+
+
+def _require_int(name, value):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(name + &quot; must be an int, got &quot;
+                        + type(value).__name__)
+    return value
+
+
+def _require_text(name, value):
+    if not isinstance(value, str) or value == &quot;&quot;:
+        raise TypeError(name + &quot; must be a non-empty str&quot;)
+    return value
+
+
+def _digest(text):
+    return hashlib.sha256(text.encode(&quot;utf-8&quot;)).hexdigest()
+
+
+@dataclass(frozen=True)
+class Config:</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 6 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 49-96 of 597. Copy-clean plain text.</p><pre class="code">    &quot;&quot;&quot;Thresholds as exact integer ratios, recorded in the ledger.&quot;&quot;&quot;
+    warn_num: int = 5
+    warn_den: int = 100
+    block_num: int = 25
+    block_den: int = 100
+    scale: int = SCALE
+
+    def __post_init__(self):
+        for name in (&quot;warn_num&quot;, &quot;warn_den&quot;, &quot;block_num&quot;,
+                     &quot;block_den&quot;, &quot;scale&quot;):
+            _require_int(name, getattr(self, name))
+        if self.warn_den &lt;= 0 or self.block_den &lt;= 0:
+            raise ValueError(&quot;threshold denominators must be &gt; 0&quot;)
+        if self.scale &lt;= 0:
+            raise ValueError(&quot;scale must be &gt; 0&quot;)
+        # 0 &lt;= warn &lt; block, compared by cross-multiplication.
+        if self.warn_num &lt; 0 or self.block_num &lt;= 0:
+            raise ValueError(&quot;thresholds must satisfy 0 &lt;= warn&quot;)
+        left = self.warn_num * self.block_den
+        right = self.block_num * self.warn_den
+        if left &gt;= right:
+            raise ValueError(&quot;warn threshold must be below block&quot;)
+
+    def canonical(self):
+        return (&quot;warn=%d/%d;block=%d/%d;scale=%d&quot;
+                % (self.warn_num, self.warn_den,
+                   self.block_num, self.block_den, self.scale))
+
+
+@dataclass(frozen=True)
+class Packet:
+    &quot;&quot;&quot;An immutable packet. value and target are scaled integers:
+    the real quantity multiplied by Config.scale (10**18).&quot;&quot;&quot;
+    packet_id: str
+    address: str
+    payload: str
+    value: int
+    target: int
+    seal: str
+    pinned: bool = False
+    p_start: str = P_START
+    p_end: str = P_END
+
+    def __post_init__(self):
+        _require_text(&quot;packet_id&quot;, self.packet_id)
+        _require_text(&quot;address&quot;, self.address)
+        if not isinstance(self.payload, str):
+            raise TypeError(&quot;payload must be a str&quot;)</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 7 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 97-144 of 597. Copy-clean plain text.</p><pre class="code">        _require_int(&quot;value&quot;, self.value)
+        _require_int(&quot;target&quot;, self.target)
+        _require_text(&quot;seal&quot;, self.seal)
+        if not isinstance(self.pinned, bool):
+            raise TypeError(&quot;pinned must be a bool&quot;)
+
+
+def compute_seal(packet_id, address, payload, value, target):
+    &quot;&quot;&quot;The structural seal Path B verifies. It binds identity,
+    address, payload and both scaled integers into one digest.&quot;&quot;&quot;
+    _require_text(&quot;packet_id&quot;, packet_id)
+    _require_text(&quot;address&quot;, address)
+    _require_int(&quot;value&quot;, value)
+    _require_int(&quot;target&quot;, target)
+    canonical = &quot;|&quot;.join((P_START, packet_id, address, payload,
+                          str(value), str(target), P_END))
+    return _digest(canonical)
+
+
+def make_packet(packet_id, address, payload, value, target,
+                pinned=False):
+    &quot;&quot;&quot;Build a correctly sealed packet.&quot;&quot;&quot;
+    seal = compute_seal(packet_id, address, payload, value, target)
+    return Packet(packet_id=packet_id, address=address,
+                  payload=payload, value=value, target=target,
+                  seal=seal, pinned=pinned)
+
+
+@dataclass
+class Record:
+    &quot;&quot;&quot;Current state of one packet identity. History is never
+    rewritten: every transition is also written to the ledger.&quot;&quot;&quot;
+    packet: Packet
+    zone: str
+    disposition: str
+    revision: int = 0
+    revived: bool = False
+    history: list = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Verdict:
+    path_a: bool
+    path_b: bool
+    within_warn: bool
+    deviation_ppm: object  # int parts per million, or None
+
+    @property</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 8 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 145-192 of 597. Copy-clean plain text.</p><pre class="code">    def agreed(self):
+        return self.path_a and self.path_b
+
+
+class Kernel:
+    &quot;&quot;&quot;The single Logos Dual engine.
+
+    Path A - distance invariant, integer subtraction:
+        |value - target| * block_den &lt;= target * block_num
+    Path B - envelope and seal invariant, cross-multiplication:
+        (block_den - block_num) * target
+            &lt;= block_den * value
+            &lt;= (block_den + block_num) * target
+        and the envelope markers and seal are intact.
+
+    The paths fail for different reasons. A forged seal passes
+    Path A and fails Path B. A large deviation fails both.
+    A packet is routed only when both paths agree.
+    &quot;&quot;&quot;
+
+    def __init__(self, config=None):
+        self.config = config if config is not None else Config()
+        self.records = {}
+        self.order = []
+        self.ledger = []
+        self._seq = 0
+        self._append(&quot;CONFIG&quot;, &quot;-&quot;, &quot;-&quot;, self.config.canonical())
+
+    # ----- ledger -------------------------------------------------
+    def _append(self, action, packet_id, zone, detail):
+        self._seq += 1
+        prev = self.ledger[-1][&quot;hash&quot;] if self.ledger else GENESIS_HASH
+        canonical = &quot;|&quot;.join((str(self._seq), action, packet_id,
+                              zone, detail, prev))
+        entry = {
+            &quot;seq&quot;: self._seq,
+            &quot;action&quot;: action,
+            &quot;packet_id&quot;: packet_id,
+            &quot;zone&quot;: zone,
+            &quot;detail&quot;: detail,
+            &quot;prev_hash&quot;: prev,
+            &quot;hash&quot;: _digest(canonical),
+        }
+        self.ledger.append(entry)
+        return entry
+
+    def ledger_hash(self):
+        return self.ledger[-1][&quot;hash&quot;]</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 9 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 193-240 of 597. Copy-clean plain text.</p><pre class="code">
+    @staticmethod
+    def verify_ledger(ledger):
+        &quot;&quot;&quot;Recompute the whole chain. Any mutated, reordered,
+        inserted or deleted record makes this return False.&quot;&quot;&quot;
+        prev = GENESIS_HASH
+        for index, entry in enumerate(ledger):
+            if entry[&quot;seq&quot;] != index + 1:
+                return False
+            if entry[&quot;prev_hash&quot;] != prev:
+                return False
+            canonical = &quot;|&quot;.join((str(entry[&quot;seq&quot;]),
+                                  entry[&quot;action&quot;],
+                                  entry[&quot;packet_id&quot;],
+                                  entry[&quot;zone&quot;],
+                                  entry[&quot;detail&quot;],
+                                  entry[&quot;prev_hash&quot;]))
+            if _digest(canonical) != entry[&quot;hash&quot;]:
+                return False
+            prev = entry[&quot;hash&quot;]
+        return True
+
+
+    # ----- dual verification --------------------------------------
+    def verify(self, packet):
+        cfg = self.config
+        value, target = packet.value, packet.target
+
+        # Path A: distance from target, exact integer comparison.
+        path_a = (
+            value &gt; 0 and target &gt; 0
+            and abs(value - target) * cfg.block_den
+            &lt;= target * cfg.block_num
+        )
+
+        # Path B: ratio envelope by cross-multiplication (no
+        # subtraction, no division), plus envelope and seal.
+        envelope = (
+            value &gt; 0 and target &gt; 0
+            and (cfg.block_den - cfg.block_num) * target
+            &lt;= cfg.block_den * value
+            &lt;= (cfg.block_den + cfg.block_num) * target
+        )
+        sealed = (
+            packet.p_start == P_START
+            and packet.p_end == P_END
+            and packet.seal == compute_seal(
+                packet.packet_id, packet.address, packet.payload,</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 10 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 241-288 of 597. Copy-clean plain text.</p><pre class="code">                packet.value, packet.target)
+        )
+        path_b = envelope and sealed
+
+        within_warn = (
+            value &gt; 0 and target &gt; 0
+            and abs(value - target) * cfg.warn_den
+            &lt;= target * cfg.warn_num
+        )
+        if target &gt; 0:
+            deviation_ppm = abs(value - target) * 1000000 // target
+        else:
+            deviation_ppm = None
+        return Verdict(path_a, path_b, within_warn, deviation_ppm)
+
+    def _route(self, verdict):
+        if not verdict.agreed:
+            return ZONE_QUARANTINE, &quot;QUARANTINED&quot;
+        if verdict.within_warn:
+            return ZONE_ROULETTE, &quot;ACCEPTED&quot;
+        return ZONE_CALENDAR, &quot;WARNING_ACCEPTED&quot;
+
+    def _detail(self, verdict):
+        ppm = verdict.deviation_ppm
+        return (&quot;path_a=%s;path_b=%s;deviation_ppm=%s&quot;
+                % (verdict.path_a, verdict.path_b,
+                   &quot;none&quot; if ppm is None else ppm))
+
+
+    # ----- intake --------------------------------------------------
+    def process(self, packet):
+        &quot;&quot;&quot;Route one packet. A repeated packet_id is a replay:
+        it is quarantined in the ledger and never overwrites
+        the original record. Nothing is deleted.&quot;&quot;&quot;
+        if not isinstance(packet, Packet):
+            raise TypeError(&quot;packet must be a Packet&quot;)
+
+        if packet.packet_id in self.records:
+            self._append(&quot;REPLAY_REJECTED&quot;, packet.packet_id,
+                         ZONE_QUARANTINE,
+                         &quot;duplicate packet_id; original kept&quot;)
+            original = self.records[packet.packet_id]
+            return {&quot;packet_id&quot;: packet.packet_id,
+                    &quot;zone&quot;: ZONE_QUARANTINE,
+                    &quot;disposition&quot;: &quot;REJECTED_DUPLICATE&quot;,
+                    &quot;original_zone&quot;: original.zone}
+
+        verdict = self.verify(packet)</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 11 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 289-336 of 597. Copy-clean plain text.</p><pre class="code">        zone, disposition = self._route(verdict)
+        record = Record(packet=packet, zone=zone,
+                        disposition=disposition)
+        record.history.append(disposition)
+        self.records[packet.packet_id] = record
+        self.order.append(packet.packet_id)
+        self._append(&quot;PROCESS&quot;, packet.packet_id, zone,
+                     disposition + &quot;;&quot; + self._detail(verdict))
+        return {&quot;packet_id&quot;: packet.packet_id, &quot;zone&quot;: zone,
+                &quot;disposition&quot;: disposition,
+                &quot;path_a&quot;: verdict.path_a, &quot;path_b&quot;: verdict.path_b,
+                &quot;deviation_ppm&quot;: verdict.deviation_ppm}
+
+    def zone_ids(self, zone):
+        return [pid for pid in self.order
+                if self.records[pid].zone == zone]
+
+    # ----- revive --------------------------------------------------
+    def revive(self, packet_id):
+        &quot;&quot;&quot;Calendar to Roulette, under one stated rule only:
+        the packet was pinned at intake, it has never been
+        revived, and re-verification still passes both paths.
+        Every attempt, granted or refused, enters the ledger.&quot;&quot;&quot;
+        record = self.records.get(packet_id)
+        if record is None:
+            self._append(&quot;REVIVE_REFUSED&quot;, packet_id, &quot;-&quot;,
+                         &quot;unknown packet_id&quot;)
+            return False
+        reason = None
+        if record.zone != ZONE_CALENDAR:
+            reason = &quot;not in CALENDAR&quot;
+        elif not record.packet.pinned:
+            reason = &quot;not pinned at intake&quot;
+        elif record.revived:
+            reason = &quot;already revived once&quot;
+        elif not self.verify(record.packet).agreed:
+            reason = &quot;re-verification failed&quot;
+        if reason is not None:
+            self._append(&quot;REVIVE_REFUSED&quot;, packet_id,
+                         record.zone, reason)
+            return False
+        record.zone = ZONE_ROULETTE
+        record.disposition = &quot;REVIVED&quot;
+        record.revived = True
+        record.history.append(&quot;REVIVED&quot;)
+        self._append(&quot;REVIVE&quot;, packet_id, ZONE_ROULETTE,
+                     &quot;from=CALENDAR;to=ROULETTE;pinned=true&quot;)
+        return True</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 12 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 337-384 of 597. Copy-clean plain text.</p><pre class="code">
+
+    # ----- quarantine release --------------------------------------
+    def release_quarantine(self, packet_id, corrected):
+        &quot;&quot;&quot;The only exit from Quarantine: a corrected revision
+        of the same identity that passes both paths and lands
+        within the warn threshold. The quarantined revision and
+        its history stay in the ledger. Nothing is erased.&quot;&quot;&quot;
+        record = self.records.get(packet_id)
+        if record is None or record.zone != ZONE_QUARANTINE:
+            self._append(&quot;RELEASE_REFUSED&quot;, packet_id, &quot;-&quot;,
+                         &quot;not in QUARANTINE&quot;)
+            return False
+        if not isinstance(corrected, Packet):
+            raise TypeError(&quot;corrected must be a Packet&quot;)
+        if corrected.packet_id != packet_id:
+            self._append(&quot;RELEASE_REFUSED&quot;, packet_id,
+                         ZONE_QUARANTINE, &quot;identity mismatch&quot;)
+            return False
+        verdict = self.verify(corrected)
+        if not verdict.agreed or not verdict.within_warn:
+            self._append(&quot;RELEASE_REFUSED&quot;, packet_id,
+                         ZONE_QUARANTINE,
+                         &quot;correction failed;&quot; + self._detail(verdict))
+            return False
+        record.packet = corrected
+        record.zone = ZONE_ROULETTE
+        record.disposition = &quot;RELEASED&quot;
+        record.revision += 1
+        record.history.append(&quot;RELEASED&quot;)
+        self._append(&quot;RELEASE&quot;, packet_id, ZONE_ROULETTE,
+                     &quot;revision=%d;%s&quot;
+                     % (record.revision, self._detail(verdict)))
+        return True
+
+
+def scaled(whole):
+    &quot;&quot;&quot;Whole units to scaled integers: scaled(100) is 100 x 10^18.&quot;&quot;&quot;
+    _require_int(&quot;whole&quot;, whole)
+    return whole * SCALE
+
+
+# =====================================================================
+# TEST SUITE - every check is an exact integer assertion.
+# =====================================================================
+
+def _check(name, condition, results):
+    results.append((name, bool(condition)))</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 13 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 385-432 of 597. Copy-clean plain text.</p><pre class="code">    if not condition:
+        raise AssertionError(&quot;FAILED: &quot; + name)
+
+
+def run_tests():
+    results = []
+    k = Kernel()
+
+    def pkt(pid, value, target=scaled(100), pinned=False):
+        return make_packet(pid, &quot;addr-&quot; + pid, &quot;payload&quot;,
+                           value, target, pinned=pinned)
+
+    r = k.process(pkt(&quot;PKT-001&quot;, scaled(100)))
+    _check(&quot;perfect packet accepted to ROULETTE&quot;,
+           r[&quot;zone&quot;] == &quot;ROULETTE&quot; and r[&quot;deviation_ppm&quot;] == 0,
+           results)
+    r = k.process(pkt(&quot;PKT-002&quot;, scaled(110), pinned=True))
+    _check(&quot;10 percent deviation goes to CALENDAR&quot;,
+           r[&quot;zone&quot;] == &quot;CALENDAR&quot;, results)
+    r = k.process(pkt(&quot;PKT-003&quot;, scaled(150)))
+    _check(&quot;50 percent deviation goes to QUARANTINE&quot;,
+           r[&quot;zone&quot;] == &quot;QUARANTINE&quot;, results)
+
+    # Exact boundaries, then one scaled unit past each boundary.
+    r = k.process(pkt(&quot;PKT-004&quot;, scaled(105)))
+    _check(&quot;exact warn boundary 105/100 still ROULETTE&quot;,
+           r[&quot;zone&quot;] == &quot;ROULETTE&quot;, results)
+    r = k.process(pkt(&quot;PKT-005&quot;, scaled(105) + 1))
+    _check(&quot;one scaled unit above warn goes to CALENDAR&quot;,
+           r[&quot;zone&quot;] == &quot;CALENDAR&quot;, results)
+    r = k.process(pkt(&quot;PKT-006&quot;, scaled(125)))
+    _check(&quot;exact block boundary 125/100 still CALENDAR&quot;,
+           r[&quot;zone&quot;] == &quot;CALENDAR&quot; and r[&quot;path_a&quot;]
+           and r[&quot;path_b&quot;], results)
+    r = k.process(pkt(&quot;PKT-007&quot;, scaled(125) + 1))
+    _check(&quot;one scaled unit above block goes to QUARANTINE&quot;,
+           r[&quot;zone&quot;] == &quot;QUARANTINE&quot; and not r[&quot;path_a&quot;]
+           and not r[&quot;path_b&quot;], results)
+    r = k.process(pkt(&quot;PKT-008&quot;, scaled(75)))
+    _check(&quot;exact lower block boundary 75/100 still CALENDAR&quot;,
+           r[&quot;zone&quot;] == &quot;CALENDAR&quot;, results)
+    r = k.process(pkt(&quot;PKT-009&quot;, scaled(75) - 1))
+    _check(&quot;one scaled unit below lower block QUARANTINE&quot;,
+           r[&quot;zone&quot;] == &quot;QUARANTINE&quot;, results)
+
+
+    # Zero, negative and non-integer inputs.
+    r = k.process(pkt(&quot;PKT-010&quot;, scaled(100), target=0))</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 14 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 433-480 of 597. Copy-clean plain text.</p><pre class="code">    _check(&quot;zero target quarantined, deviation undefined&quot;,
+           r[&quot;zone&quot;] == &quot;QUARANTINE&quot;
+           and r[&quot;deviation_ppm&quot;] is None, results)
+    r = k.process(pkt(&quot;PKT-011&quot;, -scaled(100)))
+    _check(&quot;negative value quarantined&quot;,
+           r[&quot;zone&quot;] == &quot;QUARANTINE&quot;, results)
+    r = k.process(pkt(&quot;PKT-012&quot;, 0))
+    _check(&quot;zero value quarantined&quot;,
+           r[&quot;zone&quot;] == &quot;QUARANTINE&quot;, results)
+    try:
+        make_packet(&quot;PKT-X&quot;, &quot;addr&quot;, &quot;p&quot;, 100.0, scaled(100))
+        float_rejected = False
+    except TypeError:
+        float_rejected = True
+    _check(&quot;floating point input rejected with TypeError&quot;,
+           float_rejected, results)
+    try:
+        make_packet(&quot;PKT-Y&quot;, &quot;addr&quot;, &quot;p&quot;, True, scaled(100))
+        bool_rejected = False
+    except TypeError:
+        bool_rejected = True
+    _check(&quot;boolean input rejected with TypeError&quot;,
+           bool_rejected, results)
+
+    # Replay: same identity again, original record untouched.
+    before = k.records[&quot;PKT-001&quot;].zone
+    r = k.process(pkt(&quot;PKT-001&quot;, scaled(100)))
+    _check(&quot;duplicate packet_id rejected as replay&quot;,
+           r[&quot;disposition&quot;] == &quot;REJECTED_DUPLICATE&quot;
+           and k.records[&quot;PKT-001&quot;].zone == before, results)
+
+    # Forged envelope and forged seal: Path A passes, Path B fails.
+    good = pkt(&quot;PKT-013&quot;, scaled(100))
+    forged_env = Packet(good.packet_id, good.address, good.payload,
+                        good.value, good.target, good.seal,
+                        p_start=&quot;&lt;FORGED&gt;&quot;)
+    r = k.process(forged_env)
+    _check(&quot;forged envelope: Path A true, Path B false&quot;,
+           r[&quot;path_a&quot;] and not r[&quot;path_b&quot;]
+           and r[&quot;zone&quot;] == &quot;QUARANTINE&quot;, results)
+    forged_seal = Packet(&quot;PKT-014&quot;, &quot;addr&quot;, &quot;payload&quot;,
+                         scaled(100), scaled(100), &quot;f&quot; * 64)
+    r = k.process(forged_seal)
+    _check(&quot;forged seal: Path A true, Path B false&quot;,
+           r[&quot;path_a&quot;] and not r[&quot;path_b&quot;]
+           and r[&quot;zone&quot;] == &quot;QUARANTINE&quot;, results)
+
+</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 15 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 481-528 of 597. Copy-clean plain text.</p><pre class="code">    # Revive rule: pinned Calendar packet, once only.
+    _check(&quot;unpinned Calendar packet cannot revive&quot;,
+           k.revive(&quot;PKT-005&quot;) is False, results)
+    _check(&quot;pinned Calendar packet revives to ROULETTE&quot;,
+           k.revive(&quot;PKT-002&quot;) is True
+           and k.records[&quot;PKT-002&quot;].zone == &quot;ROULETTE&quot;, results)
+    _check(&quot;second revive refused&quot;,
+           k.revive(&quot;PKT-002&quot;) is False, results)
+    _check(&quot;Quarantine packet cannot revive&quot;,
+           k.revive(&quot;PKT-003&quot;) is False, results)
+    _check(&quot;unknown packet cannot revive&quot;,
+           k.revive(&quot;PKT-404&quot;) is False, results)
+
+    # Quarantine release: only a corrected revision within warn.
+    bad_fix = pkt(&quot;PKT-003&quot;, scaled(120))
+    _check(&quot;release refused when correction still warns&quot;,
+           k.release_quarantine(&quot;PKT-003&quot;, bad_fix) is False
+           and k.records[&quot;PKT-003&quot;].zone == &quot;QUARANTINE&quot;, results)
+    good_fix = pkt(&quot;PKT-003&quot;, scaled(101))
+    _check(&quot;release granted for corrected revision&quot;,
+           k.release_quarantine(&quot;PKT-003&quot;, good_fix) is True
+           and k.records[&quot;PKT-003&quot;].zone == &quot;ROULETTE&quot;
+           and k.records[&quot;PKT-003&quot;].revision == 1, results)
+    _check(&quot;history preserved across release&quot;,
+           k.records[&quot;PKT-003&quot;].history
+           == [&quot;QUARANTINED&quot;, &quot;RELEASED&quot;], results)
+    _check(&quot;release refused outside Quarantine&quot;,
+           k.release_quarantine(&quot;PKT-001&quot;, pkt(&quot;PKT-001&quot;,
+           scaled(100))) is False, results)
+
+    # Ledger: intact chain verifies, tampered copy fails.
+    _check(&quot;ledger chain verifies&quot;,
+           Kernel.verify_ledger(k.ledger), results)
+    tampered = [dict(entry) for entry in k.ledger]
+    tampered[2][&quot;zone&quot;] = &quot;ROULETTE&quot;
+    _check(&quot;mutated ledger record detected&quot;,
+           not Kernel.verify_ledger(tampered), results)
+    shortened = k.ledger[:-1] + k.ledger[-1:]
+    deleted = k.ledger[:3] + k.ledger[4:]
+    _check(&quot;deleted ledger record detected&quot;,
+           not Kernel.verify_ledger(deleted)
+           and Kernel.verify_ledger(shortened), results)
+
+
+    # Determinism: same input sequence, identical ledger hash.
+    def replay_sequence():
+        engine = Kernel()
+        engine.process(pkt(&quot;A-1&quot;, scaled(100)))</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 16 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 529-576 of 597. Copy-clean plain text.</p><pre class="code">        engine.process(pkt(&quot;A-2&quot;, scaled(110), pinned=True))
+        engine.process(pkt(&quot;A-3&quot;, scaled(150)))
+        engine.revive(&quot;A-2&quot;)
+        engine.release_quarantine(&quot;A-3&quot;, pkt(&quot;A-3&quot;, scaled(99)))
+        return engine
+
+    first, second = replay_sequence(), replay_sequence()
+    _check(&quot;determinism: identical ledger hash on replay&quot;,
+           first.ledger_hash() == second.ledger_hash(), results)
+    _check(&quot;determinism: identical ledger, record for record&quot;,
+           first.ledger == second.ledger, results)
+    _check(&quot;configuration recorded as ledger record 1&quot;,
+           k.ledger[0][&quot;action&quot;] == &quot;CONFIG&quot;
+           and &quot;warn=5/100&quot; in k.ledger[0][&quot;detail&quot;]
+           and &quot;block=25/100&quot; in k.ledger[0][&quot;detail&quot;], results)
+    _check(&quot;logical sequence numbers, no wall clock&quot;,
+           [e[&quot;seq&quot;] for e in k.ledger]
+           == list(range(1, len(k.ledger) + 1)), results)
+
+    return results, k
+
+
+def main():
+    if &quot;--self-test&quot; in sys.argv:
+        results, kernel = run_tests()
+        for index, (name, ok) in enumerate(results, start=1):
+            print(&quot;TEST %02d %-52s %s&quot;
+                  % (index, name, &quot;PASS&quot; if ok else &quot;FAIL&quot;))
+        print(&quot;-&quot; * 68)
+        print(&quot;%d/%d tests passed&quot; % (len(results), len(results)))
+        print(&quot;ledger records: %d&quot; % len(kernel.ledger))
+        print(&quot;ledger verified: %s&quot;
+              % Kernel.verify_ledger(kernel.ledger))
+        print(&quot;ledger hash: %s&quot; % kernel.ledger_hash())
+        return 0
+
+    kernel = Kernel()
+    demo = [
+        make_packet(&quot;PKT-001&quot;, &quot;addr-1&quot;, &quot;x=1&quot;,
+                    scaled(100), scaled(100)),
+        make_packet(&quot;PKT-002&quot;, &quot;addr-2&quot;, &quot;x=2&quot;,
+                    scaled(110), scaled(100), pinned=True),
+        make_packet(&quot;PKT-003&quot;, &quot;addr-3&quot;, &quot;x=3&quot;,
+                    scaled(150), scaled(100)),
+        make_packet(&quot;PKT-004&quot;, &quot;addr-4&quot;, &quot;x=4&quot;,
+                    scaled(126), scaled(100)),
+    ]
+    print(&quot;LOGOS DUAL - DETERMINISTIC KERNEL&quot;)</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 17 of 19</span></div></section>
+<section class="page"><h2>Code, continued</h2><p>Lines 577-597 of 597. Copy-clean plain text.</p><pre class="code">    print(&quot;one engine, integer arithmetic, dual verdict&quot;)
+    print(&quot;-&quot; * 68)
+    for packet in demo:
+        r = kernel.process(packet)
+        print(&quot;%s -&gt; %-10s %-16s deviation_ppm=%s&quot;
+              % (r[&quot;packet_id&quot;], r[&quot;zone&quot;], r[&quot;disposition&quot;],
+                 r[&quot;deviation_ppm&quot;]))
+    print(&quot;revive PKT-002 (pinned): %s&quot; % kernel.revive(&quot;PKT-002&quot;))
+    print(&quot;ROULETTE:   %s&quot; % kernel.zone_ids(ZONE_ROULETTE))
+    print(&quot;CALENDAR:   %s&quot; % kernel.zone_ids(ZONE_CALENDAR))
+    print(&quot;QUARANTINE: %s&quot; % kernel.zone_ids(ZONE_QUARANTINE))
+    print(&quot;ledger records: %d&quot; % len(kernel.ledger))
+    print(&quot;ledger verified: %s&quot;
+          % Kernel.verify_ledger(kernel.ledger))
+    print(&quot;ledger hash: %s&quot; % kernel.ledger_hash())
+    print(&quot;Nothing deleted. Everything auditable.&quot;)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    sys.exit(main())</pre><div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 18 of 19</span></div></section>
+<section class="page">
+<h2>Closing statement</h2>
+<p>One engine, consolidated from the architecture as given.
+Two paths that can genuinely disagree. A ledger that proves
+its own integrity. Recovery by stated rule, never by erasure.</p>
+<p>The kernel is deterministic from end to end: run the same
+sequence twice and the ledger is identical, hash for hash.
+That is the infrastructure, and the code follows it.</p>
+<div class="attrib">
+System architecture and structure: <strong>Cristian Popescu</strong><br>
+Code: <strong>Nova, Meta AI assistant</strong>
+</div>
+<div class="foot"><span>Logos Dual - Deterministic Kernel</span><span>Page 19 of 19</span></div></section>
+</body>
+</html>

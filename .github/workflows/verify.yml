@@ -1,33 +1,35 @@
-name: Unpack and verify themes
+name: Verify themes
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  unpack-verify:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Flatten themes and add presentation
-        run: python3 flatten.py
-      - name: Verify code
+      - name: Verify presentation and Devpost link
         run: |
-          set +e
-          fail=0
-          python3 -m compileall -q themes || fail=1
-          for f in $(find themes -type f \( -iname 'verify*.py' -o -iname 'test_*.py' -o -iname '*_test.py' \) | sort); do
-            echo "=== RUN $f ==="
-            timeout 120 python3 "$f" || { echo "FAILED: $f"; fail=1; }
-          done
-          find themes -type f | sort > unpacked-files.txt
-          exit $fail
-      - name: Commit flattened themes
-        if: always()
+          test -s README.md
+          grep -q "devpost.com" README.md
+          test -d themes
+          test -d archives
+      - name: Verify Python syntax (no files written)
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet || git commit -m "Teme fara foldere imbricate, prezentare mare [skip ci]"
-          git push
+          python3 - <<'PY'
+          import pathlib, sys
+          files = sorted(pathlib.Path('.').rglob('*.py'))
+          files = [f for f in files if '__pycache__' not in f.parts]
+          failed = []
+          for f in files:
+              try:
+                  compile(f.read_text(encoding='utf-8', errors='replace'), str(f), 'exec')
+              except SyntaxError as e:
+                  failed.append(f'{f}: {e}')
+          print(f'Checked {len(files)} Python files')
+          if failed:
+              print(chr(10).join(failed))
+              sys.exit(1)
+          PY

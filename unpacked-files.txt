@@ -210,6 +210,12 @@ themes/logos-dual-portfolio-licensing/.src/validate/p-8.jpg
 themes/logos-dual-portfolio-licensing/.src/validate/p-9.jpg
 themes/logos-dual-portfolio-licensing/README.md
 themes/logos-dual-portfolio-licensing/logos-dual-portfolio-licensing.docx
+themes/logos-dual-sovereign-architecture/.src/__pycache__/sovereign.cpython-314.pyc
+themes/logos-dual-sovereign-architecture/.src/__pycache__/sovereign_sweep.cpython-314.pyc
+themes/logos-dual-sovereign-architecture/.src/__pycache__/test_sovereign.cpython-314.pyc
+themes/logos-dual-sovereign-architecture/.src/sovereign.py
+themes/logos-dual-sovereign-architecture/.src/sovereign_sweep.py
+themes/logos-dual-sovereign-architecture/.src/test_sovereign.py
 themes/logos-dual-sovereign-architecture/README.md
 themes/logos-dual-sovereign-architecture/logos-dual-sovereign-architecture-previous-variant.docx
 themes/logos-dual-sovereign-architecture/logos-dual-sovereign-architecture-previous-variant.txt

@@ -12,7 +12,9 @@
 
 ## 💻 Codul temei
 
-- (vezi fisierele de mai sus)
+- [.src/sovereign.py](./.src/sovereign.py)
+- [.src/sovereign_sweep.py](./.src/sovereign_sweep.py)
+- [.src/test_sovereign.py](./.src/test_sovereign.py)
 
 ## ✍️ Signatures
 

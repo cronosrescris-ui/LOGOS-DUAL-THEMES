@@ -223,6 +223,8 @@ themes/logos-dual-sovereign-architecture/logos-dual-sovereign-architecture.docx
 themes/logos-dual-sovereign-architecture/sovereign-diagram-1-stack.png
 themes/logos-dual-sovereign-architecture/sovereign-diagram-2-cones.png
 themes/logos-dual-sovereign-architecture/sovereign-diagram-3-sweep.png
+themes/logos-endro-scan/.src/__pycache__/endro_scan.cpython-314.pyc
+themes/logos-endro-scan/.src/endro_scan.py
 themes/logos-endro-scan/README.md
 themes/logos-endro-scan/logos-endro-scan-diagram.png
 themes/logos-endro-scan/logos-endro-scan-previous-variant.txt
@@ -361,6 +363,8 @@ themes/shadow-core-specification/README.md
 themes/shadow-core-specification/shadow-core-diagram.png
 themes/shadow-core-specification/shadow-core-specification-variant-a.docx
 themes/shadow-core-specification/shadow-core-specification.docx
+themes/v16-cyber-architecture/.src/__pycache__/v16_cyber.cpython-314.pyc
+themes/v16-cyber-architecture/.src/v16_cyber.py
 themes/v16-cyber-architecture/README.md
 themes/v16-cyber-architecture/v16-cyber-architecture-diagram.png
 themes/v16-cyber-architecture/v16-cyber-architecture-previous-variant.txt

@@ -11,7 +11,7 @@
 
 ## 💻 Codul temei
 
-- (vezi fisierele de mai sus)
+- [.src/endro_scan.py](./.src/endro_scan.py)
 
 ## ✍️ Signatures
 

@@ -4,6 +4,8 @@
 
 # ✨ Q-Resonance — Logos Dual
 
+> **How to read this work:** The documents are the showcase of the architecture. The technical proof lies in the separate code files, verified by running them — not in copying from the document.
+
 ## 📄 Documentul temei
 
 - [Q-Resonance-The-Birth-of-the-New-Species.pdf](./Q-Resonance-The-Birth-of-the-New-Species.pdf)

@@ -4,6 +4,8 @@
 
 # ✨ Macro-Grid — Logos Dual
 
+> **How to read this work:** The documents are the showcase of the architecture. The technical proof lies in the separate code files, verified by running them — not in copying from the document.
+
 ## 📄 Documentul temei
 
 - [macro-grid-distributed-previous-variant.txt](./macro-grid-distributed-previous-variant.txt)

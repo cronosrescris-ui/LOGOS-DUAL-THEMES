@@ -61,23 +61,21 @@ This is the new unified document — not the previous variant, which remains pre
 
 Fifteen themes, each unpacked in full — documents and code:
 
-1. **Deterministic Kernel** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-dual-deterministic-kernel
-2. **SDHM & CFA-U2 — Integrated Architecture** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/sdhm-cfa-u2-systems
-3. **SDBW — Self-Defining Black-White Logic** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/sdbw-black-white-logic
-4. **Shadow & Light Systems** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/shadow-core-logos
-5. **Logos Shield** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-shield-specification
-6. **CFA — Cosmic Formation Architecture** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/cfa-logos-dual-engine
-7. **ENDRO-SCAN** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-endro-scan — new unified volume (54 pages): https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/blob/main/themes/logos-endro-scan/endro-scan-unified-volume.pdf
-8. **Cyber Sovereignty & AI Safety** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/macro-grid-distributed-compute
-9. **Macro Intelligence Engine** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/macro-grid-distributed-compute
-10. **Geometric Universe** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/geometric-principle-quantum-geometry
-11. **Punishment** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/punishment-of-forgetting-x12
+1. **Aero Axial — Logos Aerospace** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/aero-axial-logos-aerospace
+2. **Axial Logos Omega — Executive Summary** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/axial-logos-omega-executive-summary
+3. **CFA — Logos Dual Engine** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/cfa-logos-dual-engine
+4. **Geometric Principle — Quantum Architecture** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/geometric-principle-quantum-architecture
+5. **Deterministic Kernel** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-dual-deterministic-kernel
+6. **Portfolio & Licensing** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-dual-portfolio-licensing
+7. **Sovereign Architecture** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-dual-sovereign-architecture
+8. **ENDRO-SCAN** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-endro-scan — new unified volume (54 pages): https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/blob/main/themes/logos-endro-scan/endro-scan-unified-volume.pdf
+9. **Logos Shield — Specification** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-shield-specification
+10. **Macro Grid — Distributed** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/macro-grid-distributed
+11. **Punishment of Forgetting** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/punishment-of-forgetting-x-giroscopic
 12. **Q-Resonance** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/q-resonance-logos-dual
-13. **Portfolio & Visual Identity** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-dual-portfolio-licensing
-14. **Executive Summary & Governance** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/axial-logos-omega-executive-summary
-15. **Sovereign & Axial** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-dual-sovereign-architecture
-
-Also in `themes/`: **Aero Axial — Logos Aerospace Defense** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/aero-axial-logos-aerospace-defense
+13. **SDHM & CFA-U2 — Integrated Architecture** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/sdhm-cfa-u2-integrated-architecture
+14. **Shadow Core — Specification** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/shadow-core-specification
+15. **V16 — Cyber Architecture** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/v16-cyber-architecture
 
 All themes together: https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes
 

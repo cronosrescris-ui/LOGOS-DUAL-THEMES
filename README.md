@@ -6,6 +6,8 @@
 
 ## Cristian Popescu — Logos Dual
 
+> **How to read this work:** The documents are the showcase of the architecture. The technical proof lies in the separate code files, verified by running them — not in copying from the document.
+
 🌌 **The main repository of the Logos Dual themes.** Every original archive is preserved whole, and its complete content — documents and code — is unpacked theme by theme, so any visitor can read, explore and verify everything directly in the browser, from A to Z.
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-Logos%20Dual-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/cronosrescris-ui)

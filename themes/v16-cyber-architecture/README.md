@@ -4,6 +4,8 @@
 
 # ✨ V16-CYBER — Logos Dual
 
+> **How to read this work:** The documents are the showcase of the architecture. The technical proof lies in the separate code files, verified by running them — not in copying from the document.
+
 ## 📄 Documentul temei
 
 - [v16-cyber-architecture-previous-variant.txt](./v16-cyber-architecture-previous-variant.txt)

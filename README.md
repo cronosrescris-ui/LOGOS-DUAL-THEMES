@@ -14,7 +14,7 @@
 
 ---
 
-## 🆕 Featured: ENDRO-SCAN — the new unified volume (54 pages)
+<h2>🆕 Featured: ELARA — the carousel (50 pages)</h2><p>The <strong>ELARA carousel — 50 pages</strong> — is now published in full in this repository, at the top, with a large presentation, in place of the previous one.</p><ul><li>📘 <strong>Read the carousel (direct link):</strong> <a href="https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/blob/main/elara-carusel.pdf">https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/blob/main/elara-carusel.pdf</a></li><li>⬇️ <strong>Download the carousel (direct link):</strong> <a href="https://raw.githubusercontent.com/cronosrescris-ui/LOGOS-DUAL-THEMES/main/elara-carusel.pdf">https://raw.githubusercontent.com/cronosrescris-ui/LOGOS-DUAL-THEMES/main/elara-carusel.pdf</a></li></ul><blockquote><p><strong>ELARA — the carousel, 50 pages.</strong></p><p><strong>Cristian Popescu — Logos Dual</strong></p></blockquote><hr><h2>🆕 Featured: ENDRO-SCAN — the new unified volume (54 pages)</h2>
 
 The **new, unified ENDRO-SCAN volume — 54 pages** — is now published in full in this repository, at the ENDRO-SCAN theme:
 

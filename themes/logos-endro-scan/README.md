@@ -4,6 +4,8 @@
 
 # ✨ ENDRO-SCAN — Logos Dual
 
+> **How to read this work:** The documents are the showcase of the architecture. The technical proof lies in the separate code files, verified by running them — not in copying from the document.
+
 ## Cristian Popescu — Logos Dual
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-Logos%20Dual-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/cronosrescris-ui)

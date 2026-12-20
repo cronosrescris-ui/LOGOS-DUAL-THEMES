@@ -4,6 +4,8 @@
 
 # ✨ Sovereign Architecture — Logos Dual
 
+> **How to read this work:** The documents are the showcase of the architecture. The technical proof lies in the separate code files, verified by running them — not in copying from the document.
+
 ## 📄 Documentul temei
 
 - [logos-dual-sovereign-architecture-previous-variant.docx](./logos-dual-sovereign-architecture-previous-variant.docx)

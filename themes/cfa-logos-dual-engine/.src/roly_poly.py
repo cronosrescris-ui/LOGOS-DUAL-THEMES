@@ -368,7 +368,8 @@ def all_tests(evaluate):
 
 
 if __name__ == "__main__":
-    # Run after Section 6.2, which defines evaluate().
+    # Section 6.2 (inverse_coanda_sweep) defines evaluate().
+    from inverse_coanda_sweep import evaluate
     total, counts = scaled_sweep(evaluate)
     print(f"scaled roly-poly sequences: {total}")
     print("scaled basin:", json.dumps(counts, sort_keys=True))

@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/cronosrescris-ui/cronosrescris-ui/main/banner.svg" alt="Animated starry sky, planet, triangle of light" width="100%"></p>
 
-# ✨ LOGOS DUAL — The Complete Themes
+<h2>📖 Featured — Logos Dual: The Complete Volume, 16 Themes</h2><p align="center"><img src="https://raw.githubusercontent.com/cronosrescris-ui/cronosrescris-ui/main/1000021330_2_56fu.jpg" alt="Starry sky, luminous planet and light — Logos Dual" width="100%"></p><p><strong>The complete Logos Dual volume, bringing together all 16 themes in a single document, is now published in full here, at the top of this repository.</strong></p><ul><li>📘 <strong>Read the complete volume (direct link):</strong> <a href="https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/blob/main/logos-dual-16-teme-amprenta.pdf">https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/blob/main/logos-dual-16-teme-amprenta.pdf</a></li><li>⬇️ <strong>Download the complete volume (direct link):</strong> <a href="https://raw.githubusercontent.com/cronosrescris-ui/LOGOS-DUAL-THEMES/main/logos-dual-16-teme-amprenta.pdf">https://raw.githubusercontent.com/cronosrescris-ui/LOGOS-DUAL-THEMES/main/logos-dual-16-teme-amprenta.pdf</a></li><li>✍️ <strong>Author:</strong> Cristian Popescu — Logos Dual</li><li>⚖️ <strong>Licence:</strong> © Cristian Popescu — Logos Dual. The document is published here for reading and presentation; for any use, reproduction or distribution, please write to the author first.</li></ul><h3>The 16 themes</h3><ol><li><strong>Aero Axial — Logos Aerospace</strong></li><li><strong>Axial Logos Omega — Executive Summary</strong></li><li><strong>CFA — Logos Dual Engine</strong></li><li><strong>Geometric Principle — Quantum Architecture</strong></li><li><strong>Deterministic Kernel</strong></li><li><strong>Portfolio &amp; Licensing</strong></li><li><strong>Sovereign Architecture</strong></li><li><strong>ENDRO-SCAN</strong></li><li><strong>Logos Shield — Specification</strong></li><li><strong>Macro Grid — Distributed</strong></li><li><strong>Punishment of Forgetting</strong></li><li><strong>Q-Resonance</strong></li><li><strong>SDHM &amp; CFA-U2 — Integrated Architecture</strong></li><li><strong>Shadow Core — Specification</strong></li><li><strong>V16 — Cyber Architecture</strong></li><li><strong>A1</strong></li></ol><hr><h1>✨ LOGOS DUAL — The Complete Themes</h1>
 
 ## Cristian Popescu — Logos Dual
 
@@ -61,7 +61,7 @@ This is the new unified document — not the previous variant, which remains pre
 
 ## The themes
 
-Fifteen themes, each unpacked in full — documents and code:
+Sixteen themes, each unpacked in full — documents and code:
 
 1. **Aero Axial — Logos Aerospace** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/aero-axial-logos-aerospace
 2. **Axial Logos Omega — Executive Summary** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/axial-logos-omega-executive-summary
@@ -78,6 +78,8 @@ Fifteen themes, each unpacked in full — documents and code:
 13. **SDHM & CFA-U2 — Integrated Architecture** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/sdhm-cfa-u2-integrated-architecture
 14. **Shadow Core — Specification** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/shadow-core-specification
 15. **V16 — Cyber Architecture** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/v16-cyber-architecture
+
+16. **A1** — https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes/logos-dual-a1
 
 All themes together: https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tree/main/themes
 
@@ -100,6 +102,7 @@ All archives together: https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tre
 
 ## How to explore
 
+- **The complete volume, 16 themes:** https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/blob/main/logos-dual-16-teme-amprenta.pdf
 - **As a visitor:** open any theme link above and read its documents and code directly on GitHub — no account needed.
 - **The new ENDRO-SCAN volume:** https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/blob/main/themes/logos-endro-scan/endro-scan-unified-volume.pdf
 - **The complete inventory:** https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/blob/main/unpacked-files.txt
@@ -135,7 +138,7 @@ All archives together: https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/tre
 - **Open Collective:** https://opencollective.com/cristian-logos-dual
 - **itch.io:** https://logos-dual.itch.io
 - **ORCID:** https://orcid.org/0009-0005-1033-6581
-- **Zenodo:** https://zenodo.org/search?q=Logos+Dual
+- **Logos Dual — The Complete Volume, 16 Themes:** https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES/blob/main/logos-dual-16-teme-amprenta.pdf
 - **Devpost:** https://devpost.com/cristianoskywalker88?ref_content=user-portfolio&ref_feature=portfolio&ref_medium=global-nav
 - **LinkedIn:** https://www.linkedin.com/in/cristian-popescu-4a7b62376
 - **Wix:** https://cristianpopescusky.wixsite.com/logos-dual

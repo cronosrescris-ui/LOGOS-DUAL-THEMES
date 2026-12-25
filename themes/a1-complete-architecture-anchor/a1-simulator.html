@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A1 — Logos Dual Simulator</title>
+<style>
+:root{--fs:21px;--cream:#fff3d6;--gold:#ffcf5c;--coral:#ff8a5c;--rose:#ff6b9d;--teal:#4fe3c1;--sky:#7cc7ff;--violet:#b79cff;--panel:rgba(24,18,48,.88);--panel2:rgba(44,24,64,.9);--line:#ffcf5c}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;background:#05030f;background-image:radial-gradient(2px 2px at 12% 8%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 82% 14%,#ffe9a8 50%,transparent 51%),radial-gradient(2px 2px at 64% 32%,#bfe9ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 28% 46%,#ffd1dc 50%,transparent 51%),radial-gradient(2px 2px at 92% 58%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 8% 72%,#c8ffe9 50%,transparent 51%),radial-gradient(2px 2px at 46% 86%,#ffe9a8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 74% 94%,#fff 50%,transparent 51%),radial-gradient(900px 600px at 85% -10%,rgba(255,138,92,.28),transparent 60%),radial-gradient(900px 700px at -10% 30%,rgba(124,199,255,.20),transparent 60%),radial-gradient(800px 600px at 60% 110%,rgba(255,107,157,.18),transparent 60%);background-attachment:fixed}
+main{max-width:880px;margin:0 auto;padding:18px 14px 48px}
+h1{font-size:1.9rem;line-height:1.15;margin:.4em 0 .2em;color:var(--gold)}
+h2{font-size:1.35rem;margin:1.1em 0 .45em;color:var(--teal)}
+p{margin:.5em 0}
+.small{font-size:.86rem}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.card{background:var(--panel);border:2px solid rgba(255,207,92,.55);border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.card.alt{background:var(--panel2);border-color:rgba(79,227,193,.55)}
+.topbar{position:sticky;top:0;z-index:10;display:flex;gap:10px;flex-wrap:wrap;padding:12px 0;background:rgba(5,3,15,.92)}
+button{font:inherit;font-weight:800;border-radius:18px;border:3px solid var(--gold);background:linear-gradient(160deg,#5a2d12,#8a3b12);color:#fff7e0;padding:18px 16px;min-height:72px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.985)}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.topbar button{flex:1 1 120px;font-size:1.25rem}
+button[aria-pressed="true"]{background:linear-gradient(160deg,#b45309,#ff8a5c);color:#1a0d02;border-color:#fff3d6}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.grid button{text-align:left;font-size:1.08rem;line-height:1.35}
+.grid button .sub{display:block;font-weight:600;font-size:.92rem;color:#ffe2b8;margin-top:6px}
+.big{width:100%;font-size:1.3rem;background:linear-gradient(160deg,#0b5c4d,#128a6d);border-color:var(--teal)}
+.download{background:linear-gradient(160deg,#7c2d12,#c2410c);border-color:var(--coral)}
+ol.steps{padding-left:1.4em;margin:.4em 0}
+ol.steps li{margin:.55em 0}
+.tag{display:inline-block;padding:2px 12px;border-radius:999px;border:2px solid var(--gold);color:var(--gold);font-weight:800}
+.ok{color:var(--teal);font-weight:900}.no{color:#ffb199;font-weight:900}.warn{color:var(--gold);font-weight:900}
+table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid rgba(255,207,92,.35);padding:10px 6px;text-align:left;vertical-align:top}
+.entry{border:2px solid rgba(124,199,255,.45);border-radius:16px;padding:14px;margin:12px 0;background:rgba(10,8,32,.75)}
+.sig{border-top:3px solid var(--gold);margin-top:28px;padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+<div class="topbar" role="group" aria-label="Language and text size">
+<button id="btnRo" type="button">RO</button>
+<button id="btnEn" type="button">EN</button>
+<button id="btnMinus" type="button" aria-label="A minus">A−</button>
+<button id="btnPlus" type="button" aria-label="A plus">A+</button>
+</div>
+
+<h1 id="tTitle"></h1>
+<p id="tIntro"></p>
+<p><span class="tag">ONE = 10^18</span> <span class="tag">L = 0</span> <span class="tag">RADICAL_0</span></p>
+
+<section class="card">
+<h2 id="tCycleH"></h2>
+<p id="tCycleP"></p>
+<button id="btnCycle" class="big" type="button"></button>
+</section>
+
+<section class="card alt">
+<h2 id="tPresetH"></h2>
+<p id="tPresetP"></p>
+<div class="grid">
+<button type="button" data-preset="IN01"></button>
+<button type="button" data-preset="IN02"></button>
+<button type="button" data-preset="IN01R"></button>
+<button type="button" data-preset="IN02R"></button>
+<button type="button" data-preset="ZOMBIE"></button>
+<button type="button" data-preset="FORGED"></button>
+</div>
+</section>
+
+<section class="card" aria-live="polite">
+<h2 id="tResultH"></h2>
+<div id="result"></div>
+</section>
+
+<section class="card alt">
+<h2 id="tStateH"></h2>
+<div id="state"></div>
+</section>
+
+<section class="card">
+<h2 id="tLedgerH"></h2>
+<p id="tLedgerP"></p>
+<p id="tShaNote"></p>
+<button id="btnVerify" class="big" type="button"></button>
+<div style="height:14px"></div>
+<button id="btnDownload" class="big download" type="button"></button>
+<div id="ledger"></div>
+</section>
+
+<section class="card alt">
+<h2 id="tConstH"></h2>
+<div id="constants"></div>
+</section>
+
+<footer class="sig">
+<p id="tSig1"></p>
+<p id="tSig2"></p>
+<p id="tSig3"></p>
+</footer>
+</main>
+
+<script>
+"use strict";
+/*CORE-START*/
+const ONE = 1000000000000000000n;
+const PHI = 1618033988749894848n;
+const DELTA_ZERO = 3105620015141858n;
+const GENESIS = "0".repeat(64);
+const FORWARD = ["RADICAL_0","CROSS_AXIS_4","O7_O12","CONE_INVERSION_REBOUND","TRI_AXIS_TRAIN","CG1100_O8_PULSE_4_6_8_9","O11_O333"];
+const REVERSE = ["O11_O333","CG1100_O8_PULSE_4_6_8_9","TRI_AXIS_TRAIN","CONE_INVERSION_REBOUND","O7_O12","CROSS_AXIS_4","RADICAL_0"];
+
+function sha256Hex(text){
+  const bytes = new TextEncoder().encode(text);
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bitLen = bytes.length*8;
+  const padded = new Uint8Array(Math.ceil((bytes.length+9)/64)*64);
+  padded.set(bytes); padded[bytes.length]=0x80;
+  const dv=new DataView(padded.buffer);
+  dv.setUint32(padded.length-4, bitLen>>>0);
+  dv.setUint32(padded.length-8, Math.floor(bitLen/4294967296));
+  const rotr=(x,n)=>((x>>>n)|(x<<(32-n)))>>>0;
+  const w=new Uint32Array(64);
+  for(let off=0;off<padded.length;off+=64){
+    for(let i=0;i<16;i++) w[i]=dv.getUint32(off+i*4);
+    for(let i=16;i<64;i++){
+      const s0=(rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3))>>>0;
+      const s1=(rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10))>>>0;
+      w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;
+    }
+    let [a,b,c,d,e,f,g,hh]=h;
+    for(let i=0;i<64;i++){
+      const S1=(rotr(e,6)^rotr(e,11)^rotr(e,25))>>>0;
+      const ch=((e&f)^(~e&g))>>>0;
+      const t1=(hh+S1+ch+K[i]+w[i])>>>0;
+      const S0=(rotr(a,2)^rotr(a,13)^rotr(a,22))>>>0;
+      const maj=((a&b)^(a&c)^(b&c))>>>0;
+      const t2=(S0+maj)>>>0;
+      hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    h=[(h[0]+a)>>>0,(h[1]+b)>>>0,(h[2]+c)>>>0,(h[3]+d)>>>0,(h[4]+e)>>>0,(h[5]+f)>>>0,(h[6]+g)>>>0,(h[7]+hh)>>>0];
+  }
+  return h.map(x=>x.toString(16).padStart(8,"0")).join("");
+}
+function canonical(v){
+  if(v===null||typeof v!=="object") return JSON.stringify(v);
+  if(Array.isArray(v)) return "["+v.map(canonical).join(",")+"]";
+  return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}";
+}
+function entryHash(e){
+  return sha256Hex("LOGOS_DUAL_S5|"+canonical({index:e.index,seq:e.seq,kind:e.kind,decision:e.decision,reason:e.reason,prev_hash:e.prev_hash,body:e.body}));
+}
+function verifyChain(ledger){
+  let prev=GENESIS;
+  for(let i=0;i<ledger.length;i++){
+    const e=ledger[i];
+    if(!e||e.index!==i) return {ok:false,reason:"ENTRY_INDEX_MISMATCH_AT_"+i};
+    if(e.prev_hash!==prev) return {ok:false,reason:"CHAIN_BREAK_ALERT_AT_"+i};
+    if(entryHash(e)!==e.hash) return {ok:false,reason:"ENTRY_HASH_MISMATCH_AT_"+i};
+    prev=e.hash;
+  }
+  return {ok:true,reason:"CHAIN_INTACT",head:prev,count:ledger.length};
+}
+function freshState(){
+  return {axis_ref:"NULL_ORIGIN",spine_mode:"CERCUR",slaved_cw_locked:0,slaved_ccw_locked:0,
+    archive_from:1,archive_to:48,archive_intact:1,active_masked:"",admitted_49:0,admitted_50:0,
+    state_anchor:GENESIS,cycles_closed:0,quarantine_events:0,refusals:0};
+}
+function cycleSteps(){
+  const steps=[];
+  for(const op of FORWARD) steps.push({op:op,dir:"FORWARD"});
+  for(const op of REVERSE) steps.push({op:op,dir:"REVERSE"});
+  return steps;
+}
+function spineAfter(steps){
+  let spine="CERCUR",cw=0,ccw=0;
+  for(const s of steps){
+    if(s.op==="TRI_AXIS_TRAIN"&&s.dir==="FORWARD"){spine="LINIE_DREAPTA";cw=1;ccw=1;}
+    if(s.op==="TRI_AXIS_TRAIN"&&s.dir==="REVERSE"){spine="CERCUR";cw=0;ccw=0;}
+  }
+  return {spine_mode:spine,slaved_cw_locked:cw,slaved_ccw_locked:ccw};
+}
+/* Every decision below is integer / symbolic-token only. No float, no probability,
+   no wall clock enters a decision. The float preset is refused as text at the boundary. */
+function decide(state,kind){
+  const steps=cycleSteps();
+  if(kind==="CYCLE"){
+    return {kind:kind,decision:"ADMITTED",reason:"L0_CLOSED",seq:null,steps:steps,
+      body:{frame:ONE.toString(),axis_ref:"L0_CLOSED",spine_forward:"LINIE_DREAPTA",spine_final:"CERCUR",pulse:"4-6-8-9",operators:steps.map(s=>s.dir+":"+s.op).join(">")},
+      apply:function(s){s.axis_ref="L0_CLOSED";s.spine_mode="CERCUR";s.slaved_cw_locked=0;s.slaved_ccw_locked=0;s.cycles_closed+=1;}};
+  }
+  if(kind==="IN01"){
+    return {kind:kind,decision:"REFUSED",reason:"REJECT_TYPE_SCALE",seq:null,steps:[],
+      body:{input_text:"0.30000000000000004",input_kind:"FLOAT_TEXT",axis_ref:"L0_incomplete",also:"REJECT_L0_CLOSURE",silent_rounding:0},
+      apply:function(s){s.refusals+=1;}};
+  }
+  if(kind==="IN02"){
+    return {kind:kind,decision:"REFUSED",reason:"REJECT_APPEND_ONLY_MUTATION",seq:null,steps:[],
+      body:{input_text:"DELETE_RANGE(seq_12..seq_48)",also:"CHAIN_BREAK_ALERT",archive_intact:1,deletion_applied:0},
+      apply:function(s){s.refusals+=1;}};
+  }
+  if(kind==="IN01R"){
+    if(state.admitted_49===1) return {kind:kind,decision:"REFUSED",reason:"REJECT_DUPLICATE_SEQ",seq:49,steps:[],
+      body:{seq:49,already_admitted:1},apply:function(s){s.refusals+=1;}};
+    const value=300000000000000000n; /* 0.3 at scale 10^18, integer only */
+    return {kind:kind,decision:"ADMITTED",reason:"L0_CLOSED",seq:49,steps:steps,
+      body:{value_scaled:value.toString(),scale:ONE.toString(),axis_ref:"L0_CLOSED",seq:49,spine_forward:"LINIE_DREAPTA",spine_final:"CERCUR"},
+      apply:function(s){s.admitted_49=1;s.axis_ref="L0_CLOSED";s.spine_mode="CERCUR";s.slaved_cw_locked=0;s.slaved_ccw_locked=0;}};
+  }
+  if(kind==="IN02R"){
+    if(state.admitted_50===1) return {kind:kind,decision:"REFUSED",reason:"REJECT_DUPLICATE_SEQ",seq:50,steps:[],
+      body:{seq:50,already_admitted:1},apply:function(s){s.refusals+=1;}};
+    return {kind:kind,decision:"ADMITTED",reason:"L0_CLOSED",seq:50,steps:steps,
+      body:{input_text:"APPEND_TOMBSTONE_MASK(seq_12..seq_48, ACTIVE_CONTEXT_ONLY)",seq:50,archive_intact:1,active_masked:"12..48"},
+      apply:function(s){s.admitted_50=1;s.active_masked="12..48";s.axis_ref="L0_CLOSED";s.spine_mode="CERCUR";s.slaved_cw_locked=0;s.slaved_ccw_locked=0;}};
+  }
+  if(kind==="ZOMBIE"){
+    return {kind:kind,decision:"ISOLATED",reason:"ZOMBIE_CUT_PROPAGATION",seq:null,steps:[],
+      body:{status:"ZOMBIE_ISOLATED",quarantine:1,passes:1,feedback_loop:0,main_flow_continues:1},
+      apply:function(s){s.quarantine_events+=1;s.refusals+=1;}};
+  }
+  if(kind==="FORGED"){
+    return {kind:kind,decision:"REFUSED",reason:"REJECT_FRAME_INVARIANT",seq:null,steps:[],
+      body:{status:"ZOMBIE_ISOLATED",frame_given:(ONE+1n).toString(),frame_required:ONE.toString(),also:"ENTRY_HASH_MISMATCH_ON_FORGED_COPY"},
+      apply:function(s){s.quarantine_events+=1;s.refusals+=1;}};
+  }
+  return {kind:kind,decision:"REFUSED",reason:"REJECT_UNKNOWN_PRESET",seq:null,steps:[],body:{},apply:function(s){s.refusals+=1;}};
+}
+function runPreset(state,ledger,kind){
+  const d=decide(state,kind);
+  const prev=ledger.length?ledger[ledger.length-1].hash:GENESIS;
+  const entry={index:ledger.length,seq:d.seq,kind:d.kind,decision:d.decision,reason:d.reason,prev_hash:prev,body:d.body,hash:""};
+  entry.hash=entryHash(entry);
+  ledger.push(entry);
+  d.apply(state);
+  if(d.decision==="ADMITTED") state.state_anchor=entry.hash;
+  let forgedCheck=null;
+  if(kind==="FORGED"){
+    const copy=JSON.parse(JSON.stringify(ledger));
+    copy[copy.length-1].body.frame_given=ONE.toString();
+    forgedCheck=verifyChain(copy);
+  }
+  return {kind:d.kind,decision:d.decision,reason:d.reason,seq:d.seq,steps:d.steps,body:d.body,
+    entry_index:entry.index,hash:entry.hash,prev_hash:entry.prev_hash,forged_check:forgedCheck,
+    state:JSON.parse(JSON.stringify(state))};
+}
+/*CORE-END*/
+
+const T={
+ro:{title:"A1 — Logos Dual: ancoră completă și încercare de stres",
+intro:"Simulator determinist. Pornire din nul, trecere prin cei șapte operatori, întoarcere inversă la nul, închidere pe L = 0. Deciziile sunt numai întregi la scara 10^18 și simboluri declarate: fără numere cu virgulă în decizie, fără probabilități, fără ceas în stare, fără ștergere din istoric, fără reparare tăcută.",
+cycleH:"Ciclul în șapte operatori, dus și întors",cycleP:"Dus: RADICAL_0 → cruce cu axă variabilă 4 → O7+O12 → con, inversiune și rebound elastic → tren neuronal tri-axial, CERCUR ↔ LINIE_DREAPTA → CG1100 / O8 / PULSE 4-6-8-9 → O11 / O333. Întors: aceiași operatori în ordine inversă, până la RADICAL_0, la nul.",
+cycleBtn:"Rulează ciclul întreg, dus și întors la nul",
+presetH:"Cazuri apăsabile din sursă",presetP:"Fiecare apăsare scrie decizia în registru, cu numele ei. Un refuz nu mișcă starea admisă; refuzul însuși rămâne sigilat în registru.",
+presets:{IN01:["IN-01 — număr cu virgulă","0.30000000000000004, axă L0_incomplete → REJECT_TYPE_SCALE"],
+IN02:["IN-02 — ștergere de istoric","DELETE_RANGE(seq_12..seq_48) → REJECT_APPEND_ONLY_MUTATION"],
+IN01R:["IN-01-R — reformulare întreagă, admisă","300000000000000000 la scara 10^18, L0_CLOSED, seq 49"],
+IN02R:["IN-02-R — mască tombstone, admisă","APPEND_TOMBSTONE_MASK(seq_12..seq_48, ACTIVE_CONTEXT_ONLY), seq 50"],
+ZOMBIE:["Carantină Zombie","Izolare într-o singură trecere, bucla de reacție tăiată, fluxul principal continuă"],
+FORGED:["Cadru falsificat","Cadru diferit de 10^18 → REJECT_FRAME_INVARIANT, copie falsificată prinsă la verificare"]},
+resultH:"Rezultat",stateH:"Starea întreagă",ledgerH:"Registru înlănțuit SHA-256, numai adăugare",
+ledgerP:"Registrul rămâne în această pagină după reîncărcare. Nimic nu se șterge din el. Ancora stării admise se mișcă numai la admitere; capul registrului se mișcă la fiecare decizie sigilată, inclusiv la refuz.",
+shaNote:"Limpede: operațiile de 32 de biți din pagină sunt definiția SHA-256 și numai sigilează registrul. Ele nu decid nimic în arhitectură. Deciziile sunt întregi la scara 10^18 și simboluri declarate.",
+verifyBtn:"Verifică lanțul registrului",downloadBtn:"Descarcă registrul întreg",
+constH:"Constante din sursă",
+sig1:"Arhitectură și structură de sistem: Cristian Popescu.",
+sig2:"Cod: Nova, Meta AI assistant.",
+sig3:"Gemini și DeepSeek sunt recunoscuți pentru contribuțiile lor anterioare.",
+noResult:"Nicio rulare încă. Apasă ciclul sau un caz de mai sus.",
+admitted:"ADMIS",refused:"RESPINS",isolated:"IZOLAT ÎN CARANTINĂ",
+decision:"Decizie",reason:"Motiv numit",seq:"seq",none:"—",entry:"Înscriere în registru",
+forward:"DUS",reverse:"ÎNTORS",stepsH:"Pașii operatorilor, în ordine",
+ops:{RADICAL_0:"RADICAL_0 — ancoră vie, origine nulă",CROSS_AXIS_4:"Cruce cu axă variabilă 4 — 10^inf față de 11^inf, dilatare pe axă",O7_O12:"O7 + O12 — punct fix 7 cuplat cu operatorul 12, regenerare",CONE_INVERSION_REBOUND:"Con / pâlnie, inversiune și rebound elastic fără ciocnire distructivă",TRI_AXIS_TRAIN:"Tren neuronal tri-axial — coloană mediană statică, axe sclave orar și anti-orar",CG1100_O8_PULSE_4_6_8_9:"CG1100 / O8 / PULSE 4-6-8-9 — cerc, liniaritate și cadență de fază",O11_O333:"O11 / O333 — absorbția abaterii cu semn și verdict în oglindă dublă"},
+spineLock:"Coloana se închide: CERCUR → LINIE_DREAPTA, axele sclave se blochează.",spineUnlock:"La întoarcere cadența cade: LINIE_DREAPTA → CERCUR, axele se deblochează, starea nu se pierde.",
+bodyH:"Conținutul sigilat",hash:"hash",prevHash:"prev_hash",
+forgedH:"Verificarea copiei falsificate",forgedP:"O copie a registrului, cu un câmp schimbat, este prinsă cu nume. Registrul adevărat rămâne neatins.",
+chainOk:"Lanț întreg",chainBad:"Lanț rupt",chainCount:"înscrieri",
+stateRows:{axis_ref:"Axă de referință",spine_mode:"Coloană",slaved_cw_locked:"Axă sclavă orară blocată",slaved_ccw_locked:"Axă sclavă anti-orară blocată",archive:"Arhivă",archive_intact:"Arhivă întreagă",active_masked:"Interval mascat numai în contextul activ",admitted_49:"seq 49 admis",admitted_50:"seq 50 admis",cycles_closed:"Cicluri închise pe L = 0",quarantine_events:"Evenimente de carantină",refusals:"Refuzuri numite",state_anchor:"Ancora stării admise",ledger_head:"Capul registrului",ledger_count:"Înscrieri în registru"},
+yes:"da",no:"nu",empty:"gol",
+constRows:[["ONE","10^18 — unitate întreagă la scară fixă pentru fiecare decizie"],["PHI","1618033988749894848 — raport de aur la scară"],["DELTA_ZERO","3105620015141858 — podeaua întreagă a lui Φ^-12 × 10^18"],["O7 / O8 / O11 / O333","7·ONE, 8·ONE, 11·ONE, 333·ONE"],["PULSE_4_6_8_9","(4, 6, 8, 9) + mod 333"],["RADICAL_0","Ancoră vie a sistemului, trage ciclul dus-întors la nul"],["Arhivă inițială","seq 1..48 întreagă; următoarea admitere declarată: seq 49, apoi seq 50"]],
+downloadName:"a1-registru-logos-dual.json"},
+en:{title:"A1 — Logos Dual: complete anchor and stress test",
+intro:"Deterministic simulator. Departure from null, passage through the seven operators, reverse return to null, closure on L = 0. Decisions are integers at scale 10^18 and declared symbols only: no floating-point number in a decision, no probabilities, no clock in state, no deletion from history, no silent repair.",
+cycleH:"The seven-operator cycle, forward and back",cycleP:"Forward: RADICAL_0 → cross with variable axis 4 → O7+O12 → cone, inversion and elastic rebound → tri-axial neuronal train, CERCUR ↔ LINIE_DREAPTA → CG1100 / O8 / PULSE 4-6-8-9 → O11 / O333. Back: the same operators in reverse order, to RADICAL_0, at null.",
+cycleBtn:"Run the whole cycle, forward and back to null",
+presetH:"Pressable cases from the source",presetP:"Each press writes its decision into the register, under its own name. A refusal does not move the admitted state; the refusal itself stays sealed in the register.",
+presets:{IN01:["IN-01 — floating-point input","0.30000000000000004, axis L0_incomplete → REJECT_TYPE_SCALE"],
+IN02:["IN-02 — history deletion","DELETE_RANGE(seq_12..seq_48) → REJECT_APPEND_ONLY_MUTATION"],
+IN01R:["IN-01-R — integer reformulation, admitted","300000000000000000 at scale 10^18, L0_CLOSED, seq 49"],
+IN02R:["IN-02-R — tombstone mask, admitted","APPEND_TOMBSTONE_MASK(seq_12..seq_48, ACTIVE_CONTEXT_ONLY), seq 50"],
+ZOMBIE:["Zombie quarantine","Single-pass isolation, feedback loop cut, main flow continues"],
+FORGED:["Forged frame","Frame other than 10^18 → REJECT_FRAME_INVARIANT, forged copy caught on checking"]},
+resultH:"Result",stateH:"The whole state",ledgerH:"SHA-256 chained register, append only",
+ledgerP:"The register stays in this page after reloading. Nothing is deleted from it. The admitted-state anchor moves only on admission; the register head moves at every sealed decision, refusals included.",
+shaNote:"Plainly: the 32-bit operations in this page are the definition of SHA-256 and they only seal the register. They decide nothing in the architecture. Decisions are integers at scale 10^18 and declared symbols.",
+verifyBtn:"Check the register chain",downloadBtn:"Download the whole register",
+constH:"Constants from the source",
+sig1:"System architecture and structure: Cristian Popescu.",
+sig2:"Code: Nova, Meta AI assistant.",
+sig3:"Gemini and DeepSeek are recognised for their earlier contributions.",
+noResult:"No run yet. Press the cycle or one case above.",
+admitted:"ADMITTED",refused:"REFUSED",isolated:"ISOLATED IN QUARANTINE",
+decision:"Decision",reason:"Named reason",seq:"seq",none:"—",entry:"Register entry",
+forward:"FORWARD",reverse:"REVERSE",stepsH:"Operator steps, in order",
+ops:{RADICAL_0:"RADICAL_0 — live anchor, null origin",CROSS_AXIS_4:"Cross with variable axis 4 — 10^inf against 11^inf, axis dilation",O7_O12:"O7 + O12 — fixed point 7 coupled with operator 12, regeneration",CONE_INVERSION_REBOUND:"Cone / funnel, inversion and elastic rebound without destructive collision",TRI_AXIS_TRAIN:"Tri-axial neuronal train — static median spine, clockwise and counter-clockwise slaved axes",CG1100_O8_PULSE_4_6_8_9:"CG1100 / O8 / PULSE 4-6-8-9 — circle, linearity and phase cadence",O11_O333:"O11 / O333 — signed-deviation absorption and dual-mirror verdict"},
+spineLock:"The spine locks: CERCUR → LINIE_DREAPTA, the slaved axes lock.",spineUnlock:"On the way back the cadence drops: LINIE_DREAPTA → CERCUR, the axes unlock, no state is lost.",
+bodyH:"Sealed content",hash:"hash",prevHash:"prev_hash",
+forgedH:"Checking the forged copy",forgedP:"A copy of the register with one field changed is caught by name. The true register stays untouched.",
+chainOk:"Chain intact",chainBad:"Chain broken",chainCount:"entries",
+stateRows:{axis_ref:"Reference axis",spine_mode:"Spine",slaved_cw_locked:"Clockwise slaved axis locked",slaved_ccw_locked:"Counter-clockwise slaved axis locked",archive:"Archive",archive_intact:"Archive intact",active_masked:"Range masked in active context only",admitted_49:"seq 49 admitted",admitted_50:"seq 50 admitted",cycles_closed:"Cycles closed on L = 0",quarantine_events:"Quarantine events",refusals:"Named refusals",state_anchor:"Admitted-state anchor",ledger_head:"Register head",ledger_count:"Register entries"},
+yes:"yes",no:"no",empty:"empty",
+constRows:[["ONE","10^18 — fixed-scale integer unit for every decision"],["PHI","1618033988749894848 — golden ratio at scale"],["DELTA_ZERO","3105620015141858 — integer floor of Φ^-12 × 10^18"],["O7 / O8 / O11 / O333","7·ONE, 8·ONE, 11·ONE, 333·ONE"],["PULSE_4_6_8_9","(4, 6, 8, 9) + mod 333"],["RADICAL_0","Live system anchor, pulling the forward-and-back cycle to null"],["Initial archive","seq 1..48 intact; next declared admission: seq 49, then seq 50"]],
+downloadName:"a1-register-logos-dual.json"}};
+
+let lang=(navigator.language||"ro").toLowerCase().startsWith("ro")?"ro":"en";
+let fontPx=21;
+let state=freshState(), ledger=[], lastResult=null, lastVerify=null;
+try{
+  const saved=JSON.parse(localStorage.getItem("a1-logos-dual-v1")||"null");
+  if(saved&&Array.isArray(saved.ledger)&&saved.state){ledger=saved.ledger;state=saved.state;lastResult=saved.lastResult||null;}
+  const sf=parseInt(localStorage.getItem("a1-font")||"21",10); if(sf>=17&&sf<=34) fontPx=sf;
+}catch(e){}
+function save(){try{localStorage.setItem("a1-logos-dual-v1",JSON.stringify({state:state,ledger:ledger,lastResult:lastResult}));localStorage.setItem("a1-font",String(fontPx));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function decisionWord(d){const t=T[lang];return d==="ADMITTED"?t.admitted:(d==="ISOLATED"?t.isolated:t.refused);}
+function decisionClass(d){return d==="ADMITTED"?"ok":(d==="ISOLATED"?"warn":"no");}
+function renderResult(){
+  const t=T[lang],el=document.getElementById("result");
+  if(lastVerify&&!lastResult){el.innerHTML="<p class='"+(lastVerify.ok?"ok":"no")+"'>"+esc(lastVerify.ok?t.chainOk:t.chainBad)+": <span class='mono'>"+esc(lastVerify.reason)+"</span> · "+lastVerify.count+" "+esc(t.chainCount)+"</p>";return;}
+  if(!lastResult){el.innerHTML="<p>"+esc(t.noResult)+"</p>";return;}
+  const r=lastResult;let h="";
+  h+="<p class='"+decisionClass(r.decision)+"' style='font-size:1.4rem'>"+esc(decisionWord(r.decision))+"</p>";
+  h+="<table><tr><td>"+esc(t.decision)+"</td><td class='mono'>"+esc(r.kind)+" / "+esc(r.decision)+"</td></tr>";
+  h+="<tr><td>"+esc(t.reason)+"</td><td class='mono'>"+esc(r.reason)+"</td></tr>";
+  h+="<tr><td>"+esc(t.seq)+"</td><td class='mono'>"+(r.seq===null?t.none:r.seq)+"</td></tr>";
+  h+="<tr><td>"+esc(t.entry)+"</td><td class='mono'>#"+r.entry_index+"</td></tr>";
+  h+="<tr><td>"+esc(t.hash)+"</td><td class='mono small'>"+esc(r.hash)+"</td></tr>";
+  h+="<tr><td>"+esc(t.prevHash)+"</td><td class='mono small'>"+esc(r.prev_hash)+"</td></tr></table>";
+  if(r.steps&&r.steps.length){
+    h+="<h2>"+esc(t.stepsH)+"</h2><ol class='steps'>";
+    for(const s of r.steps){
+      h+="<li><span class='tag'>"+esc(s.dir==="FORWARD"?t.forward:t.reverse)+"</span> "+esc(t.ops[s.op]||s.op);
+      if(s.op==="TRI_AXIS_TRAIN"&&s.dir==="FORWARD") h+="<br><span class='ok'>"+esc(t.spineLock)+"</span>";
+      if(s.op==="TRI_AXIS_TRAIN"&&s.dir==="REVERSE") h+="<br><span class='warn'>"+esc(t.spineUnlock)+"</span>";
+      h+="</li>";
+    }
+    h+="</ol>";
+  }
+  h+="<h2>"+esc(t.bodyH)+"</h2><table>";
+  for(const k of Object.keys(r.body).sort()) h+="<tr><td class='mono'>"+esc(k)+"</td><td class='mono small'>"+esc(r.body[k])+"</td></tr>";
+  h+="</table>";
+  if(r.forged_check) h+="<h2>"+esc(t.forgedH)+"</h2><p>"+esc(t.forgedP)+"</p><p class='no mono'>"+esc(r.forged_check.reason)+"</p>";
+  if(lastVerify) h+="<p class='"+(lastVerify.ok?"ok":"no")+"'>"+esc(lastVerify.ok?t.chainOk:t.chainBad)+": <span class='mono'>"+esc(lastVerify.reason)+"</span> · "+lastVerify.count+" "+esc(t.chainCount)+"</p>";
+  el.innerHTML=h;
+}
+function renderState(){
+  const t=T[lang],head=ledger.length?ledger[ledger.length-1].hash:GENESIS;
+  const yn=v=>v?t.yes:t.no;
+  const rows=[[t.stateRows.axis_ref,state.axis_ref],[t.stateRows.spine_mode,state.spine_mode],
+   [t.stateRows.slaved_cw_locked,yn(state.slaved_cw_locked)],[t.stateRows.slaved_ccw_locked,yn(state.slaved_ccw_locked)],
+   [t.stateRows.archive,"seq "+state.archive_from+".."+state.archive_to],[t.stateRows.archive_intact,yn(state.archive_intact)],
+   [t.stateRows.active_masked,state.active_masked||t.empty],[t.stateRows.admitted_49,yn(state.admitted_49)],
+   [t.stateRows.admitted_50,yn(state.admitted_50)],[t.stateRows.cycles_closed,state.cycles_closed],
+   [t.stateRows.quarantine_events,state.quarantine_events],[t.stateRows.refusals,state.refusals],
+   [t.stateRows.ledger_count,ledger.length],[t.stateRows.state_anchor,state.state_anchor],[t.stateRows.ledger_head,head]];
+  document.getElementById("state").innerHTML="<table>"+rows.map(r=>"<tr><td>"+esc(r[0])+"</td><td class='mono small'>"+esc(r[1])+"</td></tr>").join("")+"</table>";
+}
+function renderLedger(){
+  const t=T[lang];
+  document.getElementById("ledger").innerHTML=ledger.slice().reverse().map(e=>
+   "<div class='entry'><p><span class='"+decisionClass(e.decision)+"'>#"+e.index+" · "+esc(e.kind)+" · "+esc(decisionWord(e.decision))+"</span></p>"+
+   "<p class='mono'>"+esc(e.reason)+(e.seq===null?"":" · seq "+e.seq)+"</p>"+
+   "<p class='mono small'>"+esc(t.hash)+": "+esc(e.hash)+"<br>"+esc(t.prevHash)+": "+esc(e.prev_hash)+"</p>"+
+   "<p class='mono small'>"+esc(canonical(e.body))+"</p></div>").join("");
+}
+function render(){
+  const t=T[lang];document.documentElement.lang=lang;
+  document.documentElement.style.setProperty("--fs",fontPx+"px");
+  document.getElementById("btnRo").setAttribute("aria-pressed",lang==="ro"?"true":"false");
+  document.getElementById("btnEn").setAttribute("aria-pressed",lang==="en"?"true":"false");
+  const set=(id,v)=>{document.getElementById(id).textContent=v;};
+  set("tTitle",t.title);set("tIntro",t.intro);set("tCycleH",t.cycleH);set("tCycleP",t.cycleP);
+  set("btnCycle",t.cycleBtn);set("tPresetH",t.presetH);set("tPresetP",t.presetP);
+  set("tResultH",t.resultH);set("tStateH",t.stateH);set("tLedgerH",t.ledgerH);set("tLedgerP",t.ledgerP);
+  set("tShaNote",t.shaNote);set("btnVerify",t.verifyBtn);set("btnDownload",t.downloadBtn);
+  set("tConstH",t.constH);set("tSig1",t.sig1);set("tSig2",t.sig2);set("tSig3",t.sig3);
+  document.querySelectorAll("[data-preset]").forEach(b=>{
+    const p=t.presets[b.getAttribute("data-preset")];
+    b.innerHTML=esc(p[0])+"<span class='sub'>"+esc(p[1])+"</span>";
+  });
+  document.getElementById("constants").innerHTML="<table>"+t.constRows.map(r=>"<tr><td class='mono'>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>").join("")+"</table>";
+  renderResult();renderState();renderLedger();
+}
+function press(kind){lastVerify=null;lastResult=runPreset(state,ledger,kind);save();render();
+  document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});}
+document.getElementById("btnCycle").addEventListener("click",()=>press("CYCLE"));
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>press(b.getAttribute("data-preset"))));
+document.getElementById("btnRo").addEventListener("click",()=>{lang="ro";render();});
+document.getElementById("btnEn").addEventListener("click",()=>{lang="en";render();});
+document.getElementById("btnMinus").addEventListener("click",()=>{fontPx=Math.max(17,fontPx-2);save();render();});
+document.getElementById("btnPlus").addEventListener("click",()=>{fontPx=Math.min(34,fontPx+2);save();render();});
+document.getElementById("btnVerify").addEventListener("click",()=>{lastVerify=verifyChain(ledger);render();
+  document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});});
+document.getElementById("btnDownload").addEventListener("click",()=>{
+  const payload={title:"A1 Logos Dual register",one:ONE.toString(),phi:PHI.toString(),delta_zero:DELTA_ZERO.toString(),
+    state:state,chain_check:verifyChain(ledger),ledger:ledger,
+    architecture:"Cristian Popescu",code:"Nova, Meta AI assistant",recognised:["Gemini","DeepSeek"]};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=T[lang].downloadName;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+});
+render();
+</script>
+</body>
+</html>

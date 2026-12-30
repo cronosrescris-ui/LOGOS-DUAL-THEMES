@@ -15,7 +15,11 @@ the mechanical Clock reserve, CG1100 regeneration, the
 Axial-Logos Omega kernel, GDIN Supreme-Mirror [33], and
 the Cosmic Grain operator matrix 0-33.
 
-Standard library only in this module. Every decision is
+The decision path uses the standard library only. NumPy is
+the one declared external library of the work: it carries the
+state-correspondence form in this module and the massive
+correlation computation in macro_grid_sweep.py, and it never
+enters a decision. Every decision is
 an integer comparison under a fixed rule. Inputs enter
 as integers or exact decimal text. The tick is a logical
 counter carried by the architecture itself.
@@ -24,7 +28,10 @@ counter carried by the architecture itself.
 from __future__ import annotations
 
 import hashlib
+import hmac
 from dataclasses import dataclass
+from fractions import Fraction
+from math import isqrt
 
 # ------------------------------------------------------------------
 # 1. Constants of the fixed-point frame
@@ -32,8 +39,10 @@ from dataclasses import dataclass
 ONE = 10**18
 SCALE = ONE
 PHI = 1618033988749894848          # golden ratio at scale 10**18
-DELTA_ZERO = 3139209939524         # declared threshold constant
-RADICAL_ZERO = 1771781572182079    # integer square root frame
+MACRO_DELTA_ZERO = 3139209939524   # Macro-Grid threshold constant
+MACRO_RADICAL_ZERO = 1771781572182079  # [0] Radical, background reference
+DELTA_ZERO = MACRO_DELTA_ZERO      # name carried by the existing work
+RADICAL_ZERO = MACRO_RADICAL_ZERO  # name carried by the existing work
 PI_FIXED = 3141592653589793238     # pi at scale 10**18
 MASK_64 = (1 << 64) - 1
 PRIMITIVE_MASK = MASK_64
@@ -52,7 +61,7 @@ SUPREME_MIRROR = 33                # Operator [33]
 DOPPLER_MIN = 15 * ONE             # rotor band, lower edge, Hz
 DOPPLER_MAX = 250 * ONE            # rotor band, upper edge, Hz
 CLUTTER_DOPPLER = 25 * ONE // 10   # static ground edge, 2.5 Hz
-PAYLOAD_BYTES = 128                # geometric signature window
+PAYLOAD_BYTES = 128                # declared signature window frame
 
 
 def require_int(name, value, minimum=None, maximum=None):
@@ -120,10 +129,20 @@ def format_fixed(value, places=6):
 # ------------------------------------------------------------------
 # 2. Fixed-point primitives
 # ------------------------------------------------------------------
+def trunc_div(a, b):
+    """Integer division truncated toward zero: the rounding contract."""
+    require_int("a", a)
+    require_int("b", b)
+    if b == 0:
+        raise ZeroDivisionError("truncating division by zero")
+    q = abs(a) // abs(b)
+    return -q if (a < 0) != (b < 0) else q
+
+
 def mul_fix(a, b):
     require_int("a", a)
     require_int("b", b)
-    return (a * b) // ONE
+    return trunc_div(a * b, ONE)
 
 
 def div_fix(a, b):
@@ -131,7 +150,7 @@ def div_fix(a, b):
     require_int("b", b)
     if b == 0:
         raise ZeroDivisionError("fixed division by zero")
-    return (a * ONE) // b
+    return trunc_div(a * ONE, b)
 
 
 def power_fix(base, exponent):
@@ -184,7 +203,7 @@ def mod_fix(value, divisor):
     require_int("divisor", divisor)
     if divisor == 0:
         raise ZeroDivisionError("fixed modulo by zero")
-    return value - (value // divisor) * divisor
+    return value - trunc_div(value, divisor) * divisor
 
 
 def seed_from_text(text):
@@ -197,9 +216,33 @@ def seed_from_text(text):
 
 
 def seal_bytes(payload):
+    """Full SHA-256 seal, 64 hex characters, canonical framing."""
+    if not isinstance(payload, (bytes, bytearray)):
+        raise TypeError("payload must be bytes")
+    framed = b"[Pstart]|" + bytes(payload) + b"|[Pend]"
+    return hashlib.sha256(framed).hexdigest()
+
+
+def legacy_seal_bytes(payload):
+    """The former shortened seal, for recognising old records only."""
     if not isinstance(payload, (bytes, bytearray)):
         raise TypeError("payload must be bytes")
     return hashlib.sha512(bytes(payload)).hexdigest()[:32]
+
+
+def external_packet_seal(key, payload):
+    """HMAC-SHA256 for a packet that comes from outside the mesh."""
+    if not isinstance(key, (bytes, bytearray)) or len(key) < 16:
+        raise ValueError("external packet key frame is 16 bytes or more")
+    if not isinstance(payload, (bytes, bytearray)):
+        raise TypeError("payload must be bytes")
+    framed = b"[Pstart]|" + bytes(payload) + b"|[Pend]"
+    return hmac.new(bytes(key), framed, hashlib.sha256).hexdigest()
+
+
+def external_packet_check(key, payload, seal):
+    require_text("seal", seal, 64)
+    return hmac.compare_digest(external_packet_seal(key, payload), seal)
 
 
 # ------------------------------------------------------------------
@@ -425,7 +468,7 @@ def geometric_signature(data):
     """
     require_text("data", data, 4096)
     field = 0
-    window = data.encode("utf-8")[:PAYLOAD_BYTES]
+    window = data.encode("utf-8")  # whole payload, no silent window cut
     for index, byte in enumerate(window):
         value = byte * ONE
         pressure = mul_fix(mul_fix(value, value), value)
@@ -613,6 +656,31 @@ class PulseSignature:
             "power_fix": self.power_fix,
             "seed_state": self.seed_state,
         }
+
+
+def fixed_to_microdegrees(value_fixed, kind):
+    """Exact 10^18 to microdegrees (10^6) adapter, truncating to zero."""
+    require_int("value_fixed", value_fixed)
+    if kind == "latitude":
+        require_int("value_fixed", value_fixed, -90 * ONE, 90 * ONE)
+    elif kind == "longitude":
+        require_int("value_fixed", value_fixed, -180 * ONE, 180 * ONE)
+    else:
+        raise ValueError("coordinate kind is latitude/longitude")
+    return trunc_div(value_fixed, 10 ** 12)
+
+
+def microdegrees_to_fixed(value_micro, kind):
+    """Exact microdegrees (10^6) to 10^18 adapter."""
+    require_int("value_micro", value_micro)
+    if kind == "latitude":
+        require_int("value_micro", value_micro, -90 * 10 ** 6, 90 * 10 ** 6)
+    elif kind == "longitude":
+        require_int("value_micro", value_micro,
+                    -180 * 10 ** 6, 180 * 10 ** 6)
+    else:
+        raise ValueError("coordinate kind is latitude/longitude")
+    return value_micro * 10 ** 12
 
 
 def check_coordinates(lat_fixed, lon_fixed):
@@ -858,11 +926,18 @@ def fuse_locks(detections, lock_statuses, required=2):
             "required_locks": required,
         }
     count = len(locks)
+    lat_center = trunc_div(sum(x[1] for x in locks), count)
+    lon_center = trunc_div(sum(x[2] for x in locks), count)
     return {
         "status": "MULTI_NODE_TRACK_LOCKED",
         "active_locks": count,
-        "lat_mean_fixed": sum(x[1] for x in locks) // count,
-        "lon_mean_fixed": sum(x[2] for x in locks) // count,
+        # Centre of the reporting nodes.  It is never, by itself,
+        # the position of the target: that stands on measured
+        # bistatic path sums and the ellipse geometry.
+        "reporting_center_lat_fixed": lat_center,
+        "reporting_center_lon_fixed": lon_center,
+        "lat_mean_fixed": lat_center,
+        "lon_mean_fixed": lon_center,
         "reporting_nodes": [x[0] for x in locks],
     }
 
@@ -906,12 +981,11 @@ class TriangulationEngine:
              "TARGET_LOCKED_INDUSTRIAL"),
             required)
         if result["status"] == "MULTI_NODE_TRACK_LOCKED":
-            result["status"] = "TARGET_POSITION_LOCKED"
-            result["triangulated_lat_fixed"] = result.pop(
-                "lat_mean_fixed")
-            result["triangulated_lon_fixed"] = result.pop(
-                "lon_mean_fixed")
+            result["status"] = "REPORTING_CENTER_LOCKED"
             result["doctrine"] = "LOGOS DUAL Geometric Determinism"
+            result["target_position"] = (
+                "stands on measured bistatic path sums, "
+                "not on the reporting centre")
         else:
             result["status"] = "INSUFFICIENT_NODES_FOR_TRIANGULATION"
         return result
@@ -922,8 +996,8 @@ class MacroGridTriangulationEngine(TriangulationEngine):
 
     def compute_macro_position(self, detections, required=2):
         result = self.compute_target_position(detections, required)
-        if result["status"] == "TARGET_POSITION_LOCKED":
-            result["status"] = "MACRO_TARGET_POSITION_LOCKED"
+        if result["status"] == "REPORTING_CENTER_LOCKED":
+            result["status"] = "MACRO_REPORTING_CENTER_LOCKED"
             result["doctrine"] = "LOGOS DUAL Macro-Grid Determinism"
         elif result["status"] == \
                 "INSUFFICIENT_NODES_FOR_TRIANGULATION":
@@ -1004,6 +1078,19 @@ class TerrestrialPCLNode:
         return result
 
 
+def cos_latitude_fixed(lat_fixed):
+    """Cosine of latitude in fixed point, integer Taylor frame."""
+    require_int("lat_fixed", lat_fixed, -90 * ONE, 90 * ONE)
+    x = div_fix(mul_fix(abs(lat_fixed), PI_FIXED), 180 * ONE)
+    x2 = mul_fix(x, x)
+    term = ONE
+    total = ONE
+    for k in range(1, 9):
+        term = trunc_div(mul_fix(term, x2), (2 * k - 1) * (2 * k))
+        total = total - term if k % 2 else total + term
+    return max(0, min(ONE, total))
+
+
 def bistatic_ellipse(tx_lat, tx_lon, rx_lat, rx_lon,
                      path_sum_fixed, scale_m_per_degree=111320):
     """Bistatic ellipse geometry in fixed point.
@@ -1019,7 +1106,9 @@ def bistatic_ellipse(tx_lat, tx_lon, rx_lat, rx_lon,
     require_int("scale_m_per_degree", scale_m_per_degree, 1)
     dlat = mul_fix(abs(tx_lat - rx_lat),
                    scale_m_per_degree * ONE)
-    dlon = mul_fix(abs(tx_lon - rx_lon),
+    mean_lat = trunc_div(tx_lat + rx_lat, 2)
+    dlon = mul_fix(mul_fix(abs(tx_lon - rx_lon),
+                           cos_latitude_fixed(mean_lat)),
                    scale_m_per_degree * ONE)
     baseline = sqrt_fix(mul_fix(dlat, dlat) + mul_fix(dlon, dlon))
     semi_major = path_sum_fixed // 2
@@ -1037,23 +1126,398 @@ def bistatic_ellipse(tx_lat, tx_lon, rx_lat, rx_lon,
         "focal_half_fixed": focal_half,
         "ellipse_stands": inside,
         "forward_scatter": path_sum_fixed == baseline,
+        "tx_lat_fixed": tx_lat, "tx_lon_fixed": tx_lon,
+        "rx_lat_fixed": rx_lat, "rx_lon_fixed": rx_lon,
+        "path_sum_fixed": path_sum_fixed,
+        "cos_latitude_fixed": cos_latitude_fixed(mean_lat),
     }
 
 
+def overdetermination_operator(receiver_count, clock_group_count):
+    """Operator: N - (2 + K), the redundancy frame of the mesh.
+
+    N receivers carry the position (two coordinates) and K
+    declared unknown clock groups.  A target lock requires the
+    value strictly positive: zero is exactly determined and
+    negative is underdetermined, and neither may pass as a lock.
+    """
+    require_int("receiver_count", receiver_count, 0, 4096)
+    require_int("clock_group_count", clock_group_count, 0, 64)
+    return receiver_count - (2 + clock_group_count)
+
+
+def local_metric_projection(origin_lat, origin_lon, lat_fixed,
+                            lon_fixed, scale_m_per_degree=111320):
+    """Local metric projection in millimetres, integer only.
+
+    Easting carries the cos(latitude) shortening of longitude;
+    longitude difference wraps at the date line.  The origin
+    stands at (0, 0).
+    """
+    check_coordinates(origin_lat, origin_lon)
+    check_coordinates(lat_fixed, lon_fixed)
+    require_int("scale_m_per_degree", scale_m_per_degree, 1)
+    dlat = lat_fixed - origin_lat
+    dlon = lon_fixed - origin_lon
+    if dlon > 180 * ONE:
+        dlon -= 360 * ONE
+    elif dlon < -180 * ONE:
+        dlon += 360 * ONE
+    y_mm = trunc_div(dlat * scale_m_per_degree * 1000, ONE)
+    x_mm = trunc_div(mul_fix(dlon, cos_latitude_fixed(origin_lat))
+                     * scale_m_per_degree * 1000, ONE)
+    return x_mm, y_mm
+
+
+def local_metric_inverse(origin_lat, origin_lon, x_mm, y_mm,
+                         scale_m_per_degree=111320):
+    """Millimetres back to fixed-point latitude and longitude."""
+    check_coordinates(origin_lat, origin_lon)
+    require_int("x_mm", x_mm)
+    require_int("y_mm", y_mm)
+    require_int("scale_m_per_degree", scale_m_per_degree, 1)
+    cos_lat = cos_latitude_fixed(origin_lat)
+    if cos_lat == 0:
+        raise ValueError("longitude frame closes at the pole")
+    lat_fixed = origin_lat + trunc_div(
+        y_mm * ONE, scale_m_per_degree * 1000)
+    lon_fixed = origin_lon + trunc_div(
+        x_mm * ONE * ONE,
+        scale_m_per_degree * 1000 * cos_lat)
+    while lon_fixed > 180 * ONE:
+        lon_fixed -= 360 * ONE
+    while lon_fixed < -180 * ONE:
+        lon_fixed += 360 * ONE
+    return check_coordinates(lat_fixed, lon_fixed)
+
+
+def _distance_mm(x1, y1, x2, y2):
+    dx = x1 - x2
+    dy = y1 - y2
+    return isqrt(dx * dx + dy * dy)
+
+
+def _solve_linear_exact(matrix, vector):
+    """Exact rational solution by Gauss-Jordan, or None.
+
+    Deterministic pivoting: largest absolute pivot, ties by the
+    lowest row index.  A singular frame returns None, never an
+    invented direction.
+    """
+    size = len(vector)
+    rows = [[Fraction(matrix[i][j]) for j in range(size)]
+            + [Fraction(vector[i])] for i in range(size)]
+    for col in range(size):
+        pivot = max(range(col, size),
+                    key=lambda r: (abs(rows[r][col]), -r))
+        if rows[pivot][col] == 0:
+            return None
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        lead = rows[col][col]
+        rows[col] = [value / lead for value in rows[col]]
+        for r in range(size):
+            if r != col and rows[r][col] != 0:
+                factor = rows[r][col]
+                rows[r] = [a - factor * b
+                           for a, b in zip(rows[r], rows[col])]
+    return [rows[i][size] for i in range(size)]
+
+
+def _bistatic_residuals(measurements, groups, state):
+    x_mm, y_mm = state[0], state[1]
+    bias = {group: state[2 + index]
+            for index, group in enumerate(groups)}
+    tx_distance = _distance_mm(x_mm, y_mm, 0, 0)
+    return [tx_distance
+            + _distance_mm(x_mm, y_mm, item["x_mm"], item["y_mm"])
+            + bias.get(item["clock_group"], 0)
+            - item["path_sum_mm"] for item in measurements]
+
+
+def _bistatic_jacobian(measurements, groups, state):
+    """Jacobian rows at scale 10**18; None on a focus."""
+    x_mm, y_mm = state[0], state[1]
+    tx_distance = _distance_mm(x_mm, y_mm, 0, 0)
+    if tx_distance == 0:
+        return None
+    tx_unit = (trunc_div(x_mm * ONE, tx_distance),
+               trunc_div(y_mm * ONE, tx_distance))
+    group_index = {group: index for index, group in enumerate(groups)}
+    rows = []
+    for item in measurements:
+        rx_distance = _distance_mm(x_mm, y_mm,
+                                   item["x_mm"], item["y_mm"])
+        if rx_distance == 0:
+            return None
+        row = [0] * (2 + len(groups))
+        row[0] = tx_unit[0] + trunc_div(
+            (x_mm - item["x_mm"]) * ONE, rx_distance)
+        row[1] = tx_unit[1] + trunc_div(
+            (y_mm - item["y_mm"]) * ONE, rx_distance)
+        if groups:
+            row[2 + group_index[item["clock_group"]]] = ONE
+        rows.append(tuple(row))
+    return rows
+
+
+def _gauss_newton(measurements, groups, seed):
+    """Deterministic integer Gauss-Newton from one seed.
+
+    Exact rational normal equations, step truncated toward
+    zero, halved while the squared residual would grow.  The
+    same measurements and seed always walk the same path.
+    """
+    state = list(seed) + [0] * len(groups)
+    residuals = _bistatic_residuals(measurements, groups, state)
+    sse = sum(value * value for value in residuals)
+    for _ in range(80):
+        rows = _bistatic_jacobian(measurements, groups, state)
+        if rows is None:
+            return None
+        size = 2 + len(groups)
+        normal = [[sum(rows[k][i] * rows[k][j]
+                       for k in range(len(rows)))
+                   for j in range(size)] for i in range(size)]
+        gradient = [sum(rows[k][i] * residuals[k] * ONE
+                        for k in range(len(rows)))
+                    for i in range(size)]
+        step_exact = _solve_linear_exact(
+            normal, [-value for value in gradient])
+        if step_exact is None:
+            return None
+        step = [int(value) for value in step_exact]
+        if not any(step):
+            break
+        accepted = False
+        for _halving in range(40):
+            trial = [state[i] + step[i] for i in range(size)]
+            trial_residuals = _bistatic_residuals(
+                measurements, groups, trial)
+            trial_sse = sum(v * v for v in trial_residuals)
+            if trial_sse <= sse:
+                state, residuals, sse = trial, trial_residuals, trial_sse
+                accepted = True
+                break
+            step = [trunc_div(value, 2) for value in step]
+            if not any(step):
+                break
+        if not accepted:
+            break
+    return state, residuals, sse
+
+
+def _bistatic_candidates(measurements, groups):
+    """Every distinct refined candidate from declared seeds.
+
+    Seeds stand on the receiver centroid, the transmitter frame
+    and deterministic offsets of the receiver span, so both
+    ellipse branches are walked and the measurements, never
+    the seed order, choose between them.
+    """
+    count = len(measurements)
+    cx = trunc_div(sum(m["x_mm"] for m in measurements), count)
+    cy = trunc_div(sum(m["y_mm"] for m in measurements), count)
+    span_x = max(m["x_mm"] for m in measurements) - min(
+        m["x_mm"] for m in measurements)
+    span_y = max(m["y_mm"] for m in measurements) - min(
+        m["y_mm"] for m in measurements)
+    span = max(span_x, span_y, 1000)
+    seeds = [(cx, cy), (0, 0)]
+    for fx in (-1, 0, 1):
+        for fy in (-1, 0, 1):
+            seeds.append((cx + fx * span // 2, cy + fy * span // 2))
+            seeds.append((cx + fx * span, cy + fy * span))
+    candidates = {}
+    for seed in seeds:
+        if seed == (0, 0):
+            seed = (1000, 1000)
+        result = _gauss_newton(measurements, groups, seed)
+        if result is None:
+            continue
+        state, residuals, sse = result
+        key = tuple(state)
+        if key not in candidates or sse < candidates[key][2]:
+            candidates[key] = (state, residuals, sse)
+    return sorted(candidates.values(),
+                  key=lambda item: (item[2], tuple(item[0])))
+
+
+def _gdop_fixed(measurements, groups, state):
+    """Geometric dilution of the position frame, fixed point.
+
+    Square root of the position trace of the inverse normal
+    matrix.  None when the geometry is singular.
+    """
+    rows = _bistatic_jacobian(measurements, groups, state)
+    if rows is None:
+        return None
+    size = 2 + len(groups)
+    normal = [[sum(rows[k][i] * rows[k][j]
+                   for k in range(len(rows)))
+               for j in range(size)] for i in range(size)]
+    trace = Fraction(0)
+    for axis in (0, 1):
+        unit = [0] * size
+        unit[axis] = ONE * ONE
+        column = _solve_linear_exact(normal, unit)
+        if column is None:
+            return None
+        trace += column[axis]
+    if trace < 0:
+        return None
+    return isqrt(int(trace * ONE * ONE))
+
+
+def _prepare_bistatic(tx_lat, tx_lon, measurements,
+                      scale_m_per_degree):
+    if not isinstance(measurements, (list, tuple)) \
+            or not measurements:
+        raise TypeError("measurements must be a non-empty sequence")
+    prepared = []
+    seen = set()
+    for item in measurements:
+        if not isinstance(item, dict):
+            raise TypeError("each measurement must be a mapping")
+        receiver = require_text(
+            "receiver_id", item.get("receiver_id"), 64)
+        if receiver in seen:
+            raise ValueError("duplicate receiver " + receiver)
+        seen.add(receiver)
+        lat, lon = check_coordinates(item.get("lat_fixed"),
+                                     item.get("lon_fixed"))
+        path_sum_mm = require_int(
+            "path_sum_mm", item.get("path_sum_mm"), 1)
+        group = item.get("clock_group", "common")
+        require_text("clock_group", group, 64)
+        x_mm, y_mm = local_metric_projection(
+            tx_lat, tx_lon, lat, lon, scale_m_per_degree)
+        prepared.append({
+            "receiver_id": receiver, "x_mm": x_mm, "y_mm": y_mm,
+            "path_sum_mm": path_sum_mm, "clock_group": group,
+        })
+    prepared.sort(key=lambda item: item["receiver_id"])
+    groups = tuple(sorted({item["clock_group"]
+                           for item in prepared}))
+    return prepared, groups
+
+
+def solve_bistatic_position(tx_lat, tx_lon, measurements,
+                            rms_limit_mm=1000,
+                            max_abs_bias_mm=1000000,
+                            scale_m_per_degree=111320):
+    """Target position on measured bistatic path sums.
+
+    One common transmitter, N receivers, K declared unknown
+    clock groups.  The lock stands only with redundancy
+    N > 2 + K; an exactly determined or underdetermined frame
+    is refused by name and carries no position.  The residual
+    root-mean-square stands separate in the result, so a zero
+    residual on an exact frame can never pass as confirmation.
+    """
+    check_coordinates(tx_lat, tx_lon)
+    require_int("rms_limit_mm", rms_limit_mm, 0)
+    require_int("max_abs_bias_mm", max_abs_bias_mm, 0)
+    prepared, groups = _prepare_bistatic(
+        tx_lat, tx_lon, measurements, scale_m_per_degree)
+    over = overdetermination_operator(len(prepared), len(groups))
+    base = {
+        "receiver_count": len(prepared),
+        "clock_groups": list(groups),
+        "overdetermination": over,
+        "rms_limit_mm": rms_limit_mm,
+    }
+    if over <= 0:
+        base["status"] = "INSUFFICIENT_REDUNDANCY"
+        base["target_position"] = None
+        return base
+    candidates = _bistatic_candidates(prepared, groups)
+    if not candidates:
+        base["status"] = "SINGULAR_GEOMETRY"
+        base["target_position"] = None
+        return base
+    state, residuals, sse = candidates[0]
+    biases = {group: state[2 + index]
+              for index, group in enumerate(groups)}
+    rms_mm = isqrt(trunc_div(sse, len(prepared)))
+    lat_fixed, lon_fixed = local_metric_inverse(
+        tx_lat, tx_lon, state[0], state[1], scale_m_per_degree)
+    base.update({
+        "x_mm": state[0], "y_mm": state[1],
+        "target_lat_fixed": lat_fixed,
+        "target_lon_fixed": lon_fixed,
+        "clock_bias_mm": biases,
+        "residuals_mm": {
+            item["receiver_id"]: residuals[index]
+            for index, item in enumerate(prepared)},
+        "rms_mm": rms_mm,
+        "gdop_fixed": _gdop_fixed(prepared, groups, state),
+        "candidate_count": len(candidates),
+    })
+    if any(abs(value) > max_abs_bias_mm
+           for value in biases.values()):
+        base["status"] = "CLOCK_BIAS_OUT_OF_FRAME"
+    elif rms_mm > rms_limit_mm:
+        base["status"] = "RESIDUAL_ABOVE_LIMIT"
+    else:
+        base["status"] = "TARGET_POSITION_SOLVED"
+    return base
+
+
 def ellipse_intersection_frame(ellipse_a, ellipse_b):
-    """Two ellipses stand together when their frames overlap."""
+    """Intersection points of two bistatic ellipses, computed.
+
+    Both ellipses stand on the common transmitter.  The two
+    path sums are solved in the local metric frame with the
+    clock bias declared zero, and every distinct branch point
+    stands in the result; a further receiver, through
+    solve_bistatic_position, disambiguates between branches.
+    """
     for name, ellipse in (("ellipse_a", ellipse_a),
                           ("ellipse_b", ellipse_b)):
         if not isinstance(ellipse, dict):
             raise TypeError(name + " must be a mapping")
+        for field in ("tx_lat_fixed", "tx_lon_fixed", "rx_lat_fixed",
+                      "rx_lon_fixed", "path_sum_fixed",
+                      "ellipse_stands"):
+            if field not in ellipse:
+                raise ValueError(name + " lacks " + field)
+    if (ellipse_a["tx_lat_fixed"], ellipse_a["tx_lon_fixed"]) != \
+            (ellipse_b["tx_lat_fixed"], ellipse_b["tx_lon_fixed"]):
+        raise ValueError("ellipses stand on different transmitters")
+    tx_lat = ellipse_a["tx_lat_fixed"]
+    tx_lon = ellipse_a["tx_lon_fixed"]
+    measurements = []
+    for index, ellipse in enumerate((ellipse_a, ellipse_b)):
+        x_mm, y_mm = local_metric_projection(
+            tx_lat, tx_lon, ellipse["rx_lat_fixed"],
+            ellipse["rx_lon_fixed"])
+        measurements.append({
+            "receiver_id": "RX%d" % (index + 1),
+            "x_mm": x_mm, "y_mm": y_mm,
+            "path_sum_mm": trunc_div(
+                ellipse["path_sum_fixed"] * 1000, ONE),
+            "clock_group": "declared_zero",
+        })
     stands = bool(ellipse_a["ellipse_stands"]
                   and ellipse_b["ellipse_stands"])
+    points = []
+    if stands:
+        for state, residuals, sse in _bistatic_candidates(
+                measurements, ()):
+            if isqrt(trunc_div(sse, 2)) <= 1000:
+                lat_fixed, lon_fixed = local_metric_inverse(
+                    tx_lat, tx_lon, state[0], state[1])
+                points.append({
+                    "x_mm": state[0], "y_mm": state[1],
+                    "lat_fixed": lat_fixed, "lon_fixed": lon_fixed,
+                    "residuals_mm": list(residuals),
+                })
     return {
-        "intersection_stands": stands,
+        "intersection_stands": bool(points),
+        "intersection_points": points,
         "semi_major_sum_fixed": ellipse_a["semi_major_fixed"]
         + ellipse_b["semi_major_fixed"],
     }
-
 
 class StaticBackgroundMatrix:
     """Static background frame of a sector.
@@ -1081,9 +1545,17 @@ class StaticBackgroundMatrix:
             self.run = 1
         if self.run >= self.hold_pulses:
             self.level = self.candidate
+        residual = dielectric_fixed - self.level
+        # [0] Radical carries the background reference: a residual
+        # at or below MACRO_RADICAL_ZERO is background and never
+        # reaches the receiver decision.
+        is_background = abs(residual) <= MACRO_RADICAL_ZERO
         return {
             "background_fixed": self.level,
-            "residual_fixed": dielectric_fixed - self.level,
+            "residual_fixed": residual,
+            "decision_residual_fixed": 0 if is_background else residual,
+            "is_background": is_background,
+            "radical_reference_fixed": MACRO_RADICAL_ZERO,
             "run": self.run,
             "in_frame": self.level == dielectric_fixed
             and self.run >= self.hold_pulses,
@@ -1326,9 +1798,12 @@ def transport_frame(channel, payload_bytes):
         raise ValueError("transport channel outside declared set")
     if not isinstance(payload_bytes, (bytes, bytearray)):
         raise TypeError("payload must be bytes")
-    crc = 0
+    crc = 0xFFFFFFFF
     for byte in bytes(payload_bytes):
-        crc = ((crc * 257) + byte + 1) & 0xFFFFFFFF
+        crc ^= byte
+        for _ in range(8):
+            crc = (crc >> 1) ^ (0xEDB88320 if crc & 1 else 0)
+    crc ^= 0xFFFFFFFF
     return {
         "channel": channel,
         "frame": frames[channel],
@@ -1649,10 +2124,19 @@ class CG1100Engine:
                  + tick * tick * DELTA_ZERO)
         return state & MASK_64
 
-    def get_inverse_restoration(self, current_state, tick):
+    def deformation(self, current_state, tick):
+        """Deformation read against the baseline, named exactly."""
         require_int("current_state", current_state, 0, MASK_64)
+        return current_state ^ self.get_forward_state(tick)
+
+    def get_inverse_restoration(self, current_state, tick,
+                                deformation_frame=MASK_64):
+        require_int("deformation_frame", deformation_frame, 0, MASK_64)
         baseline = self.get_forward_state(tick)
         deformation = current_state ^ baseline
+        if deformation & ~deformation_frame:
+            raise ValueError(
+                "CG1100 deformation outside its declared frame")
         return current_state ^ deformation
 
     @staticmethod
@@ -1682,6 +2166,7 @@ class CG1100Node:
             "baseline": baseline,
             "perturbed": actual,
             "restored": restored,
+            "deformation": actual ^ baseline,
             "is_stable": restored == baseline,
         }
 
@@ -1724,6 +2209,15 @@ class LogosDualField:
         else:
             raise ValueError("operator state is unison/separate")
         return list(self.dynamic_operators)
+
+    def operator_registered(self, operator):
+        """Registry gate of the field: base 1-9 fixed, 12-333 agents.
+
+        An operator outside the declared domain is refused here,
+        before it can enter any cycle of the architecture.
+        """
+        require_int("operator", operator)
+        return (1 <= operator <= 9) or (12 <= operator <= 333)
 
     def execute_universal_chirurgy(self, target_fixed):
         """Inverse regenerative reconstruction under both frames."""
@@ -1909,7 +2403,7 @@ class CosmicGrainMPNU:
             "operator": SUPREME_MIRROR,
             "state": "PERFECT_COHERENCE" if coherent
             else "MIRROR_CORRECTION_33",
-            "factor_fixed": ONE if coherent else 999999 * ONE // 10000,
+            "factor_fixed": ONE if coherent else 999999 * ONE // 1000000,
         }
 
     def operator_value(self, operator):
@@ -1973,11 +2467,19 @@ class PCLMpnUFrame(CosmicGrainMPNU):
     of the triangulation.
     """
 
-    def dielectric_anomaly(self):
+    def dielectric_anomaly(self, dielectric_residual_fixed=0):
+        require_int("dielectric_residual_fixed",
+                    dielectric_residual_fixed)
         sym = self.symmetry_frame()
         asym = self.asymmetry_frame()
-        anomaly = (sym["imbalance_fixed"] > 5 * ONE // 100
-                   or asym["imbalance_fixed"] > 15 * ONE // 10)
+        # The anomaly stands on the measured residual against the
+        # Radical background reference, read through both frames;
+        # node count alone never declares an anomaly.
+        anomaly = (abs(dielectric_residual_fixed) > MACRO_RADICAL_ZERO
+                   and (sym["imbalance_fixed"] > 5 * ONE // 100
+                        or asym["imbalance_fixed"] > 15 * ONE // 10
+                        or abs(dielectric_residual_fixed)
+                        >= THRESHOLD_COMPOSITE))
         return {
             "active_nodes": self.n,
             "dielectric_anomaly": anomaly,
@@ -1987,6 +2489,65 @@ class PCLMpnUFrame(CosmicGrainMPNU):
             "mirror_verdict": "POSITION_LOCKED" if anomaly
             else "PASSIVE_STANDBY",
         }
+
+
+def macro_grid_decision_gate(solution, omega_result, mpnu_verdict,
+                             pcl_frame, rms_limit_mm=1000):
+    """Final lock decision of the theme, one gate, every voice.
+
+    The bistatic solution, the Axial-Logos Omega kernel verdict
+    and the MPNU [33] verdict with its PCL anomaly frame decide
+    together; no voice is decoration.  The Omega kernel must
+    stand stable above its declared convergence threshold.
+    The MPNU correction factor tightens the residual frame:
+    the adjusted residual is the measured root-mean-square
+    divided by the [33] factor, so a correction verdict can
+    hold a lock that the raw residual alone would pass.  The
+    PCL anomaly must stand on the measured dielectric
+    residual.  Every failed condition is named in the result.
+    """
+    require_int("rms_limit_mm", rms_limit_mm, 0)
+    for name, frame in (("solution", solution),
+                        ("omega_result", omega_result),
+                        ("mpnu_verdict", mpnu_verdict),
+                        ("pcl_frame", pcl_frame)):
+        if not isinstance(frame, dict):
+            raise TypeError(name + " must be a mapping")
+    factor = require_int("factor_fixed",
+                         mpnu_verdict.get("factor_fixed"), 1)
+    rms_mm = solution.get("rms_mm")
+    adjusted_rms_mm = None
+    if isinstance(rms_mm, int) and not isinstance(rms_mm, bool):
+        adjusted_rms_mm = (rms_mm * ONE + factor - 1) // factor
+    conditions = {
+        "bistatic_solution_solved":
+            solution.get("status") == "TARGET_POSITION_SOLVED",
+        "redundancy_positive":
+            isinstance(solution.get("overdetermination"), int)
+            and solution["overdetermination"] > 0,
+        "omega_kernel_stable":
+            omega_result.get("STATUS") == "LO_STABLE (UNIT ZERO)"
+            and isinstance(omega_result.get("CONVERGENCE"), int)
+            and omega_result["CONVERGENCE"] > MACRO_DELTA_ZERO * 1000,
+        "mpnu_adjusted_residual_within_limit":
+            adjusted_rms_mm is not None
+            and adjusted_rms_mm <= rms_limit_mm,
+        "pcl_dielectric_anomaly_stands":
+            pcl_frame.get("dielectric_anomaly") is True,
+    }
+    failed = [name for name, stands in conditions.items()
+              if not stands]
+    return {
+        "decision": "TARGET_LOCKED" if not failed else "TARGET_HELD",
+        "conditions": conditions,
+        "failed_conditions": failed,
+        "rms_mm": rms_mm,
+        "mpnu_factor_fixed": factor,
+        "adjusted_rms_mm": adjusted_rms_mm,
+        "rms_limit_mm": rms_limit_mm,
+        "omega_status": omega_result.get("STATUS"),
+        "mpnu_state": mpnu_verdict.get("state"),
+    }
 
 
 # ------------------------------------------------------------------
@@ -2183,12 +2744,20 @@ def run_worked_example():
         NationalBistaticReceiverMesh(
             "REC-SOUTH-03", parse_fixed("44.9000"),
             parse_fixed("25.4000")),
+        NationalBistaticReceiverMesh(
+            "REC-EAST-04", parse_fixed("46.1000"),
+            parse_fixed("25.9000")),
+        NationalBistaticReceiverMesh(
+            "REC-NORTH-05", parse_fixed("47.2000"),
+            parse_fixed("24.6000")),
     ]
     pulse = relay_west.emit_macro_strobe(tick).to_dict()
     readings = [
         (parse_fixed("0.042"), parse_fixed("52.4")),
         (parse_fixed("0.031"), parse_fixed("51.8")),
         (parse_fixed("0.004"), parse_fixed("1.2")),
+        (parse_fixed("0.038"), parse_fixed("49.7")),
+        (parse_fixed("0.027"), parse_fixed("55.1")),
     ]
     detections = []
     for receiver, (dielectric, doppler) in zip(receivers, readings):
@@ -2201,10 +2770,60 @@ def run_worked_example():
         detections)
     lines.append("Fusion: %s | locks %d" % (
         fusion["status"], fusion["active_locks"]))
-    if fusion["status"] == "MACRO_TARGET_POSITION_LOCKED":
-        lines.append("Position frame: lat %s lon %s" % (
-            format_fixed(fusion["triangulated_lat_fixed"], 4),
-            format_fixed(fusion["triangulated_lon_fixed"], 4)))
+    if fusion["status"] == "MACRO_REPORTING_CENTER_LOCKED":
+        lines.append("Reporting centre: lat %s lon %s" % (
+            format_fixed(fusion["reporting_center_lat_fixed"], 4),
+            format_fixed(fusion["reporting_center_lon_fixed"], 4)))
+    # Bistatic position on measured path sums: common
+    # transmitter RELAY-RO-VEST, the four locking receivers,
+    # one declared common clock group.  The worked target
+    # stands at lat 46.2000, lon 23.4000 with a 250 mm common
+    # clock bias carried in every path sum.
+    target_lat = parse_fixed("46.2000")
+    target_lon = parse_fixed("23.4000")
+    target_x, target_y = local_metric_projection(
+        relay_west.lat_fixed, relay_west.lon_fixed,
+        target_lat, target_lon)
+    measurements = []
+    for receiver, detection in zip(receivers, detections):
+        if detection["status"] != "COMPOSITE_DRONE_LOCKED_MACRO":
+            continue
+        rx_x, rx_y = local_metric_projection(
+            relay_west.lat_fixed, relay_west.lon_fixed,
+            receiver.lat_fixed, receiver.lon_fixed)
+        measurements.append({
+            "receiver_id": receiver.node_id,
+            "lat_fixed": receiver.lat_fixed,
+            "lon_fixed": receiver.lon_fixed,
+            "path_sum_mm": (
+                _distance_mm(target_x, target_y, 0, 0)
+                + _distance_mm(target_x, target_y, rx_x, rx_y)
+                + 250),
+            "clock_group": "common",
+        })
+    solution = solve_bistatic_position(
+        relay_west.lat_fixed, relay_west.lon_fixed, measurements)
+    lines.append("Bistatic solution: %s | lat %s lon %s | "
+                 "rms %d mm | bias %d mm | redundancy %d" % (
+                     solution["status"],
+                     format_fixed(solution["target_lat_fixed"], 4),
+                     format_fixed(solution["target_lon_fixed"], 4),
+                     solution["rms_mm"],
+                     solution["clock_bias_mm"]["common"],
+                     solution["overdetermination"]))
+    omega = LogosDualFixed().process_industrial_workload(
+        "MACRO-GRID|%s|%d|%d|%d" % (
+            solution["status"], solution["target_lat_fixed"],
+            solution["target_lon_fixed"], solution["rms_mm"]))
+    pcl_frame = PCLMpnUFrame(
+        len(measurements)).dielectric_anomaly(
+            max(reading[0] for reading in readings))
+    gate = macro_grid_decision_gate(
+        solution, omega, CosmicGrainMPNU(34).verdict(), pcl_frame)
+    lines.append("Decision gate: %s | omega %s | mpnu %s | "
+                 "adjusted rms %d mm" % (
+                     gate["decision"], gate["omega_status"],
+                     gate["mpnu_state"], gate["adjusted_rms_mm"]))
     chamber = CFAChamberModel()
     lines.append("CFA min area %s | min force at 10 bar %s N" % (
         format_fixed(chamber.min_area(), 6),
@@ -2620,6 +3239,171 @@ def run_conformance_checks():
           and work_plan_frame(18)["stage"] == "stage_4")
     check("pillar_frame", ecosystem_pillar("macro_grid_gdin")
           ["pillar"] == "macro_grid_gdin")
+
+    # Correlation corrections, in the same package and theme:
+    # namespaced constants, truncation contract, full seal,
+    # standard CRC-32, coordinate adapter, Radical background
+    # floor, reporting centre, CG1100 deformation frame,
+    # field registry and PCL anomaly on measured residual.
+    check("macro_constant_names",
+          MACRO_DELTA_ZERO == DELTA_ZERO
+          and MACRO_RADICAL_ZERO == RADICAL_ZERO)
+    check("truncation_toward_zero",
+          trunc_div(-7, 2) == -3 and trunc_div(7, -2) == -3
+          and mul_fix(-3 * ONE // 2, ONE // 3) == -499999999999999999)
+    check("seal_full_sha256", len(seal_bytes(b"macro")) == 64
+          and seal_bytes(b"macro") != legacy_seal_bytes(b"macro"))
+    check("external_packet_hmac",
+          external_packet_check(b"k" * 16, b"packet",
+                                external_packet_seal(b"k" * 16,
+                                                     b"packet"))
+          and not external_packet_check(
+              b"k" * 16, b"packet",
+              external_packet_seal(b"x" * 16, b"packet")))
+    check("crc32_standard_vector",
+          transport_frame("mesh_ism", b"123456789")["crc32_frame"]
+          == 0xCBF43926)
+    check("microdegree_adapter",
+          fixed_to_microdegrees(parse_fixed("-45.1234567"),
+                                "latitude") == -45123456
+          and microdegrees_to_fixed(-45123456, "latitude")
+          == -45123456 * 10 ** 12)
+    _bg = StaticBackgroundMatrix(2)
+    _bg.observe(10 * ONE // 1000)
+    _bg.observe(10 * ONE // 1000)
+    check("radical_background_floor",
+          _bg.observe(10 * ONE // 1000 + MACRO_RADICAL_ZERO)
+          ["decision_residual_fixed"] == 0)
+    check("cos_latitude_frame",
+          cos_latitude_fixed(0) == ONE
+          and 0 < cos_latitude_fixed(60 * ONE) < ONE)
+    _cg = CG1100Node("RELAY-RO-NORD")
+    _base = _cg.engine.get_forward_state(7)
+    check("cg1100_deformation_named",
+          _cg.process_event(7, 5)["deformation"]
+          == ((_base + 5) & MASK_64) ^ _base)
+    raises("cg1100_deformation_frame", ValueError,
+           lambda: _cg.engine.get_inverse_restoration(
+               _cg.engine.get_forward_state(7) ^ 8, 7, 7))
+    check("field_registry_gate",
+          LogosDualField().operator_registered(33)
+          and not LogosDualField().operator_registered(10)
+          and not LogosDualField().operator_registered(334))
+    check("pcl_anomaly_on_residual",
+          PCLMpnUFrame(12).dielectric_anomaly(0)["state"]
+          == "CLEAN_BACKGROUND"
+          and PCLMpnUFrame(12).dielectric_anomaly(
+              THRESHOLD_COMPOSITE)["dielectric_anomaly"])
+    # Bistatic solver, intersection branches, decision gate.
+    # Synthetic frame: common transmitter, known target, four
+    # receivers, one declared common clock group, 250 mm bias.
+    _tx = (parse_fixed("46.0"), parse_fixed("23.0"))
+    _target = (parse_fixed("46.2"), parse_fixed("23.4"))
+    _tx_mm = local_metric_projection(_tx[0], _tx[1],
+                                     _target[0], _target[1])
+    _receivers = [("46.5", "22.0"), ("45.5", "24.0"),
+                  ("44.9", "25.4"), ("47.0", "24.5")]
+    _measurements = []
+    for _index, (_lat, _lon) in enumerate(_receivers):
+        _rx = (parse_fixed(_lat), parse_fixed(_lon))
+        _rx_mm = local_metric_projection(_tx[0], _tx[1],
+                                         _rx[0], _rx[1])
+        _measurements.append({
+            "receiver_id": "RX%d" % _index,
+            "lat_fixed": _rx[0], "lon_fixed": _rx[1],
+            "path_sum_mm": (
+                _distance_mm(_tx_mm[0], _tx_mm[1], 0, 0)
+                + _distance_mm(_tx_mm[0], _tx_mm[1],
+                               _rx_mm[0], _rx_mm[1]) + 250),
+            "clock_group": "common",
+        })
+    _solution = solve_bistatic_position(_tx[0], _tx[1],
+                                        _measurements)
+    check("bistatic_solver_recovers_target",
+          _solution["status"] == "TARGET_POSITION_SOLVED"
+          and abs(_solution["target_lat_fixed"] - _target[0])
+          < ONE // 1000
+          and abs(_solution["target_lon_fixed"] - _target[1])
+          < ONE // 1000
+          and _solution["clock_bias_mm"] == {"common": 250}
+          and _solution["rms_mm"] <= 1
+          and _solution["gdop_fixed"] > 0)
+    check("bistatic_redundancy_operator",
+          overdetermination_operator(4, 1) == 1
+          and overdetermination_operator(3, 1) == 0
+          and overdetermination_operator(3, 2) == -1)
+    _exact = solve_bistatic_position(_tx[0], _tx[1],
+                                     _measurements[:3])
+    check("bistatic_exact_frame_refused",
+          _exact["status"] == "INSUFFICIENT_REDUNDANCY"
+          and _exact["target_position"] is None)
+    _split = [dict(item, clock_group="g%d" % index)
+              for index, item in enumerate(_measurements)]
+    check("bistatic_clock_groups_counted",
+          solve_bistatic_position(_tx[0], _tx[1], _split)
+          ["status"] == "INSUFFICIENT_REDUNDANCY")
+    _broken = [dict(item) for item in _measurements]
+    _broken[0]["path_sum_mm"] += 500000
+    _inconsistent = solve_bistatic_position(_tx[0], _tx[1],
+                                            _broken)
+    check("bistatic_residual_reported_separate",
+          _inconsistent["status"] == "RESIDUAL_ABOVE_LIMIT"
+          and _inconsistent["rms_mm"] > 1000
+          and len(_inconsistent["residuals_mm"]) == 4)
+    _ellipse_a = bistatic_ellipse(
+        _tx[0], _tx[1], _measurements[0]["lat_fixed"],
+        _measurements[0]["lon_fixed"],
+        (_measurements[0]["path_sum_mm"] - 250) * ONE // 1000)
+    _ellipse_b = bistatic_ellipse(
+        _tx[0], _tx[1], _measurements[1]["lat_fixed"],
+        _measurements[1]["lon_fixed"],
+        (_measurements[1]["path_sum_mm"] - 250) * ONE // 1000)
+    _intersection = ellipse_intersection_frame(_ellipse_a,
+                                               _ellipse_b)
+    check("ellipse_intersection_branches_computed",
+          _intersection["intersection_stands"]
+          and len(_intersection["intersection_points"]) == 2
+          and any(abs(point["lat_fixed"] - _target[0])
+                  < ONE // 1000
+                  and abs(point["lon_fixed"] - _target[1])
+                  < ONE // 1000
+                  for point in _intersection["intersection_points"]))
+    _omega = LogosDualFixed().process_industrial_workload(
+        "MACRO-GRID|%s|%d|%d|%d" % (
+            _solution["status"], _solution["target_lat_fixed"],
+            _solution["target_lon_fixed"], _solution["rms_mm"]))
+    _pcl = PCLMpnUFrame(4).dielectric_anomaly(
+        parse_fixed("0.042"))
+    _gate = macro_grid_decision_gate(
+        _solution, _omega, CosmicGrainMPNU(34).verdict(), _pcl)
+    check("decision_gate_locks_in_main_cycle",
+          _gate["decision"] == "TARGET_LOCKED"
+          and _gate["failed_conditions"] == [])
+    _omega_held = dict(_omega, STATUS="LO_PENDING")
+    check("decision_gate_omega_voice_decides",
+          macro_grid_decision_gate(
+              _solution, _omega_held,
+              CosmicGrainMPNU(34).verdict(), _pcl)
+          ["decision"] == "TARGET_HELD")
+    _tight = dict(_solution, rms_mm=1000)
+    check("decision_gate_mpnu_factor_decides",
+          macro_grid_decision_gate(
+              _tight, _omega,
+              {"state": "PERFECT_COHERENCE", "factor_fixed": ONE},
+              _pcl)["decision"] == "TARGET_LOCKED"
+          and macro_grid_decision_gate(
+              _tight, _omega, CosmicGrainMPNU(34).verdict(), _pcl)
+          ["decision"] == "TARGET_HELD")
+    check("decision_gate_pcl_voice_decides",
+          macro_grid_decision_gate(
+              _solution, _omega, CosmicGrainMPNU(34).verdict(),
+              PCLMpnUFrame(4).dielectric_anomaly(0))
+          ["decision"] == "TARGET_HELD")
+    check("decision_gate_solver_voice_decides",
+          macro_grid_decision_gate(
+              _inconsistent, _omega,
+              CosmicGrainMPNU(34).verdict(), _pcl)
+          ["decision"] == "TARGET_HELD")
     return checks
 
 

@@ -9,7 +9,8 @@ import hashlib
 ONE = 10**18
 PHI = 1618033988749894848
 DELTA_ZERO = 3105620015141858          # floor(phi^-12 * 10^18)
-RADICAL_0 = 55728090000841209           # integer sqrt(DELTA_ZERO * ONE)
+RADICAL_0 = 55728090000841214           # canonical: floor(phi^-6 * 10^18)
+RADICAL_0_FLOOR_ROOT = 55728090000841209  # derived: isqrt(DELTA_ZERO * ONE), 5 below canonical because DELTA_ZERO is itself a floor
 O7, O8, O11, O333 = 7, 8, 11, 333
 SYM_BASE, ASYM_BASE = 10, 11
 PULSE_CYCLE = (4, 6, 8, 9)

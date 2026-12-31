@@ -9,7 +9,7 @@ def raises(fn, exc=InvalidParameter):
     except exc: passed+=1; return
     raise AssertionError("expected raise")
 # constants exact
-ok(DELTA_ZERO==3105620015141858); ok(RADICAL_0**2<=DELTA_ZERO*ONE<(RADICAL_0+1)**2)
+ok(DELTA_ZERO==3105620015141858); ok(RADICAL_0==55728090000841214 and RADICAL_0_FLOOR_ROOT==RADICAL_0-5 and RADICAL_0_FLOOR_ROOT**2<=DELTA_ZERO*ONE<(RADICAL_0_FLOOR_ROOT+1)**2 and RADICAL_0**2//ONE==DELTA_ZERO)
 ok(PHI==1618033988749894848); ok(PULSE_CYCLE==(4,6,8,9)); ok(len(MODULES)==48)
 # strict types
 for bad in (1.0,True,"7",None):

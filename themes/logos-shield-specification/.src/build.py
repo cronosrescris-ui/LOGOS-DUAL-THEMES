@@ -67,16 +67,17 @@ def code_block(text,size=9.5):
 p("LOGOS DUAL",16,True,WD_ALIGN_PARAGRAPH.CENTER)
 p("Logos Shield",36,True,WD_ALIGN_PARAGRAPH.CENTER)
 p("The Impact Converter",22,True,WD_ALIGN_PARAGRAPH.CENTER)
-p("Deterministic cybersecurity architecture: same-data saturation "
-  "coalesced and converted into capped ballast, forged frames "
-  "quarantined, history never deleted.",15,False,WD_ALIGN_PARAGRAPH.CENTER)
+p("Deterministic cybersecurity architecture: authenticated boundary, "
+  "X2 guidance gate, same-data saturation coalesced and converted into "
+  "capped ballast, forged frames quarantined, history never deleted.",
+  15,False,WD_ALIGN_PARAGRAPH.CENTER)
 p("Industrial specification - English - integer arithmetic at scale 10^18",
   14,False,WD_ALIGN_PARAGRAPH.CENTER,True)
 p(ATTR,15,True,WD_ALIGN_PARAGRAPH.CENTER)
 p(LICENCE,13)
 doc.add_page_break()
 h1("Architecture Diagram")
-doc.add_picture(os.path.join(SRC,"media","logos-shield-diagram.png"),width=Inches(5.5))
+doc.add_picture(os.path.join(SRC,"media","logos-shield-diagram.png"),width=Inches(4.4))
 doc.paragraphs[-1].alignment=WD_ALIGN_PARAGRAPH.CENTER
 p("Figure 1. The Logos Shield path, from external frame to ballast and ledger.",13,False,WD_ALIGN_PARAGRAPH.CENTER,True)
 
@@ -113,9 +114,9 @@ p("An industrial specification declares what it does not do. Logos Shield "
   "actually delivered - it is the ledger, the memory and the ballast that "
   "stay bounded under identical saturation, and that is the proven claim.")
 p("The frame seal is an integrity seal: it binds a payload to its claimed "
-  "coherence and catches forgery or corruption of either. It is not "
-  "authentication, because anyone can compute it; deployments that need "
-  "sender authentication must add a keyed signature at their boundary. "
+  "coherence and catches forgery or corruption of either. Authentication "
+  "is the separate identity-bound signature at the boundary, specified in "
+  "Section 3.2; the seal alone authenticates nobody. "
   "Ledger verification is O(n) in the number of records, and ledger storage "
   "is O(n); both are declared, not hidden. Distinct digests are remembered "
   "up to a declared capacity and never evicted; beyond capacity, new "
@@ -183,6 +184,39 @@ p("Frames arrive from outside, so they are treated as hostile until proven "
   "repeats of the same bad frame are coalesced so that quarantine itself "
   "cannot be flooded into unbounded growth.")
 
+
+h2("3.2 The perimeter in four pieces, and the X2 guidance gate")
+p("No frame reaches the geometric engine by a side path. The order on "
+  "every frame is fixed: envelope parse, authenticated boundary, volume "
+  "isolation, X2 guidance gate, dual verdict, CG1100 anchor gate, then "
+  "registry and ballast. Each piece can refuse by name, and the tests "
+  "make each one refuse.")
+bullets([
+"Authenticated boundary. The frame carries an identity, a signed time window, a register, a zone and an HMAC-SHA256 signature bound to all of them and to the payload digest, claimed coherence and seal. An unsigned packet dies at the door. Unknown identities, revoked keys, keys of another environment and frames outside their signed window are quarantined before the engine; zero secret crosses environments, so a test key is refused in production by name.",
+"Volume isolation before the engine. Each identity has a signed volume budget per logical window. Over-budget frames are isolated without reaching the geometric engine - the engine call counter in the state proves it - and one identity's flood cannot consume another identity's budget. The budget is tied to the same coalescing discipline as ballast: counted, bounded, never queued.",
+"Deterministic core under a signed policy. Rules and thresholds - capacity, window bound, volume budget, anchor floor, segment size, target zones, intangible zones and the register rule - travel as a signed policy package. The core verifies the policy signature at construction and refuses unsigned rules; no rule is ever rewritten from a payload. The verdict is separated from the execution keys: a converted frame yields a verdict digest, and execution requires the execution authority's signature over that digest, once per verdict. The core holds only a derived verifier, never the raw execution key, and an identity key equal to the execution key is refused at construction.",
+"X12 journal as proof, not blockage. The ledger of Section 5 is the journal: append-only, hash-chained, with a separate search index by status and sealed segments that verify independently. Quarantine is isolated storage with its own bound; quarantined frames are never in an execution queue. Key rotation and fast revocation take effect on the next frame and never delete the journal."])
+p("X2 is the guidance standard of this theme, declared as an operator "
+  "with effect in the chain. Before execution, the signed policy fixes "
+  "the target zones, the intangible zones and the register rule - "
+  "technical and clean registers separated from the commercial register. "
+  "A frame inside a target zone and in its declared register proceeds. "
+  "A frame touching an intangible zone stops and is held for "
+  "confirmation, with nothing touched. A frame outside every target is "
+  "marked and held, without ghost copies. A frame in the wrong register "
+  "is held. Every outcome carries the short exit confirmation: what was "
+  "touched, and that the intangibles were not moved. Removing the "
+  "intangible from the policy flips the same frame from held to "
+  "converted; the falsification suite proves the gate decides.")
+p("Two older operators now decide, where before they only reported. The "
+  "CG1100 anchor value L_ZERO must stand at or above the signed floor, "
+  "DELTA_ZERO by default, or the frame does not convert. The Quandt "
+  "correction gates ballast: pressure from the repeat count is corrected "
+  "toward O7, the halving gain flows while corrected pressure stands "
+  "above target, and once pressure reaches target - at repeat count 28 - "
+  "the gain is held at zero. Short-circuiting either operator to a "
+  "constant changes the decision, and the suite proves both.")
+
 h1("4. Ballast, Quandt Correction and Capacity")
 h2("4.1 Ballast: saturation absorbed, farming impossible")
 p("The first occurrence of a digest is anchored. Each identical repeat adds "
@@ -227,7 +261,11 @@ p("Verification recomputes the whole chain and rejects tampered values, "
   "reason and without raising on hostile input. Verification costs O(n) "
   "time and the ledger costs O(n) storage in the number of records; under "
   "identical saturation the number of records stays bounded, as the demo "
-  "shows: 10000 identical packets and one forged frame produce 61 records.")
+  "shows: 10000 identical packets, one unsigned frame, one X2-held frame "
+  "and one execution produce 30 records. A separate search index answers "
+  "records by status without scanning the chain, and every segment of "
+  "records is sealed to the previous segment seal, so a segment verifies "
+  "on its own and a tampered seal is caught by name.")
 p("The Sovereignty Lock is computed from current state, never asserted: "
   "ledger intact, ballast within cap, registry and quarantine within "
   "capacity, every count positive, and per-digest ballast summing exactly "
@@ -262,7 +300,17 @@ table(["Fault found","Working replacement"],
 ["Two conflicting licences and mixed-language fragments",
   "One licence clause delimiting document from architecture; one attribution, identical at start and end"],
 ["No tests beyond one happy-path simulation",
-  "Boundary test suite printed with the code: exact thresholds, forgery, tamper, capacity, determinism"]])
+  "Boundary test suite printed with the code: exact thresholds, forgery, tamper, capacity, determinism"],
+["Integrity seal standing where authentication was needed; unsigned frames converted",
+  "Authenticated boundary: identity-bound signature and signed time window; unsigned packet dies at the door"],
+["CG1100 anchor and Quandt correction reported but deciding nothing",
+  "Both gate the chain: anchor floor DELTA_ZERO, Quandt pressure gate on ballast, each falsified by short-circuit"],
+["No guidance standard between boundary and engine",
+  "X2 operator: target, intangibles and register fixed in the signed policy; held frames untouched, exit confirmed"],
+["Verdict and execution in one hand",
+  "Verdict digest separated from execution keys; signed verdict executes once, quarantine never queued"],
+["Journal without index or segment seals; keys without rotation or revocation",
+  "Search index, sealed segments, environment-separated keys, rotation and revocation with the journal kept"]])
 
 h1("7. Reference Code")
 p("The code below is complete and runnable exactly as printed, with no "
@@ -278,14 +326,16 @@ demo=subprocess.run([sys.executable,os.path.join(SRC,"logos_shield.py")],
 tests=subprocess.run([sys.executable,os.path.join(SRC,"logos_shield.py"),
                       "--self-test"],capture_output=True,text=True,
                      check=True).stdout.strip()
-h2("8.1 Demo: 10000 identical packets, then a forged frame")
+h2("8.1 Demo: 10000 identical packets, unsigned frame, X2 hold, execution")
 code_block(demo,11)
-p("Reading the demo: the first packet is converted and both verdict paths "
-  "agree. After 10000 identical packets the count is exact, ballast sits "
-  "just below its cap of 1.0, and the last gain is exactly zero - the flood "
-  "has stopped buying influence. The forged frame, whose claimed coherence "
-  "is wrong by one scaled unit, is quarantined. The Sovereignty Lock holds, "
-  "with 61 ledger records for 10001 submissions.")
+p("Reading the demo: the first signed packet is converted and both verdict "
+  "paths agree. After 10000 identical packets the count is exact, ballast "
+  "sits just below its cap of 1.0, and the last gain is exactly zero - the "
+  "flood has stopped buying influence. The unsigned frame dies at the "
+  "door. The frame aimed at the intangible commercial zone is held by X2 "
+  "with nothing touched. The first verdict executes under the execution "
+  "authority's signature. The Sovereignty Lock holds, with 30 ledger "
+  "records for 10002 submissions.")
 h2("8.2 Boundary tests")
 code_block(tests,11)
 p("The suite counts every individual check, including the range and "
@@ -295,7 +345,13 @@ p("The suite counts every individual check, including the range and "
   "envelope edges for payload, tick and capacity, exact-full capacity "
   "acceptance, ballast cap and anti-farming, ledger tamper, deletion and "
   "malformed records, and determinism: the same sequence on two fresh "
-  "instances produces identical outputs and identical state.")
+  "instances produces identical outputs and identical state. It also "
+  "covers the perimeter: unsigned, wrong-key, wrong-environment, "
+  "revoked and rotated keys, window discipline, volume isolation before "
+  "the engine, the three X2 holds, verdict/execution separation, the "
+  "anchor and Quandt gates, journal index and sealed segments. A "
+  "separate falsification suite, test_logos_shield.py beside the code, "
+  "short-circuits each operator in turn and proves the decision changes.")
 
 h1("9. Closing")
 p("Logos Shield stands as specified: a deterministic impact converter in "

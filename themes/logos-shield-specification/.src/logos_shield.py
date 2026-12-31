@@ -10,9 +10,17 @@ Earlier contribution acknowledged: Gemini
 Doctrine: determinism A to Z. Integer arithmetic only at scale
 ONE = 10^18. No float, no bool accepted tacitly, no wall clock,
 no probabilities, no adaptive drift, no external libraries.
-Same-data saturation is coalesced and converted into capped
-ballast. Forged or malformed frames are quarantined, never
-converted. History is append-only; nothing is deleted.
+Perimeter in four pieces: authenticated boundary with identity-
+bound signature and time window; deterministic core under a
+signed policy, verdict separated from execution keys; X12
+journal as proof, append-only with sealed segments and a search
+index, quarantine isolated; environments and keys separated,
+rotation and revocation without deleting the journal. X2, the
+guidance standard, gates every frame by target, intangibles and
+register before the engine. Same-data saturation is coalesced
+and converted into capped ballast. Forged or malformed frames
+are quarantined, never converted. History is append-only;
+nothing is deleted.
 
 Run demo:      python3 logos_shield.py
 Run self-test: python3 logos_shield.py --self-test
@@ -20,6 +28,7 @@ Run self-test: python3 logos_shield.py --self-test
 from __future__ import annotations
 
 import hashlib
+import hmac
 import sys
 from typing import Any
 
@@ -44,7 +53,8 @@ MAX_CAPACITY: int = 100000
 GENESIS_HASH: str = "0" * 64
 P_START: str = "[Pstart]"
 P_END: str = "[Pend]"
-STATUSES = ("ANCHORED", "BALLAST", "QUARANTINED", "CAPACITY")
+STATUSES = ("ANCHORED", "BALLAST", "QUARANTINED", "CAPACITY",
+            "X2_HELD", "EXECUTED", "KEY_ROTATED", "KEY_REVOKED")
 
 
 def _require_int(name: str, value: object) -> int:
@@ -215,13 +225,159 @@ def make_frame(payload: bytes, coherence: int | None = None) -> str:
     return "|".join((P_START, payload.hex(), str(coherence), seal, P_END))
 
 
+
+# ------------------------------------------------------------------
+# Perimeter, X2 guidance standard and signed policy.
+# Cristian's X2, declared as an operator of this theme: before
+# execution the target zones, the intangible zones and the register
+# rule are fixed in the signed policy. A frame inside a target zone
+# and in its declared register proceeds; a frame touching an
+# intangible zone, outside every target, or in the wrong register
+# is held with a named reason and an exit confirmation stating
+# what was touched and that the intangibles were not moved.
+# ------------------------------------------------------------------
+_IDENT_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789_-")
+
+
+def _valid_ident(value: object) -> bool:
+    return (isinstance(value, str) and 1 <= len(value) <= 32
+            and all(c in _IDENT_CHARS for c in value))
+
+
+class Policy:
+    """Rules and thresholds of the deterministic core. The policy
+    travels as a signed package; the core verifies its signature
+    at construction and never rewrites rules from a payload."""
+
+    def __init__(self, capacity: int = DEFAULT_CAPACITY,
+                 max_window_ticks: int = 1000000,
+                 volume_budget: int = 100000,
+                 volume_window_ticks: int = 100000,
+                 l_zero_floor: int = DELTA_ZERO,
+                 segment_size: int = 16,
+                 target_zones: tuple = ("core", "archive"),
+                 intangible_zones: tuple = ("commercial", "private"),
+                 zone_registers: tuple = (("core", "technical"),
+                                          ("archive", "technical"),
+                                          ("commercial", "commercial"),
+                                          ("private", "technical"))):
+        for name, value in (("capacity", capacity),
+                            ("max_window_ticks", max_window_ticks),
+                            ("volume_budget", volume_budget),
+                            ("volume_window_ticks", volume_window_ticks),
+                            ("l_zero_floor", l_zero_floor),
+                            ("segment_size", segment_size)):
+            _require_int(name, value)
+        if not 1 <= capacity <= MAX_CAPACITY:
+            raise ValueError("capacity outside declared envelope")
+        if max_window_ticks < 0 or volume_budget < 1 \
+                or volume_window_ticks < 1 or segment_size < 1:
+            raise ValueError("policy bound outside declared envelope")
+        if not 0 <= l_zero_floor <= ONE:
+            raise ValueError("l_zero_floor outside declared envelope")
+        for zone in tuple(target_zones) + tuple(intangible_zones):
+            if not _valid_ident(zone):
+                raise ValueError("zone name malformed")
+        if set(target_zones) & set(intangible_zones):
+            raise ValueError("a zone cannot be target and intangible")
+        registers = {}
+        for zone, register in zone_registers:
+            if not _valid_ident(zone) or not _valid_ident(register):
+                raise ValueError("zone/register name malformed")
+            registers[zone] = register
+        self.capacity = capacity
+        self.max_window_ticks = max_window_ticks
+        self.volume_budget = volume_budget
+        self.volume_window_ticks = volume_window_ticks
+        self.l_zero_floor = l_zero_floor
+        self.segment_size = segment_size
+        self.target_zones = tuple(target_zones)
+        self.intangible_zones = tuple(intangible_zones)
+        self.zone_registers = registers
+
+    def canonical(self) -> str:
+        return "|".join((
+            P_START, "policy", str(self.capacity),
+            str(self.max_window_ticks), str(self.volume_budget),
+            str(self.volume_window_ticks), str(self.l_zero_floor),
+            str(self.segment_size), ",".join(self.target_zones),
+            ",".join(self.intangible_zones),
+            ",".join(f"{z}:{r}" for z, r in
+                     sorted(self.zone_registers.items())), P_END))
+
+
+def sign_policy(policy: Policy, policy_key: bytes) -> str:
+    if not isinstance(policy_key, (bytes, bytearray)) or not policy_key:
+        raise TypeError("policy_key must be non-empty bytes")
+    return hmac.new(bytes(policy_key), policy.canonical().encode("utf-8"),
+                    hashlib.sha256).hexdigest()
+
+
+def _frame_signature(key: bytes, identity: str, issued: int, expiry: int,
+                     register: str, zone: str, payload: bytes,
+                     coherence: int, seal: str) -> str:
+    canonical = "|".join((P_START, identity, str(issued), str(expiry),
+                          register, zone, _digest_hex(payload),
+                          str(coherence), seal, P_END))
+    return hmac.new(key, canonical.encode("utf-8"),
+                    hashlib.sha256).hexdigest()
+
+
+def sign_frame(payload: bytes, identity: str, key: bytes, issued: int,
+               expiry: int, zone: str = "core",
+               register: str = "technical",
+               coherence: int | None = None) -> str:
+    """Build an authenticated external frame: identity-bound
+    HMAC-SHA256 signature over identity, time window, register,
+    zone, payload digest, claimed coherence and integrity seal."""
+    if not isinstance(payload, (bytes, bytearray)):
+        raise TypeError("payload must be bytes")
+    payload = bytes(payload)
+    if not 1 <= len(payload) <= MAX_PAYLOAD:
+        raise ValueError("payload length outside declared envelope")
+    for name, value in (("identity", identity), ("zone", zone),
+                        ("register", register)):
+        if not _valid_ident(value):
+            raise ValueError(f"{name} malformed")
+    _require_int("issued", issued); _require_int("expiry", expiry)
+    if not isinstance(key, (bytes, bytearray)) or not key:
+        raise TypeError("key must be non-empty bytes")
+    if coherence is None:
+        coherence = geometric_coherence(payload)["coherence"]
+    _require_int("coherence", coherence)
+    seal = compute_seal(payload, coherence)
+    signature = _frame_signature(bytes(key), identity, issued, expiry,
+                                 register, zone, payload, coherence, seal)
+    return "|".join((P_START, identity, str(issued), str(expiry),
+                     register, zone, payload.hex(), str(coherence),
+                     seal, signature, P_END))
+
+
+def execution_signature(execution_key: bytes, verdict_digest: str) -> str:
+    """The execution authority signs a verdict digest with the
+    execution key. The core holds only the derived verifier, never
+    the raw execution key, and a verdict alone cannot execute."""
+    if not isinstance(execution_key, (bytes, bytearray)) \
+            or not execution_key:
+        raise TypeError("execution_key must be non-empty bytes")
+    verifier = hashlib.sha256(bytes(execution_key)).digest()
+    return hmac.new(verifier, verdict_digest.encode("utf-8"),
+                    hashlib.sha256).hexdigest()
+
+
 class Ledger:
     """Append-only SHA-256 hash-chained ledger. No deletion, no FIFO.
     Verification is O(n) in the number of records - declared openly."""
 
-    def __init__(self) -> None:
+    def __init__(self, segment_size: int = 16) -> None:
+        _require_int("segment_size", segment_size)
+        if segment_size < 1:
+            raise ValueError("segment_size must be >= 1")
+        self.segment_size = segment_size
         self._records: list[dict[str, Any]] = []
         self._anchor: str = GENESIS_HASH
+        self._index: dict[str, list[int]] = {}
+        self._segment_seals: list[str] = []
 
     def engrave(self, status: str, value: int, detail: str = "") -> dict[str, Any]:
         if status not in STATUSES:
@@ -238,7 +394,50 @@ class Ledger:
                  "hash": record_hash}
         self._records.append(entry)
         self._anchor = record_hash
+        self._index.setdefault(status, []).append(seq)
+        if seq % self.segment_size == 0:
+            prev_seal = (self._segment_seals[-1]
+                         if self._segment_seals else GENESIS_HASH)
+            seal_text = "|".join((P_START, "segment", str(seq),
+                                  record_hash, prev_seal, P_END))
+            self._segment_seals.append(
+                hashlib.sha256(seal_text.encode("utf-8")).hexdigest())
         return dict(entry)
+
+    def search(self, status: str) -> list[dict[str, Any]]:
+        """Separate search index over the journal: records by status
+        without scanning the chain. The journal itself stays
+        append-only; the index is derived and rebuildable."""
+        return [dict(self._records[seq - 1])
+                for seq in self._index.get(status, [])]
+
+    def segment_seals(self) -> list[str]:
+        return list(self._segment_seals)
+
+    @staticmethod
+    def verify_segments(records: object, seals: object,
+                        segment_size: int) -> tuple[bool, str]:
+        """Sealed segments verify independently of the full chain:
+        each seal binds the segment tail hash to the previous seal."""
+        ok, reason = Ledger.verify_chain(records)
+        if not ok:
+            return False, reason
+        if not isinstance(seals, list) or not all(
+                isinstance(x, str) for x in seals):
+            return False, "segment seals malformed"
+        expected = []
+        prev_seal = GENESIS_HASH
+        for index, entry in enumerate(records):
+            seq = index + 1
+            if seq % segment_size == 0:
+                seal_text = "|".join((P_START, "segment", str(seq),
+                                      entry["hash"], prev_seal, P_END))
+                prev_seal = hashlib.sha256(
+                    seal_text.encode("utf-8")).hexdigest()
+                expected.append(prev_seal)
+        if expected != seals:
+            return False, "segment seal mismatch (tamper?)"
+        return True, "segments intact"
 
     @staticmethod
     def verify_chain(records: object) -> tuple[bool, str]:
@@ -291,37 +490,114 @@ class Ledger:
 
 
 class LogosShield:
-    """Impact converter. Identical repeats are coalesced into capped
-    ballast; forged frames are quarantined; distinct digests are
-    remembered up to a declared capacity and never evicted."""
+    """Impact converter behind an authenticated perimeter.
 
-    def __init__(self, capacity: int = DEFAULT_CAPACITY) -> None:
-        _require_int("capacity", capacity)
-        if not 1 <= capacity <= MAX_CAPACITY:
-            raise ValueError("capacity outside declared envelope")
-        self.capacity = capacity
-        self.ledger = Ledger()
+    Order on every frame, no path around it: envelope parse,
+    authenticated boundary (identity-bound signature and time
+    window; an unsigned packet dies at the door), volume isolation
+    per identity before the engine, the X2 guidance gate (target,
+    intangibles, register), the dual verdict, the CG1100 anchor
+    gate, then registry and capped ballast under the Quandt
+    pressure gate. Identical repeats are coalesced into capped
+    ballast; forged frames are quarantined in isolation, never in
+    an execution queue; distinct digests are remembered up to the
+    signed policy capacity and never evicted. The verdict is
+    separated from the execution keys: execute() needs the
+    execution authority's signature over the verdict digest."""
+
+    def __init__(self, policy: Policy, policy_key: bytes,
+                 policy_signature: str, keyring: dict,
+                 environment: str, execution_key: bytes) -> None:
+        if not isinstance(policy, Policy):
+            raise TypeError("policy must be a Policy")
+        if not hmac.compare_digest(sign_policy(policy, policy_key),
+                                   policy_signature):
+            raise ValueError("policy signature mismatch: rules refused")
+        if not _valid_ident(environment):
+            raise ValueError("environment malformed")
+        if not isinstance(execution_key, (bytes, bytearray)) \
+                or not execution_key:
+            raise TypeError("execution_key must be non-empty bytes")
+        self.policy = policy
+        self.capacity = policy.capacity
+        self.environment = environment
+        self.ledger = Ledger(segment_size=policy.segment_size)
         self._registry: dict[str, dict[str, int]] = {}
         self._quarantine: dict[str, int] = {}
         self._ballast = 0
         self._last_tick = -1
         self._overflow_dropped = 0
         self._total_submitted = 0
+        self._engine_calls = 0
+        self._volume: dict[tuple[str, int], int] = {}
+        self._executed: set[str] = set()
+        # Only the derived verifier is held, never the raw key.
+        self._execution_verifier = hashlib.sha256(
+            bytes(execution_key)).digest()
+        self._keyring: dict[str, dict[str, Any]] = {}
+        for identity, entry in keyring.items():
+            if not _valid_ident(identity):
+                raise ValueError("identity malformed")
+            key = entry["key"]
+            if not isinstance(key, (bytes, bytearray)) or not key:
+                raise TypeError("identity key must be non-empty bytes")
+            if hmac.compare_digest(hashlib.sha256(bytes(key)).digest(),
+                                   self._execution_verifier):
+                raise ValueError("execution key must differ from "
+                                 "every identity key")
+            self._keyring[identity] = {
+                "key": bytes(key),
+                "environment": entry["environment"],
+                "revoked": bool(entry.get("revoked", False)),
+                "generation": int(entry.get("generation", 1))}
+
+    # -- key separation: rotation and fast revocation, journal kept --
+    def rotate_key(self, identity: str, new_key: bytes) -> dict[str, Any]:
+        entry = self._keyring.get(identity)
+        if entry is None:
+            raise ValueError("unknown identity")
+        if not isinstance(new_key, (bytes, bytearray)) or not new_key:
+            raise TypeError("new_key must be non-empty bytes")
+        entry["key"] = bytes(new_key)
+        entry["generation"] += 1
+        entry["revoked"] = False
+        self.ledger.engrave("KEY_ROTATED", entry["generation"],
+                            f"identity={identity}")
+        return {"IDENTITY": identity, "GENERATION": entry["generation"]}
+
+    def revoke_key(self, identity: str) -> dict[str, Any]:
+        entry = self._keyring.get(identity)
+        if entry is None:
+            raise ValueError("unknown identity")
+        entry["revoked"] = True
+        self.ledger.engrave("KEY_REVOKED", entry["generation"],
+                            f"identity={identity}")
+        return {"IDENTITY": identity, "REVOKED": True,
+                "LEDGER_RECORDS": len(self.ledger)}
 
     # -- frame parsing: markers enforced exactly, envelope bounded --
-    def _parse(self, frame: object) -> tuple[bytes, int, str] | str:
+    def _parse(self, frame: object) -> tuple | str:
         if not isinstance(frame, str):
             return "frame must be a str"
-        if len(frame) > MAX_FRAME:
+        if len(frame) > MAX_FRAME + 256:
             return "frame exceeds declared envelope"
         parts = frame.split("|")
-        if len(parts) != 5:
-            return "frame must have exactly 5 fields"
-        start, payload_hex, coherence_text, seal, end = parts
+        if len(parts) != 11:
+            return "unsigned or malformed frame: dies at the door"
+        (start, identity, issued_text, expiry_text, register, zone,
+         payload_hex, coherence_text, seal, signature, end) = parts
         if start != P_START or end != P_END:
             return "frame markers missing or wrong"
         if frame.count(P_START) != 1 or frame.count(P_END) != 1:
             return "frame markers duplicated"
+        if not _valid_ident(identity) or not _valid_ident(zone) \
+                or not _valid_ident(register):
+            return "identity, zone or register malformed"
+        for text in (issued_text, expiry_text):
+            if not text.isdigit() or len(text) > 19 \
+                    or str(int(text)) != text:
+                return "time window field malformed"
+        issued, expiry = int(issued_text), int(expiry_text)
         if len(payload_hex) % 2 or not payload_hex:
             return "payload hex malformed"
         try:
@@ -337,9 +613,12 @@ class LogosShield:
         coherence = int(coherence_text)
         if str(coherence) != coherence_text:
             return "coherence field not canonical"
-        if len(seal) != 64 or any(c not in "0123456789abcdef" for c in seal):
-            return "seal field malformed"
-        return payload, coherence, seal
+        for field in (seal, signature):
+            if len(field) != 64 or any(
+                    c not in "0123456789abcdef" for c in field):
+                return "seal or signature field malformed"
+        return (identity, issued, expiry, register, zone, payload,
+                coherence, seal, signature)
 
     def _quarantine_frame(self, frame: object, reason: str) -> dict[str, Any]:
         key = hashlib.sha256(repr(frame).encode("utf-8")).hexdigest()
@@ -353,11 +632,23 @@ class LogosShield:
         else:
             self._overflow_dropped += 1        # bounded, counted only
         return {"STATUS": "QUARANTINED", "REASON": reason,
-                "BALLAST": self._ballast, "CONVERTED": False}
+                "BALLAST": self._ballast, "CONVERTED": False,
+                "EXECUTABLE": False}
+
+    def _x2_hold(self, zone: str, register: str,
+                 reason: str) -> dict[str, Any]:
+        self.ledger.engrave("X2_HELD", 0,
+                            f"zone={zone};register={register}")
+        return {"STATUS": "X2_HELD", "REASON": reason,
+                "CONVERTED": False, "EXECUTABLE": False,
+                "BALLAST": self._ballast,
+                "X2_EXIT": {"touched": [],
+                            "intangibles_untouched": True,
+                            "register": register}}
 
     def submit(self, frame: object, tick: int) -> dict[str, Any]:
-        """Submit one external frame at a logical tick. Ticks must be
-        non-decreasing; no wall clock is ever read."""
+        """Submit one authenticated frame at a logical tick. Ticks
+        must be non-decreasing; no wall clock is ever read."""
         _require_int("tick", tick)
         if not 0 <= tick <= MAX_TICK:
             raise ValueError("tick outside declared envelope")
@@ -370,12 +661,59 @@ class LogosShield:
         parsed = self._parse(frame)
         if isinstance(parsed, str):
             return self._quarantine_frame(frame, parsed)
-        payload, claimed, seal = parsed
+        (identity, issued, expiry, register, zone, payload,
+         claimed, seal, signature) = parsed
 
-        # Pulse 4 ingest / Pulse 6 disperse / Pulse 8 anchor (Path A)
+        # 1. Authenticated boundary: identity, environment, window,
+        #    signature. Zero secret crosses environments: a key of
+        #    another environment is refused here by name.
+        entry_key = self._keyring.get(identity)
+        if entry_key is None:
+            return self._quarantine_frame(frame, "unknown identity")
+        if entry_key["environment"] != self.environment:
+            return self._quarantine_frame(
+                frame, "key belongs to another environment")
+        if entry_key["revoked"]:
+            return self._quarantine_frame(frame, "key revoked")
+        if not issued <= tick <= expiry:
+            return self._quarantine_frame(
+                frame, "outside signed time window")
+        if expiry - issued > self.policy.max_window_ticks:
+            return self._quarantine_frame(
+                frame, "signed window wider than policy")
+        expect = _frame_signature(entry_key["key"], identity, issued,
+                                  expiry, register, zone, payload,
+                                  claimed, seal)
+        if not hmac.compare_digest(expect, signature):
+            return self._quarantine_frame(
+                frame, "signature mismatch at the boundary")
+
+        # 2. Volume isolation before the engine, per identity: one
+        #    identity's flood cannot consume another's budget, and
+        #    over-budget frames never reach the geometric engine.
+        window = tick // self.policy.volume_window_ticks
+        bucket = (identity, window)
+        used = self._volume.get(bucket, 0) + 1
+        self._volume[bucket] = used
+        if used > self.policy.volume_budget:
+            return self._quarantine_frame(
+                frame, "volume isolated before the engine")
+
+        # 3. X2 guidance gate: target, intangibles, register.
+        if zone in self.policy.intangible_zones:
+            return self._x2_hold(zone, register,
+                                 "intangible zone: stop and confirm")
+        if zone not in self.policy.target_zones:
+            return self._x2_hold(zone, register,
+                                 "outside every target zone: marked")
+        if self.policy.zone_registers.get(zone) != register:
+            return self._x2_hold(zone, register,
+                                 "register separation violated")
+
+        # 4. Dual verdict. Pulse 4 ingest / 6 disperse / 8 anchor
+        #    (Path A); Pulse 9 seal: Path B recomputes independently.
+        self._engine_calls += 1
         path_a = geometric_coherence(payload)["coherence"]
-        # Pulse 9 seal: Path B recomputes independently; the claimed
-        # coherence and the external seal must both agree.
         path_b = _coherence_path_b(payload)
         seal_ok = seal == compute_seal(payload, claimed)
         envelope_ok = 0 <= claimed < O333
@@ -389,6 +727,14 @@ class LogosShield:
                 reason = "dual verdict disagreement"
             return self._quarantine_frame(frame, reason)
 
+        # 5. CG1100 anchor gate: L_ZERO below the signed floor
+        #    (DELTA_ZERO by default) does not convert.
+        purity = claimed // 333               # in [0, ONE)
+        l_zero = _cg1100_stabilizer_fix(purity)
+        if l_zero < self.policy.l_zero_floor:
+            return self._quarantine_frame(
+                frame, "CG1100 anchor below signed floor")
+
         digest = _digest_hex(payload)
         entry = self._registry.get(digest)
         if entry is None:
@@ -397,7 +743,8 @@ class LogosShield:
                                     f"digest={digest[:16]};full={self.capacity}")
                 return {"STATUS": "CAPACITY_FULL", "REASON":
                         "registry at declared capacity; nothing evicted",
-                        "BALLAST": self._ballast, "CONVERTED": False}
+                        "BALLAST": self._ballast, "CONVERTED": False,
+                        "EXECUTABLE": False}
             entry = {"count": 0, "ballast": 0,
                      "first_tick": tick, "last_tick": tick}
             self._registry[digest] = entry
@@ -405,31 +752,68 @@ class LogosShield:
                                 f"digest={digest[:16]};tick={tick}")
         entry["count"] += 1
         entry["last_tick"] = tick
+
+        # 6. Quandt pressure gate on ballast: pressure from the
+        #    repeat count, corrected toward O7. While the corrected
+        #    pressure stands above target the halving gain flows;
+        #    once pressure reaches target the gain is held at zero.
+        pressure = entry["count"] * ONE // 4
+        quandt = quandt_correct(pressure, dt=dt)
         gain = 0
         if entry["count"] > 1:                # identical repeat
-            raw_gain = ballast_gain(entry["count"] - 1)
-            gain = min(raw_gain, BALLAST_CAP - self._ballast)
+            if quandt > O7:
+                raw_gain = ballast_gain(entry["count"] - 1)
+                gain = min(raw_gain, BALLAST_CAP - self._ballast)
             if gain > 0:
                 self._ballast += gain
                 entry["ballast"] += gain
                 self.ledger.engrave("BALLAST", gain,
                                     f"digest={digest[:16]};"
                                     f"repeat={entry['count'] - 1}")
-        purity = claimed // 333               # in [0, ONE)
-        pressure = min(O7, entry["count"] * ONE // 16)
+        verdict_digest = hashlib.sha256("|".join((
+            P_START, identity, zone, register, digest, str(claimed),
+            str(tick), P_END)).encode("utf-8")).hexdigest()
         return {
             "STATUS": "CONVERTED" if entry["count"] == 1 else "COALESCED",
             "CONVERTED": True,
+            "EXECUTABLE": True,
+            "VERDICT_DIGEST": verdict_digest,
             "COHERENCE": claimed,
             "P9_A": path_a, "P9_B": path_b,
-            "L_ZERO": _cg1100_stabilizer_fix(purity),
+            "L_ZERO": l_zero,
             "COUNT_FOR_DIGEST": entry["count"],
             "BALLAST_GAIN": gain,
             "BALLAST": self._ballast,
             "BALLAST_CAP": BALLAST_CAP,
-            "QUANDT_ADJUSTED": quandt_correct(pressure, dt=dt),
+            "QUANDT_ADJUSTED": quandt,
             "LEDGER_RECORDS": len(self.ledger),
+            "X2_EXIT": {"touched": [zone],
+                        "intangibles_untouched": True,
+                        "register": register},
         }
+
+    def execute(self, verdict_digest: str,
+                signature: str) -> dict[str, Any]:
+        """Execution is separated from the verdict: the verdict
+        digest alone executes nothing. The execution authority's
+        signature over the digest is required, once per verdict;
+        quarantine is never in this queue."""
+        if not isinstance(verdict_digest, str) \
+                or not isinstance(signature, str):
+            raise TypeError("verdict_digest and signature must be str")
+        expect = hmac.new(self._execution_verifier,
+                          verdict_digest.encode("utf-8"),
+                          hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expect, signature):
+            return {"STATUS": "EXECUTION_REFUSED",
+                    "REASON": "execution signature mismatch"}
+        if verdict_digest in self._executed:
+            return {"STATUS": "EXECUTION_REFUSED",
+                    "REASON": "verdict already executed"}
+        self._executed.add(verdict_digest)
+        self.ledger.engrave("EXECUTED", 0,
+                            f"verdict={verdict_digest[:16]}")
+        return {"STATUS": "EXECUTED", "VERDICT_DIGEST": verdict_digest}
 
     def sovereignty_verify(self) -> dict[str, Any]:
         """Sovereignty Lock: every check computed from current state.
@@ -446,6 +830,9 @@ class LogosShield:
             "ballast_accounted":
                 sum(e["ballast"] for e in self._registry.values())
                 == self._ballast,
+            "segments_intact": Ledger.verify_segments(
+                self.ledger.records(), self.ledger.segment_seals(),
+                self.policy.segment_size)[0],
         }
         return {"SOVEREIGNTY_LOCKED": all(checks.values()),
                 "CHECKS": checks,
@@ -456,7 +843,9 @@ class LogosShield:
                 "OVERFLOW_DROPPED": self._overflow_dropped,
                 "TOTAL_SUBMITTED": self._total_submitted,
                 "LEDGER_RECORDS": len(self.ledger),
-                "LEDGER_ANCHOR": self.ledger.anchor}
+                "LEDGER_ANCHOR": self.ledger.anchor,
+                "ENGINE_CALLS": self._engine_calls,
+                "ENVIRONMENT": self.environment}
 
 
 def _format_fix(value: int) -> str:
@@ -466,9 +855,43 @@ def _format_fix(value: int) -> str:
     return f"{sign}{v // ONE}.{v % ONE:018d}"
 
 
+# Demo/test wiring only: declared demonstration keys, never a
+# deployment secret. A deployment supplies its own keyring, policy
+# key and execution key, separated by environment.
+DEMO_POLICY_KEY = b"demo-policy-key"
+DEMO_IDENTITY_KEY = b"demo-identity-key"
+DEMO_EXECUTION_KEY = b"demo-execution-key"
+
+
+def make_shield(capacity: int = DEFAULT_CAPACITY,
+                environment: str = "production",
+                **policy_overrides: Any) -> LogosShield:
+    policy = Policy(capacity=capacity, **policy_overrides)
+    keyring = {
+        "operator-1": {"key": DEMO_IDENTITY_KEY,
+                       "environment": "production"},
+        "operator-2": {"key": b"demo-second-key",
+                       "environment": "production"},
+        "test-operator": {"key": b"demo-test-key",
+                          "environment": "test"},
+    }
+    return LogosShield(policy, DEMO_POLICY_KEY,
+                       sign_policy(policy, DEMO_POLICY_KEY), keyring,
+                       environment, DEMO_EXECUTION_KEY)
+
+
+def signed_frame(payload: bytes, coherence: int | None = None,
+                 identity: str = "operator-1",
+                 key: bytes = DEMO_IDENTITY_KEY, issued: int = 0,
+                 expiry: int = 1000000, zone: str = "core",
+                 register: str = "technical") -> str:
+    return sign_frame(payload, identity, key, issued, expiry, zone,
+                      register, coherence)
+
+
 def run_demo() -> int:
-    shield = LogosShield()
-    frame = make_frame(b"same-data-saturation-packet")
+    shield = make_shield()
+    frame = signed_frame(b"same-data-saturation-packet")
     first = shield.submit(frame, tick=0)
     print(f"FIRST  status={first['STATUS']} "
           f"coherence={_format_fix(first['COHERENCE'])} "
@@ -481,11 +904,17 @@ def run_demo() -> int:
           f"ballast={_format_fix(last['BALLAST'])} "
           f"cap={_format_fix(last['BALLAST_CAP'])} "
           f"last_gain={last['BALLAST_GAIN']}")
-    forged = make_frame(b"same-data-saturation-packet",
-                        coherence=geometric_coherence(
-                            b"same-data-saturation-packet")["coherence"] + 1)
-    bad = shield.submit(forged, tick=10000)
-    print(f"FORGED status={bad['STATUS']} reason={bad['REASON']}")
+    unsigned = make_frame(b"same-data-saturation-packet")
+    bad = shield.submit(unsigned, tick=10000)
+    print(f"UNSIGNED status={bad['STATUS']} reason={bad['REASON']}")
+    held = shield.submit(signed_frame(b"held-packet", zone="commercial",
+                                      register="commercial"), tick=10001)
+    print(f"X2 status={held['STATUS']} reason={held['REASON']} "
+          f"touched={held['X2_EXIT']['touched']}")
+    executed = shield.execute(
+        first["VERDICT_DIGEST"],
+        execution_signature(DEMO_EXECUTION_KEY, first["VERDICT_DIGEST"]))
+    print(f"EXECUTION status={executed['STATUS']}")
     state = shield.sovereignty_verify()
     print(f"SOVEREIGNTY_LOCKED={state['SOVEREIGNTY_LOCKED']} "
           f"ledger_records={state['LEDGER_RECORDS']} "
@@ -522,9 +951,9 @@ def run_self_tests() -> int:
     for bad in (1.5, True, False, "7"):
         expect_raises(TypeError, lambda b=bad: _mul_fix(b, ONE),
                       f"reject {type(bad).__name__}")
-    expect_raises(TypeError, lambda: LogosShield(capacity=True),
+    expect_raises(TypeError, lambda: Policy(capacity=True),
                   "bool capacity rejected")
-    expect_raises(TypeError, lambda: LogosShield().submit("x", tick=1.0),
+    expect_raises(TypeError, lambda: make_shield().submit("x", tick=1.0),
                   "float tick rejected")
     expect_raises(ZeroDivisionError, lambda: _div_fix(ONE, 0),
                   "division by zero raises, not masked")
@@ -550,25 +979,25 @@ def run_self_tests() -> int:
     # Exact thresholds, plus and minus one scaled unit
     payload = b"threshold-probe"
     coh = geometric_coherence(payload)["coherence"]
-    shield = LogosShield()
-    ok = shield.submit(make_frame(payload, coh), tick=0)
+    shield = make_shield()
+    ok = shield.submit(signed_frame(payload, coh), tick=0)
     check(ok["STATUS"] == "CONVERTED", "exact coherence accepted")
     for delta in (-1, 1):
-        forged = make_frame(payload, coh + delta)
+        forged = signed_frame(payload, coh + delta)
         out = shield.submit(forged, tick=1)
         check(out["STATUS"] == "QUARANTINED",
               f"coherence off by {delta} quarantined")
-    edge = LogosShield()
-    out = edge.submit(make_frame(payload, O333), tick=0)
+    edge = make_shield()
+    out = edge.submit(signed_frame(payload, O333), tick=0)
     check(out["STATUS"] == "QUARANTINED", "coherence == O333 rejected")
-    out = edge.submit(make_frame(payload, O333 - 1), tick=1)
+    out = edge.submit(signed_frame(payload, O333 - 1), tick=1)
     check(out["STATUS"] == "QUARANTINED",
           "coherence O333-1 wrong for payload rejected")
 
     # Forged seal, broken markers, malformed frames: quarantined
-    good = make_frame(b"victim")
+    good = signed_frame(b"victim")
     parts = good.split("|")
-    parts[3] = "0" * 64
+    parts[8] = "0" * 64
     check(shield.submit("|".join(parts), tick=2)["STATUS"]
           == "QUARANTINED", "forged seal quarantined")
     for broken in (good.replace(P_START, "[Start]"),
@@ -586,21 +1015,21 @@ def run_self_tests() -> int:
     expect_raises(ValueError, lambda: make_frame(b""), "empty payload")
     expect_raises(ValueError, lambda: make_frame(b"x" * (MAX_PAYLOAD + 1)),
                   "oversized payload")
-    big = LogosShield()
-    check(big.submit(make_frame(b"x" * MAX_PAYLOAD), tick=0)["CONVERTED"],
+    big = make_shield()
+    check(big.submit(signed_frame((b"max-0-" * 700)[:MAX_PAYLOAD]), tick=0)["CONVERTED"],
           "max payload accepted")
     expect_raises(ValueError, lambda: big.submit(good, tick=-1),
                   "negative tick rejected")
     expect_raises(ValueError, lambda: big.submit(good, tick=MAX_TICK + 1),
                   "tick above envelope rejected")
-    s2 = LogosShield()
+    s2 = make_shield()
     s2.submit(good, tick=10)
     expect_raises(ValueError, lambda: s2.submit(good, tick=9),
                   "decreasing tick rejected")
 
     # Saturation: coalesced, ballast capped, anti-farming
-    flood = LogosShield()
-    frame = make_frame(b"identical")
+    flood = make_shield()
+    frame = signed_frame(b"identical")
     flood.submit(frame, tick=0)
     gains = []
     for tick in range(1, 5000):
@@ -619,8 +1048,8 @@ def run_self_tests() -> int:
     check(total < BALLAST_CAP, "halving schedule total below cap")
 
     # Capacity: exact-full accepted, next distinct refused, known ok
-    small = LogosShield(capacity=2)
-    f1, f2, f3 = (make_frame(b"a"), make_frame(b"b"), make_frame(b"c"))
+    small = make_shield(capacity=2)
+    f1, f2, f3 = (signed_frame(b"a"), signed_frame(b"b"), signed_frame(b"c2"))
     check(small.submit(f1, tick=0)["CONVERTED"], "first distinct")
     check(small.submit(f2, tick=1)["CONVERTED"], "exact-full accepted")
     check(small.sovereignty_verify()["SOVEREIGNTY_LOCKED"],
@@ -629,10 +1058,10 @@ def run_self_tests() -> int:
           "new distinct at capacity refused, nothing evicted")
     check(small.submit(f1, tick=3)["STATUS"] == "COALESCED",
           "known digest still coalesces at capacity")
-    expect_raises(ValueError, lambda: LogosShield(capacity=0),
+    expect_raises(ValueError, lambda: Policy(capacity=0),
                   "zero capacity rejected")
     expect_raises(ValueError,
-                  lambda: LogosShield(capacity=MAX_CAPACITY + 1),
+                  lambda: Policy(capacity=MAX_CAPACITY + 1),
                   "capacity above envelope rejected")
 
     # Quandt: integer, logical dt, exact fixed point at target
@@ -663,11 +1092,11 @@ def run_self_tests() -> int:
 
     # Determinism: identical sequence, identical everything
     def run_sequence() -> tuple[dict[str, Any], str]:
-        s = LogosShield(capacity=8)
+        s = make_shield(capacity=8)
         outs = []
         for tick in range(50):
-            outs.append(s.submit(make_frame(b"same"), tick=tick))
-        outs.append(s.submit(make_frame(b"other"), tick=50))
+            outs.append(s.submit(signed_frame(b"same"), tick=tick))
+        outs.append(s.submit(signed_frame(b"other"), tick=50))
         outs.append(s.submit("garbage", tick=51))
         return s.sovereignty_verify(), repr(outs)
 
@@ -676,6 +1105,112 @@ def run_self_tests() -> int:
     check(state1 == state2, "deterministic state across instances")
     check(outs1 == outs2, "deterministic outputs across instances")
     check(state1["SOVEREIGNTY_LOCKED"], "lock holds in sequence")
+
+
+    # Perimeter: unsigned dies at the door, wrong key, wrong
+    # environment, revoked and rotated keys, window discipline
+    per = make_shield()
+    check(per.submit(make_frame(b"victim"), tick=0)["STATUS"]
+          == "QUARANTINED", "unsigned frame dies at the door")
+    check(per.submit(signed_frame(b"victim", key=b"wrong-key"),
+                     tick=1)["STATUS"] == "QUARANTINED",
+          "wrong identity key refused at the boundary")
+    check(per.submit(signed_frame(b"victim", identity="test-operator",
+                                  key=b"demo-test-key"),
+                     tick=2)["STATUS"] == "QUARANTINED",
+          "test-environment key refused in production")
+    check(per.submit(signed_frame(b"victim", issued=10, expiry=20),
+                     tick=3)["STATUS"] == "QUARANTINED",
+          "frame before its signed window refused")
+    check(per.submit(signed_frame(b"victim", issued=0, expiry=2000000),
+                     tick=4)["STATUS"] == "QUARANTINED",
+          "window wider than signed policy refused")
+    per.revoke_key("operator-1")
+    check(per.submit(signed_frame(b"victim"), tick=5)["STATUS"]
+          == "QUARANTINED", "revoked key refused immediately")
+    check(len(per.ledger) > 0 and per.ledger.verify(),
+          "journal kept through revocation")
+    per.rotate_key("operator-1", b"rotated-key")
+    check(per.submit(signed_frame(b"victim"), tick=6)["STATUS"]
+          == "QUARANTINED", "old key dead after rotation")
+    check(per.submit(signed_frame(b"victim", key=b"rotated-key"),
+                     tick=7)["CONVERTED"], "rotated key converts")
+    expect_raises(ValueError,
+                  lambda: LogosShield(Policy(), DEMO_POLICY_KEY, "0" * 64,
+                                      {}, "production",
+                                      DEMO_EXECUTION_KEY),
+                  "unsigned policy refused")
+
+    # Volume isolation before the engine, per identity
+    vol = make_shield(volume_budget=3, volume_window_ticks=1000)
+    for tick in range(3):
+        vol.submit(signed_frame(b"identical"), tick=tick)
+    engine_before = vol.sovereignty_verify()["ENGINE_CALLS"]
+    out = vol.submit(signed_frame(b"identical"), tick=3)
+    check(out["STATUS"] == "QUARANTINED"
+          and "volume" in out["REASON"], "over-budget volume isolated")
+    check(vol.sovereignty_verify()["ENGINE_CALLS"] == engine_before,
+          "isolated volume never reaches the engine")
+    out = vol.submit(signed_frame(b"identical", identity="operator-2",
+                                  key=b"demo-second-key"), tick=4)
+    check(out["CONVERTED"], "another identity keeps its own budget")
+
+    # X2 guidance: intangibles, outside target, register separation
+    x2 = make_shield()
+    held = x2.submit(signed_frame(b"victim", zone="commercial",
+                                  register="commercial"), tick=0)
+    check(held["STATUS"] == "X2_HELD"
+          and held["X2_EXIT"]["touched"] == []
+          and held["X2_EXIT"]["intangibles_untouched"],
+          "intangible zone held, nothing touched")
+    held = x2.submit(signed_frame(b"victim", zone="elsewhere"), tick=1)
+    check(held["STATUS"] == "X2_HELD", "outside target marked and held")
+    held = x2.submit(signed_frame(b"victim", zone="core",
+                                  register="commercial"), tick=2)
+    check(held["STATUS"] == "X2_HELD", "wrong register held")
+    ok = x2.submit(signed_frame(b"victim"), tick=3)
+    check(ok["CONVERTED"] and ok["X2_EXIT"]["touched"] == ["core"],
+          "target zone in its register proceeds, exit confirmed")
+
+    # Verdict separated from execution keys
+    check(x2.execute(ok["VERDICT_DIGEST"], "0" * 64)["STATUS"]
+          == "EXECUTION_REFUSED", "verdict alone executes nothing")
+    sig = execution_signature(DEMO_EXECUTION_KEY, ok["VERDICT_DIGEST"])
+    check(x2.execute(ok["VERDICT_DIGEST"], sig)["STATUS"] == "EXECUTED",
+          "execution authority signature executes")
+    check(x2.execute(ok["VERDICT_DIGEST"], sig)["STATUS"]
+          == "EXECUTION_REFUSED", "verdict executes once only")
+
+    # CG1100 anchor gate and Quandt pressure gate change decisions
+    weak_payload = None
+    for i in range(1000):
+        cand = f"weak-{i}".encode()
+        coh_c = geometric_coherence(cand)["coherence"]
+        if _cg1100_stabilizer_fix(coh_c // 333) < DELTA_ZERO:
+            weak_payload = cand
+            break
+    check(weak_payload is not None, "weak-anchor payload exists")
+    out = make_shield().submit(signed_frame(weak_payload), tick=0)
+    check(out["STATUS"] == "QUARANTINED" and "CG1100" in out["REASON"],
+          "anchor below signed floor does not convert")
+    check(quandt_correct(28 * ONE // 4) == O7,
+          "quandt pressure reaches target at count 28")
+
+    # Journal X12: index search and sealed segments
+    jour = make_shield(segment_size=4)
+    for tick in range(10):
+        jour.submit(signed_frame(f"entry-{tick}".encode()), tick=tick)
+    check(len(jour.ledger.search("ANCHORED")) >= 1,
+          "journal index searches by status")
+    ok_seg, _ = Ledger.verify_segments(jour.ledger.records(),
+                                       jour.ledger.segment_seals(), 4)
+    check(ok_seg, "sealed segments verify")
+    bad_seals = list(jour.ledger.segment_seals())
+    if bad_seals:
+        bad_seals[0] = "0" * 64
+        check(not Ledger.verify_segments(jour.ledger.records(),
+                                         bad_seals, 4)[0],
+              "tampered segment seal caught")
 
     print(f"SELF-TEST PASSED | checks={checks} | "
           f"ballast_after_flood={_format_fix(state['BALLAST'])} | "

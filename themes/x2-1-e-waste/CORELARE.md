@@ -8,7 +8,7 @@ declared role in the chain as the guidance gate.
 Kept whole: Gates 0–4 with every element of the source flow diagram, the
 four reliability contracts, ENDRO-SCAN transfer rules, A1 anchor rules and
 refusal names, Macro-Grid discipline annex, RUN-SIM-01 and RUN-SIM-02 as
-independent lot-isolated stimulations, maturity separation M0–M4,
+independent lot-isolated simulations, maturity separation M0–M4,
 certification PENDING boundary.
 
 Resolved in place:

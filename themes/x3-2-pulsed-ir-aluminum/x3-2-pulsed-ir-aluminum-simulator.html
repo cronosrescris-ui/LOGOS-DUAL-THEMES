@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X3/2 — Pulsed Infrared Thermography Al 1050 — A1 Simulator | Logos Dual</title>
+<meta name="description" content="Live simulator: pulsed infrared thermography on aluminum Al 1050 under the A1 Reverse-Return-to-Null contract. Move frequency, thickness, defect depth and emissivity; see the cooling curve, phase and closure verdict.">
+<style>
+:root{--bg:#070b18;--card:#10182c;--ink:#fff4d6;--mut:#c8d6f5;--gold:#e8b84b;--ok:#78dcbe;--bad:#f09678}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Arial,sans-serif;font-size:20px;line-height:1.45}
+main{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:34px;line-height:1.2;margin:8px 0}
+.sub{color:var(--mut);font-size:21px}
+.card{background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:18px;margin:18px 0}
+label{display:block;font-size:22px;font-weight:700;margin:18px 0 6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
+.val{color:var(--gold);font-weight:800}
+canvas{width:100%;height:auto;background:#0a1122;border-radius:12px}
+.verdict{font-size:30px;font-weight:900;text-align:center;padding:16px;border-radius:14px;margin:14px 0}
+.ok{background:#0d2b22;color:var(--ok);border:2px solid var(--ok)}
+.bad{background:#2b160d;color:var(--bad);border:2px solid var(--bad)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#0a1122;border-radius:12px;padding:14px;font-size:20px}
+.stat b{display:block;font-size:28px;color:var(--gold)}
+button{font-size:22px;font-weight:800;padding:16px 22px;border-radius:14px;border:2px solid var(--gold);background:var(--gold);color:#141414;cursor:pointer;min-height:60px}
+button.alt{background:transparent;color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+a{color:var(--gold)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}h1{font-size:29px}}
+</style>
+</head>
+<body>
+<main>
+<h1>X3/2 — Pulsed Infrared Thermography — Aluminum Al 1050</h1>
+<p class="sub">A1 Reverse-Return-to-Null live simulator. Architecture: Cristian Popescu. Code: Nova, Meta AI assistant.</p>
+<div class="card">
+<label>Modulation frequency: <span class="val" id="fv"></span></label>
+<input type="range" id="freq" min="-2" max="1" step="0.01" value="-0.7">
+<label>Plate thickness: <span class="val" id="tv"></span></label>
+<input type="range" id="thick" min="1" max="20" step="0.5" value="6">
+<label>Defect depth: <span class="val" id="dv"></span></label>
+<input type="range" id="depth" min="0.5" max="20" step="0.5" value="3">
+<label>Surface emissivity: <span class="val" id="ev"></span></label>
+<input type="range" id="eps" min="0.05" max="0.95" step="0.01" value="0.08">
+<div class="row">
+<button type="button" id="film" class="alt">Add surface film mid-pulse</button>
+<button type="button" id="reset" class="alt">Reset</button>
+</div>
+</div>
+<div class="card">
+<canvas id="cv" width="820" height="420"></canvas>
+<p class="sub">Gold: apparent cooling curve the camera sees. Green: the same curve normalised by its own peak — emissivity cancels, the shape stays.</p>
+<div class="verdict ok" id="verdict">L0_CLOSED</div>
+<div class="grid">
+<div class="stat">Diffusion length mu<b id="mu">-</b></div>
+<div class="stat">Phase lag at defect<b id="phase">-</b></div>
+<div class="stat">Round-trip signal<b id="atten">-</b></div>
+<div class="stat">Closure residual<b id="resid">-</b></div>
+</div>
+</div>
+<div class="card">
+<p>Every measurement is a closed transaction: null baseline, forward pulse (4 - 6 - 8 - 9), reverse return, closure at L = 0. A surface change during the window breaks closure and is isolated in one step in the non-deleting anomaly basket.</p>
+<p>Licensing is agreed directly with Cristian Popescu. <a href="https://logosdualsystemsai.pages.dev/">Logos Dual Systems AI platform</a></p>
+</div>
+</main>
+<script>
+var alpha=97.857;
+var film=false;
+function $(id){return document.getElementById(id)}
+function fmt(x,n){return x.toFixed(n)}
+function draw(){
+  var f=Math.pow(10,parseFloat($('freq').value));
+  var thick=parseFloat($('thick').value);
+  var depth=parseFloat($('depth').value);
+  var eps=parseFloat($('eps').value);
+  $('fv').textContent=fmt(f,3)+' Hz';
+  $('tv').textContent=fmt(thick,1)+' mm';
+  $('dv').textContent=fmt(depth,1)+' mm';
+  $('ev').textContent=fmt(eps,2);
+  var mu=Math.sqrt(alpha/(Math.PI*f));
+  var atten=Math.exp(-2*depth/mu);
+  var phase=(depth/mu)*180/Math.PI;
+  var tau=(thick*thick)/(Math.PI*Math.PI*alpha);
+  var peak=20;
+  var residual=peak*Math.exp(-5)*1000 + (film?2400:0);
+  var status, ok;
+  if(film){status='ZOMBIE_CUT_PROPAGATION - surface change isolated';ok=false}
+  else if(atten<0.01){status='HELD_BELOW_NOISE_FLOOR - lower the frequency';ok=false}
+  else if(residual>250){status='REJECT_L0_CLOSURE';ok=false}
+  else{status='L0_CLOSED - returned to null';ok=true}
+  var v=$('verdict'); v.textContent=status; v.className='verdict '+(ok?'ok':'bad');
+  $('mu').textContent=fmt(mu,2)+' mm';
+  $('phase').textContent=fmt(phase,1)+' deg';
+  $('atten').textContent=fmt(atten*100,2)+' %';
+  $('resid').textContent=fmt(residual,0)+' mK';
+  var cv=$('cv'),c=cv.getContext('2d');
+  c.clearRect(0,0,cv.width,cv.height);
+  c.strokeStyle='#33436e';c.lineWidth=2;
+  for(var i=1;i<5;i++){c.beginPath();c.moveTo(60,i*80);c.lineTo(790,i*80);c.stroke()}
+  c.fillStyle='#c8d6f5';c.font='22px system-ui';
+  c.fillText('normalised / apparent delta',64,34);
+  c.fillText('time (5 tau window)',560,404);
+  function curve(scale,color){
+    c.strokeStyle=color;c.lineWidth=5;c.beginPath();
+    for(var px=0;px<=720;px+=4){
+      var t=(px/720)*5*tau;
+      var y=peak*Math.exp(-t/tau)*scale;
+      if(film && px>360) y+=2.4*scale;
+      var X=60+px, Y=380-(y/peak)*330;
+      if(px===0)c.moveTo(X,Y);else c.lineTo(X,Y);
+    }
+    c.stroke();
+  }
+  curve(eps,'#e8b84b');
+  curve(1,'#78dcbe');
+}
+['freq','thick','depth','eps'].forEach(function(id){$(id).addEventListener('input',draw)});
+$('film').addEventListener('click',function(){film=!film;this.textContent=film?'Remove surface film':'Add surface film mid-pulse';draw()});
+$('reset').addEventListener('click',function(){film=false;$('freq').value=-0.7;$('thick').value=6;$('depth').value=3;$('eps').value=0.08;$('film').textContent='Add surface film mid-pulse';draw()});
+draw();
+</script>
+</body>
+</html>

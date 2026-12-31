@@ -19,7 +19,7 @@ breaks closure and is isolated in one step.
 - 12 falsification checks, all PASS (`python3 test_x3_2_pulsed_ir_aluminum.py`)
 - Variant sweep: 63,840 variants (frequency x depth x emissivity x
   defect), 33,030 coherent (51.7%), 11,010 surface-film isolations
-- Document: 20 pages, printed code identical to the code files
+- Document: 24 pages, with M3 bench dossier section 8.2 and bench partner letter appendix C, printed code identical to the code files
 - Maturity: M0/M1 contract and code closed, M2 coupled model,
   M3 bench protocol ready to execute, no bench results claimed
 
@@ -35,3 +35,6 @@ breaks closure and is isolated in one step.
 
 Licensing of the architecture, its operators and its modules is agreed
 directly with Cristian Popescu, on request.
+- `x3-2-bench-dossier.md` — M3 bench dossier, two tiers, raw data return
+- `x3-2-bench-partner-letter.md` — neutral bench partner letter, English
+  ready to send and Romanian, sent only at Cristian Popescu's word

@@ -23,5 +23,5 @@ X2 guidance gate in the chain, HELD_BELOW_NOISE_FLOOR verdict,
 specimens with pass/hold criteria, live simulator, cycle diagram.
 
 Executed: 39 conformance checks and 12 falsification checks, all passed.
-Document rendered at 20 pages, no blank page, printed code identical to
+Document rendered at 24 pages with bench dossier and partner letter, no blank page, printed code identical to
 the theme code files by extraction.

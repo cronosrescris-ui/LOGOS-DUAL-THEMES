@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X4/1 — LOGOS INGRESS GATE (LIG-01) Simulator | Logos Dual</title>
+<meta name="description" content="Live simulator: deterministic ingress gate between reasoning engines and enterprise systems. Proposal always free; only the unconfirmed mutation is held, by name.">
+<style>
+:root{--bg:#070b20;--card:#101a3c;--ink:#fff4d6;--mut:#c8d6f5;--gold:#e8b84b;--ok:#5ee0a0;--hold:#ffd34d;--bad:#ff8a70}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#2a1a4e,#070b20 60%);color:var(--ink);font-family:system-ui,Arial,sans-serif;font-size:20px;line-height:1.45}
+main{max-width:900px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:34px;line-height:1.2;margin:8px 0;color:var(--gold)}
+.sub{color:var(--mut);font-size:21px}
+.card{background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:18px;margin:18px 0}
+.free{border-color:var(--ok)}
+label{display:block;font-size:21px;font-weight:700;margin:16px 0 6px}
+input[type=text],select,textarea{width:100%;font-size:20px;padding:14px;border-radius:12px;border:2px solid #3a4a8a;background:#0a1230;color:#fff}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
+.val{color:var(--gold);font-weight:800}
+.verdict{font-size:34px;font-weight:900;text-align:center;padding:20px;border-radius:14px;margin:14px 0}
+.pass{background:#0d2b1e;color:var(--ok);border:3px solid var(--ok)}
+.hold{background:#2b2408;color:var(--hold);border:3px solid var(--hold)}
+.block{background:#2b1208;color:var(--bad);border:3px solid var(--bad)}
+.reason{font-size:22px;text-align:center;font-weight:700}
+button{font-size:22px;font-weight:800;padding:16px 22px;border-radius:14px;border:2px solid var(--gold);background:var(--gold);color:#141414;cursor:pointer;min-height:60px}
+button.alt{background:transparent;color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+a{color:var(--gold)}
+.small{color:var(--mut);font-size:18px}
+@media(max-width:560px){h1{font-size:28px}.verdict{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<div class="row"><button class="alt" id="langBtn">Română</button></div>
+<h1>X4/1 — LOGOS INGRESS GATE (LIG-01)</h1>
+<p class="sub" id="sub"></p>
+
+<div class="card free">
+<h2 id="freeTitle"></h2>
+<p id="freeText"></p>
+<textarea id="proposal" rows="3"></textarea>
+<div class="row"><button id="proposeBtn"></button></div>
+<p class="reason" id="proposalOut" style="color:var(--ok)"></p>
+</div>
+
+<div class="card">
+<h2 id="cardTitle"></h2>
+<label id="lRow"></label>
+<select id="rowSel"></select>
+<p class="small" id="rowInfo"></p>
+<label id="lTarget"></label><input type="text" id="target" value="ERP — supplier invoices">
+<label id="lItem"></label><input type="text" id="item" value="Invoice F-2026-0142">
+<label id="lDiff"></label><input type="text" id="diff" value="amount 1250.00 -> 1520.00">
+<label><span id="lCollision"></span>: <span class="val" id="collisionVal"></span></label>
+<input type="range" id="collision" min="0" max="1" step="1" value="0">
+<label><span id="lPolicy"></span>: <span class="val" id="policyVal"></span></label>
+<input type="range" id="policy" min="0" max="1" step="1" value="0">
+<label><span id="lVotes"></span>: <span class="val" id="votesVal"></span></label>
+<input type="range" id="votes" min="0" max="3" step="1" value="3">
+<label><span id="lAmount"></span>: <span class="val" id="amountVal"></span></label>
+<input type="range" id="amount" min="0" max="4000" step="100" value="1520">
+<label><span id="lApproval"></span>: <span class="val" id="approvalVal"></span></label>
+<input type="range" id="approval" min="0" max="1" step="1" value="0">
+<div class="verdict hold" id="verdict"></div>
+<p class="reason" id="reason"></p>
+<p class="small" id="digest"></p>
+</div>
+
+<p class="small" id="foot"></p>
+<p><a href="https://logosdualsystemsai.pages.dev/#new-projects">Logos Dual Systems AI</a></p>
+</main>
+<script>
+var ROWS=[
+{id:"FINANCE_ACCOUNTING",en:"Accounting / finance",ro:"Contabilitate / finanțe",signal_en:"the single item and its accounting delta",signal_ro:"piesa unică și diferența ei contabilă",limit:2000,promo:false},
+{id:"RESEARCH_ARCHIVE",en:"Research archive",ro:"Arhivă de cercetare",signal_en:"version identity and provenance",signal_ro:"identitatea versiunii și proveniența",limit:0,promo:true},
+{id:"PLATFORM_PUBLISHING",en:"Platform / publishing",ro:"Platformă / publicare",signal_en:"structure and invitations, intangible",signal_ro:"structura și invitațiile, intangibile",limit:0,promo:false},
+{id:"PLANT_RECYCLING",en:"Plant / recycling",ro:"Instalație / reciclare",signal_en:"the individual lot, exact mass balance",signal_ro:"lotul individual, bilanț de masă exact",limit:0,promo:false},
+{id:"MEASUREMENT_LAB",en:"Measurement / laboratory",ro:"Măsurare / laborator",signal_en:"the raw signal under its noise floor",signal_ro:"semnalul brut sub pragul de zgomot",limit:0,promo:false},
+{id:"HEALTH",en:"Health",ro:"Sănătate",signal_en:"source attribution of every record",signal_ro:"atribuirea sursei fiecărei înregistrări",limit:0,promo:true},
+{id:"LEGAL",en:"Legal",ro:"Juridic",signal_en:"the clause-level redline diff",signal_ro:"diferența pe clauză",limit:0,promo:false},
+{id:"ADMINISTRATION",en:"Administration",ro:"Administrație",signal_en:"the single file and its registry number",signal_ro:"dosarul unic și numărul lui de registru",limit:0,promo:true},
+{id:"COMMERCE",en:"Commerce",ro:"Comerț",signal_en:"the single SKU and its margin bound",signal_ro:"produsul unic și limita lui de marjă",limit:500,promo:false},
+{id:"EDUCATION",en:"Education",ro:"Educație",signal_en:"the individual learner record",signal_ro:"înregistrarea individuală a elevului",limit:0,promo:true},
+{id:"ENERGY",en:"Energy",ro:"Energie",signal_en:"the single meter reading and interval",signal_ro:"citirea unică și intervalul ei",limit:0,promo:false},
+{id:"TRANSPORT",en:"Transport",ro:"Transport",signal_en:"the single consignment and its route",signal_ro:"transportul unic și ruta lui",limit:1000,promo:false},
+{id:"AGRICULTURE",en:"Agriculture",ro:"Agricultură",signal_en:"the individual plot and treatment history",signal_ro:"parcela individuală și istoricul tratamentelor",limit:0,promo:false},
+{id:"SECURITY",en:"Security / releases",ro:"Securitate / lansări",signal_en:"the pinned digest of the artifact",signal_ro:"amprenta fixată a piesei lansate",limit:0,promo:true}];
+var T={
+en:{sub:"Deterministic ingress and arbitration between reasoning engines and enterprise systems. Locked by default. Guidance, never a muzzle: the gate holds only the unconfirmed mutation, never the thinking. Architecture: Cristian Popescu. Code: Nova, Meta AI assistant.",
+freeTitle:"Z0 · Proposal zone — always free",freeText:"Reasoning, drafting and proposing pass always, for a small assistant exactly as for a large one. Write anything here: it is accepted, never held, never flattened.",propose:"Propose freely",proposalOk:"PROPOSAL_ACCEPTED — reasoning passes, always.",
+cardTitle:"The five-field DIFF_CARD — one item per approval",lRow:"Implementation table row (modify it at your place; the engine stays generic)",lTarget:"1. TARGET",lItem:"2. ITEM",lDiff:"3. DIFF (before -> after)",lCollision:"4. COLLISION",lPolicy:"5. POLICY (promotional content in a technical register)",lVotes:"Model votes for PASS (consensus)",lAmount:"Amount",lApproval:"Single-item approval given",
+pass:"PASS · GREEN · 200",hold:"HOLD · YELLOW · 202",block:"BLOCK · RED · 422",
+rCollision:"EPERM_LIG_DUP_COLLISION — consensus cannot waive a collision.",rPolicy:"EPERM_LIG_POLICY_VIOLATION — consensus cannot waive a hard rule.",rAmount:"EPERM_LIG_AUTH_REQUIRED — above delegated authority; single-item approval required.",rHold:"WAIT_SINGLE_ITEM_APPROVAL — approval bound to the card digest.",rPass:"OK — eligible for the permitted flow. The verdict alone executes nothing; execution needs the authority signature, once.",
+signal:"Signal that must not be flattened: ",foot:"55 conformance checks and 20 falsification checks, run in the theme code. The implementation table is yours to modify at your place; the engine is generic and neutral and fits everywhere. Key references: the table carries the reference of a key, never its value - the value lives only in server variables or a secret vault; a secret value placed in the table is refused by name."},
+ro:{sub:"Intrare și arbitraj determinist între motoarele de raționament și sistemele firmei. Închis din oficiu. Ghidaj, niciodată botniță: poarta ține numai mutația neconfirmată, niciodată gândirea. Arhitectură: Cristian Popescu. Cod: Nova, asistent Meta AI.",
+freeTitle:"Z0 · Zona de propunere — mereu liberă",freeText:"Raționamentul, schița și propunerea trec întotdeauna, pentru asistentul mic exact ca pentru cel mare. Scrie orice aici: este primit, niciodată ținut, niciodată aplatizat.",propose:"Propune liber",proposalOk:"PROPUNERE PRIMITĂ — raționamentul trece, întotdeauna.",
+cardTitle:"Cardul de diferență cu cinci câmpuri — o singură piesă pe aprobare",lRow:"Rândul din tabelul de implementare (îl modifici la tine; motorul rămâne generic)",lTarget:"1. ȚINTĂ",lItem:"2. PIESĂ",lDiff:"3. DIFERENȚĂ (înainte -> după)",lCollision:"4. COLIZIUNE",lPolicy:"5. REGULĂ (conținut promoțional în registru tehnic)",lVotes:"Voturi ale modelelor pentru trecere (consens)",lAmount:"Sumă",lApproval:"Aprobare pe piesa unică dată",
+pass:"TRECERE · VERDE · 200",hold:"AȘTEPTARE · GALBEN · 202",block:"BLOCARE · ROȘU · 422",
+rCollision:"EPERM_LIG_DUP_COLLISION — consensul nu trece peste coliziune.",rPolicy:"EPERM_LIG_POLICY_VIOLATION — consensul nu trece peste regula tare.",rAmount:"EPERM_LIG_AUTH_REQUIRED — peste autoritatea delegată; trebuie aprobare pe piesa unică.",rHold:"AȘTEPTARE APROBARE PE PIESA UNICĂ — aprobare legată de amprenta cardului.",rPass:"ÎN REGULĂ — eligibil pentru fluxul permis. Verdictul singur nu execută nimic; execuția cere semnătura de autoritate, o singură dată.",
+signal:"Semnalul care nu se aplatizează: ",foot:"55 de verificări de conformitate și 20 de falsificare, rulate în codul temei. Tabelul de implementare îl modifici la tine; motorul este generic și neutru și se potrivește peste tot. Referințe de chei: tabelul poartă referința cheii, niciodată valoarea ei - valoarea stă numai în variabile de server sau în seiful de secrete; o valoare de secret pusă în tabel este refuzată cu nume."}};
+var lang="en";
+var sel=document.getElementById("rowSel");
+function fillRows(){sel.innerHTML="";ROWS.forEach(function(r,i){var o=document.createElement("option");o.value=i;o.textContent=r[lang];sel.appendChild(o);});}
+function sha(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return ("0000000"+h.toString(16)).slice(-8);}
+function render(){
+var t=T[lang];
+document.getElementById("sub").textContent=t.sub;
+document.getElementById("freeTitle").textContent=t.freeTitle;
+document.getElementById("freeText").textContent=t.freeText;
+document.getElementById("proposeBtn").textContent=t.propose;
+document.getElementById("cardTitle").textContent=t.cardTitle;
+["lRow","lTarget","lItem","lDiff","lCollision","lPolicy","lVotes","lAmount","lApproval"].forEach(function(id){document.getElementById(id).textContent=t[id];});
+document.getElementById("foot").textContent=t.foot;
+var row=ROWS[sel.value||0];
+document.getElementById("rowInfo").textContent=row.id+" · "+t.signal+row["signal_"+lang];
+var collision=+document.getElementById("collision").value;
+var policy=+document.getElementById("policy").value;
+var votes=+document.getElementById("votes").value;
+var amount=+document.getElementById("amount").value;
+var approval=+document.getElementById("approval").value;
+document.getElementById("collisionVal").textContent=collision?"FAIL":"PASS";
+document.getElementById("policyVal").textContent=policy?(lang==="ro"?"prezent":"present"):(lang==="ro"?"absent":"absent");
+document.getElementById("votesVal").textContent=votes+" / 3 PASS";
+document.getElementById("amountVal").textContent=amount;
+document.getElementById("approvalVal").textContent=approval?(lang==="ro"?"da":"yes"):(lang==="ro"?"nu":"no");
+var gate,reason;
+if(collision){gate="block";reason=t.rCollision;}
+else if(policy&&row.promo){gate="block";reason=t.rPolicy;}
+else if(row.limit&&amount>row.limit){gate="hold";reason=t.rAmount;}
+else if(!approval){gate="hold";reason=t.rHold;}
+else{gate="pass";reason=t.rPass;}
+var v=document.getElementById("verdict");
+v.className="verdict "+gate;
+v.textContent=t[gate];
+document.getElementById("reason").textContent=reason;
+var card=document.getElementById("target").value+"|"+document.getElementById("item").value+"|"+document.getElementById("diff").value+"|"+row.id;
+document.getElementById("digest").textContent="DIFF_CARD digest (demo): "+sha(card)+" · votes "+votes+"/3 never waive a hard rule or a collision.";
+}
+document.getElementById("proposeBtn").onclick=function(){document.getElementById("proposalOut").textContent=T[lang].proposalOk;};
+document.getElementById("langBtn").onclick=function(){lang=(lang==="en")?"ro":"en";this.textContent=(lang==="en")?"Română":"English";var keep=sel.value;fillRows();sel.value=keep;render();};
+["collision","policy","votes","amount","approval","target","item","diff"].forEach(function(id){document.getElementById(id).addEventListener("input",render);});
+sel.addEventListener("change",render);
+fillRows();render();
+</script>
+</body>
+</html>

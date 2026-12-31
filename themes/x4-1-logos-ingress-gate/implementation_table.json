@@ -1,0 +1,464 @@
+{
+ "columns": [
+  "row_id",
+  "domain",
+  "tier",
+  "signal_not_flattened",
+  "hard_criteria",
+  "venue_specs_first",
+  "register",
+  "intangibles",
+  "thresholds",
+  "approval_required",
+  "key_references"
+ ],
+ "note": "Generic and neutral: the engine carries no buried domain. Every differentiation lives in this table, read by the engine. Anyone may modify their own table - add a row, change a threshold, rename the signal that must not be flattened - without touching the engine. The fluctuation is already accounted for: each row names the signal that must never be flattened in that domain. Key references: each row may declare the access keys its domain requires, by reference only - the server variable name, who holds it, what it opens, when it rotates, what is revoked. The value itself lives only in server variables or a secret vault, never in the table, the document, the visitor face or shown code. A secret value placed in the table is refused by name.",
+ "rows": [
+  {
+   "approval_required": true,
+   "domain": "accounting / finance - ERP, AP/AR, tax",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": false,
+    "promo_forbidden": false,
+    "single_author": false
+   },
+   "intangibles": [
+    "period close",
+    "posted ledger"
+   ],
+   "register": "commercial",
+   "row_id": "FINANCE_ACCOUNTING",
+   "signal_not_flattened": "the single item and its accounting delta",
+   "thresholds": {
+    "delegated_amount_limit": 200000,
+    "noise_floor": 0
+   },
+   "tier": 4,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "ERP_WRITE_KEY",
+     "held_by": "finance lead",
+     "opens": "ERP posting endpoint",
+     "rotates": "quarterly",
+     "revokes": "posting right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "research archive - registries, evidence",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": true,
+    "promo_forbidden": true,
+    "single_author": true
+   },
+   "intangibles": [
+    "published record",
+    "permanent identifier"
+   ],
+   "register": "technical",
+   "row_id": "RESEARCH_ARCHIVE",
+   "signal_not_flattened": "version identity and provenance of the record",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 0
+   },
+   "tier": 3,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "ARCHIVE_DEPOSIT_KEY",
+     "held_by": "record holder",
+     "opens": "archive deposit endpoint",
+     "rotates": "yearly",
+     "revokes": "deposit right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "platform / publishing",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": false,
+    "promo_forbidden": false,
+    "single_author": false
+   },
+   "intangibles": [
+    "invitations",
+    "page structure",
+    "numbering"
+   ],
+   "register": "technical",
+   "row_id": "PLATFORM_PUBLISHING",
+   "signal_not_flattened": "the established structure and its invitations",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 0
+   },
+   "tier": 3,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "PUBLISH_KEY",
+     "held_by": "platform holder",
+     "opens": "publishing endpoint",
+     "rotates": "quarterly",
+     "revokes": "publish right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "plant / recycling lots",
+   "hard_criteria": {
+    "mass_balance_exact": true,
+    "maturity_required": true,
+    "promo_forbidden": false,
+    "single_author": false
+   },
+   "intangibles": [
+    "sealed lot",
+    "quarantine bin"
+   ],
+   "register": "technical",
+   "row_id": "PLANT_RECYCLING",
+   "signal_not_flattened": "the individual lot and its exact mass balance",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 0
+   },
+   "tier": 4,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "PLANT_GATE_KEY",
+     "held_by": "plant operator",
+     "opens": "lot sealing endpoint",
+     "rotates": "quarterly",
+     "revokes": "sealing right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "measurement / laboratory",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": true,
+    "promo_forbidden": false,
+    "single_author": false
+   },
+   "intangibles": [
+    "null baseline",
+    "raw record"
+   ],
+   "register": "technical",
+   "row_id": "MEASUREMENT_LAB",
+   "signal_not_flattened": "the raw signal under its noise floor",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 50
+   },
+   "tier": 3,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "BENCH_WRITE_KEY",
+     "held_by": "bench operator",
+     "opens": "raw record store",
+     "rotates": "yearly",
+     "revokes": "write right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "health - clinical, lab, supply",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": true,
+    "promo_forbidden": true,
+    "single_author": false
+   },
+   "intangibles": [
+    "patient record"
+   ],
+   "register": "technical",
+   "row_id": "HEALTH",
+   "signal_not_flattened": "source attribution of every record",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 0
+   },
+   "tier": 4,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "HEALTH_RECORD_KEY",
+     "held_by": "data custodian",
+     "opens": "record endpoint",
+     "rotates": "quarterly",
+     "revokes": "record right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "legal - contracts, procurement, SLAs",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": false,
+    "promo_forbidden": false,
+    "single_author": false
+   },
+   "intangibles": [
+    "signed clause"
+   ],
+   "register": "commercial",
+   "row_id": "LEGAL",
+   "signal_not_flattened": "the clause-level redline diff",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 0
+   },
+   "tier": 3,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "CONTRACT_SIGN_KEY",
+     "held_by": "counsel",
+     "opens": "signing endpoint",
+     "rotates": "per matter",
+     "revokes": "signing right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "administration - public records, permits",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": false,
+    "promo_forbidden": true,
+    "single_author": false
+   },
+   "intangibles": [
+    "registry entry",
+    "issued permit"
+   ],
+   "register": "technical",
+   "row_id": "ADMINISTRATION",
+   "signal_not_flattened": "the single file and its registry number",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 0
+   },
+   "tier": 3,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "REGISTRY_WRITE_KEY",
+     "held_by": "registry officer",
+     "opens": "registry endpoint",
+     "rotates": "yearly",
+     "revokes": "registry right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "commerce - pricing, catalog, SKUs",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": false,
+    "promo_forbidden": false,
+    "single_author": false
+   },
+   "intangibles": [
+    "published price"
+   ],
+   "register": "commercial",
+   "row_id": "COMMERCE",
+   "signal_not_flattened": "the single SKU and its margin bound",
+   "thresholds": {
+    "delegated_amount_limit": 50000,
+    "noise_floor": 0
+   },
+   "tier": 3,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "CATALOG_WRITE_KEY",
+     "held_by": "catalog owner",
+     "opens": "pricing endpoint",
+     "rotates": "quarterly",
+     "revokes": "pricing right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "education - records, assessment",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": true,
+    "promo_forbidden": true,
+    "single_author": false
+   },
+   "intangibles": [
+    "issued certificate",
+    "grade record"
+   ],
+   "register": "technical",
+   "row_id": "EDUCATION",
+   "signal_not_flattened": "the individual learner record",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 0
+   },
+   "tier": 3,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "RECORDS_WRITE_KEY",
+     "held_by": "registrar",
+     "opens": "records endpoint",
+     "rotates": "yearly",
+     "revokes": "records right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "energy - grid, metering, dispatch",
+   "hard_criteria": {
+    "mass_balance_exact": true,
+    "maturity_required": true,
+    "promo_forbidden": false,
+    "single_author": false
+   },
+   "intangibles": [
+    "settled interval",
+    "protection setting"
+   ],
+   "register": "technical",
+   "row_id": "ENERGY",
+   "signal_not_flattened": "the single meter reading and its interval",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 0
+   },
+   "tier": 4,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "DISPATCH_KEY",
+     "held_by": "dispatcher",
+     "opens": "dispatch endpoint",
+     "rotates": "quarterly",
+     "revokes": "dispatch right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "transport - fleet, logistics, dispatch",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": false,
+    "promo_forbidden": false,
+    "single_author": false
+   },
+   "intangibles": [
+    "issued waybill"
+   ],
+   "register": "commercial",
+   "row_id": "TRANSPORT",
+   "signal_not_flattened": "the single consignment and its route",
+   "thresholds": {
+    "delegated_amount_limit": 100000,
+    "noise_floor": 0
+   },
+   "tier": 3,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "DISPATCH_WRITE_KEY",
+     "held_by": "fleet lead",
+     "opens": "waybill endpoint",
+     "rotates": "quarterly",
+     "revokes": "waybill right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "agriculture - lots, treatments, harvest",
+   "hard_criteria": {
+    "mass_balance_exact": true,
+    "maturity_required": true,
+    "promo_forbidden": false,
+    "single_author": false
+   },
+   "intangibles": [
+    "treatment record",
+    "harvest lot"
+   ],
+   "register": "technical",
+   "row_id": "AGRICULTURE",
+   "signal_not_flattened": "the individual plot and its treatment history",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 0
+   },
+   "tier": 3,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "LOT_WRITE_KEY",
+     "held_by": "farm record holder",
+     "opens": "lot record endpoint",
+     "rotates": "seasonally",
+     "revokes": "lot right"
+    }
+   ]
+  },
+  {
+   "approval_required": true,
+   "domain": "security - releases, IAM, infrastructure",
+   "hard_criteria": {
+    "mass_balance_exact": false,
+    "maturity_required": false,
+    "promo_forbidden": true,
+    "single_author": false
+   },
+   "intangibles": [
+    "production keys",
+    "rollback artifact"
+   ],
+   "register": "technical",
+   "row_id": "SECURITY",
+   "signal_not_flattened": "the pinned digest of the release artifact",
+   "thresholds": {
+    "delegated_amount_limit": 0,
+    "noise_floor": 0
+   },
+   "tier": 4,
+   "venue_specs_first": true,
+   "key_references": [
+    {
+     "reference": "RELEASE_SIGN_KEY",
+     "held_by": "release holder",
+     "opens": "release signing",
+     "rotates": "per release",
+     "revokes": "signing right"
+    }
+   ]
+  }
+ ],
+ "table": "X4/1 LOGOS INGRESS GATE (LIG-01) - implementation table"
+}

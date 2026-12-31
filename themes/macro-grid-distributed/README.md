@@ -30,6 +30,15 @@ mesh. One work of fifty modules, in its own package.
   verdict, MPNU [33] factor and PCL anomaly.
 - Dielectric thresholds 0.008 / 0.010 / 0.012; Doppler bands
   15–250, 20–150 and 15–200 Hz; static ground below 2.5 Hz.
+- Every seal comparison stands in constant time
+  (`hmac.compare_digest`); the anchor ledger genesis head
+  stands at the generated seal length, 64 hex characters.
+- The worked example states the fuel table values exactly:
+  hydrogen 72.0 kJ / 2.4 ms, ammonia 11.16 kJ / 30.0 ms,
+  jet fuel 25.8 kJ / 10.0 ms.
+- The document carries 18 sections without a numbering jump;
+  its printed code, extracted section by section, is identical
+  to `macro_grid.py` and `macro_grid_sweep.py`.
 - Software scope **M1–M2**; bench and field work stands as the
   **M3 interface contract** (GNSS/PTP synchronisation strictly
   under 100 ns, SDR I/Q capture, direct-wave cancellation, CFAR

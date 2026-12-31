@@ -192,3 +192,56 @@ afirmate.
   păstrată; arhiva platformei, aceleași 128 de fișiere cu
   pagina recorelată, se trimite o singură dată în același
   proiect, la aceeași adresă, apoi verificare ca vizitator.
+
+## Reparare în pachet — cinci puncte, 31 decembrie 2026
+
+Verificate întâi în codul separat, reparate în pachetul existent,
+fără diluare, variantele rămân, nimic șters, platforma, Google și
+GitHub neatinse în această trecere:
+
+1. Codul tipărit în document: paragraful de cod purtat ca titlu și
+   paragrafele de cod la 13 pt au fost aduse la forma de cod
+   (Consolas 8); linia de verificare
+   `check("numpy_state_correspondence", ...)` stă necomentată și
+   nicio linie goală cu ghilimele nu stă sub funcția de
+   echivalență. Codul tipărit, extras pe secțiuni (paragrafele de
+   cod unite cu un rând nou), este identic octet cu octet cu
+   `macro_grid.py` (134.268 de octeți, 56 de paragrafe de cod) și
+   cu `macro_grid_sweep.py` (10.488 de octeți, 5 paragrafe de
+   cod); codul extras compilat și rulat separat dă
+   „Specification conformance checks passed: 160".
+2. Numerotarea secțiunilor fără salt: secțiunea 17, „The Code:
+   Massive Correlation Computation", cu introducerea ei, a fost
+   completată între codul temei și codul de baleiere; titlurile
+   merg 1–18 fără lipsă, subsecțiunile 4.1–4.4, 9.1–9.5,
+   10.1–10.3, 14.1–14.5 fără salt.
+3. Comparații de sigiliu în timp constant peste tot unde se
+   compară sigilii: `hmac.compare_digest` în verificarea lanțului
+   de ancorare (fiecare sigiliu și capul), sigiliul motorului
+   sigilat, verificarea Shield, restaurarea depozitului suveran,
+   pachetul extern HMAC și verificarea de conformitate a
+   sigiliului — 7 locuri; nicio comparație de egalitate pe sigiliu
+   nu rămâne. Suita de falsificare păzește asta prin numărare și
+   căutare în sursă.
+4. Exemplul lucrat aliniat cu tabelul de combustibili, valori
+   recalculate din cod: hidrogen 72,0 kJ / 2,4 ms, amoniac
+   11,16 kJ / 30,0 ms, combustibil de avion 25,8 kJ / 10,0 ms.
+   Pauza de izolare se calculează acum cu o singură împărțire
+   finală (6 / viteza flăcării ms), fără pierderea de trunchiere
+   intermediară care dădea 9,9 ms; afișarea exemplului poartă
+   valorile tabelului. Ieșirea exemplului din document este
+   identică cu ieșirea vie a codului.
+5. Capul registrului de ancorare la lungimea sigiliilor generate:
+   capul de geneză și capul de verificare stau la 64 de semne
+   hexazecimale, lungimea sigiliului SHA-256 generat, nu 32;
+   sigiliile falsificate din verificări stau și ele la 64.
+
+Numerele rămân: 50 de module; 160 de verificări de conformitate
+executate și trecute în codul temei; 16 verificări de falsificare
+executate și trecute lângă cod. Documentul
+`macro-grid-distributed.docx` randat are 73 de pagini (înainte 83,
+diferența fiind paragrafele de cod purtate la 13 pt și ca titlu,
+acum uniformizate la forma de cod), fără pagină goală.
+Constructorul vechi din atelier nu a fost folosit: citește codul
+vechi din atelier (137 de verificări) și ar fi regresat
+documentul; documentul a fost reparat în loc.

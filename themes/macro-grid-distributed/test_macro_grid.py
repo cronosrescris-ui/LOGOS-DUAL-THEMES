@@ -27,6 +27,21 @@ def check(name, fn):
                        (" " + detail) if detail else ""))
 
 
+def _seal_comparisons_constant_time():
+    # Every seal comparison in the theme code stands in
+    # constant time; no equality comparison on a seal remains.
+    import inspect
+    import re
+    source = inspect.getsource(mg)
+    if source.count("hmac.compare_digest") < 7:
+        return False
+    return not re.search(
+        r"(seal|proof|head)\s*(==|!=)|(==|!=)\s*\w*(seal|proof)",
+        source.replace('len(seal_bytes(b"macro")) == 64', "")
+              .replace("len(AnchorLedger(1).head) =="
+                       " len(seal_bytes(b\"macro\"))", ""))
+
+
 def raises(fn):
     try:
         fn()
@@ -39,7 +54,11 @@ check("conformance_suite_160",
       lambda: len(mg.run_conformance_checks()) == 160)
 check("seal_full_sha256",
       lambda: len(mg.seal_bytes(b"x")) == 64
-      and mg.seal_bytes(b"x") != mg.legacy_seal_bytes(b"x"))
+      and not mg.hmac.compare_digest(
+          mg.seal_bytes(b"x"), mg.legacy_seal_bytes(b"x"))
+      and len(mg.AnchorLedger(1).head) == 64
+      and mg.AnchorLedger(1).head == "0" * 64
+      and _seal_comparisons_constant_time())
 check("crc32_standard",
       lambda: mg.transport_frame("mesh_ism", b"123456789")
       ["crc32_frame"] == 0xCBF43926)
@@ -144,7 +163,11 @@ check("decision_gate_locks_and_each_voice_holds",
           ["decision"] == "TARGET_HELD"))(_gate_frame()))
 check("worked_example_decision_locked",
       lambda: any("Decision gate: TARGET_LOCKED" in line
-                  for line in mg.run_worked_example()))
+                  for line in mg.run_worked_example())
+      and all(line in mg.run_worked_example() for line in (
+          "hydrogen: energy 72.0 kJ | isolation gap 2.4 ms",
+          "ammonia: energy 11.16 kJ | isolation gap 30.0 ms",
+          "jet_fuel: energy 25.8 kJ | isolation gap 10.0 ms")))
 check("library_mention_declared",
       lambda: "NumPy is" in mg.__doc__
       and "never" in mg.__doc__.split("NumPy is")[1][:400])

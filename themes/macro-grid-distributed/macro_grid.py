@@ -434,7 +434,8 @@ class AnchorLedger:
     def __init__(self, capacity):
         self.capacity = require_int("capacity", capacity, 1)
         self.entries = []
-        self.head = "0" * 32
+        # Genesis head at the generated seal length: 64 hex.
+        self.head = "0" * 64
 
     def append(self, record):
         require_text("record", record, 512)
@@ -446,13 +447,15 @@ class AnchorLedger:
         return seal
 
     def verify_chain(self):
-        head = "0" * 32
+        head = "0" * 64
         for record, seal in self.entries:
             expect = seal_bytes((head + "|" + record).encode())
-            if expect != seal:
+            if not isinstance(seal, str) or not hmac.compare_digest(
+                    expect, seal):
                 return False
             head = seal
-        return head == self.head
+        return isinstance(self.head, str) and hmac.compare_digest(
+            head, self.head)
 
     def remaining(self):
         return self.capacity - len(self.entries)
@@ -605,7 +608,8 @@ class SealedChaosEngine(DeterministicChaosEngineO1):
         proof = signature.get("proof_hash")
         require_int("seed_state", state, 0, MASK_64)
         require_text("proof_hash", proof, 64)
-        return seal_bytes(str(state).encode()) == proof
+        return hmac.compare_digest(
+            seal_bytes(str(state).encode()), proof)
 
 
 def numpy_state_equivalence(seed, tick):
@@ -1609,7 +1613,7 @@ def shield_seal(node_id, tick, payload_text):
 def shield_check(node_id, tick, payload_text, seal):
     expect = shield_seal(node_id, tick, payload_text)
     require_text("seal", seal, 64)
-    return expect["seal"] == seal
+    return hmac.compare_digest(expect["seal"], seal)
 
 
 # ------------------------------------------------------------------
@@ -1839,7 +1843,8 @@ class SovereignStorage:
         if not self.records:
             return {"state": "EMPTY_FRAME", "record": None}
         record, seal = self.records[-1]
-        stands = seal_bytes(record.encode()) == seal
+        stands = isinstance(seal, str) and hmac.compare_digest(
+            seal_bytes(record.encode()), seal)
         return {
             "state": "RESTORED" if stands else "SEAL_MISMATCH",
             "record": record if stands else None,
@@ -1953,8 +1958,10 @@ class PulsedIsolationModel:
         self.props = FUELS[fuel]
 
     def min_isolation_gap_ms_fixed(self):
-        decay = div_fix(5 * ONE // 1000, self.props["flame_fixed"])
-        return mul_fix(mul_fix(decay, 12 * ONE // 10), 1000 * ONE)
+        # (0.005 / flame) * 1.2 * 1000 ms = 6 / flame ms, in
+        # fixed point with one final truncating division, so
+        # no intermediate truncation shortens the gap.
+        return trunc_div(6 * ONE * ONE, self.props["flame_fixed"])
 
     def pulse_energy_kj_fixed(self, lambda_fixed=ONE):
         require_int("lambda_fixed", lambda_fixed, 0)
@@ -2828,12 +2835,18 @@ def run_worked_example():
     lines.append("CFA min area %s | min force at 10 bar %s N" % (
         format_fixed(chamber.min_area(), 6),
         format_fixed(chamber.min_transmitted_force(1000000 * ONE), 2)))
+    def table_value(value_fixed):
+        # Two places, trailing zero trimmed to one decimal:
+        # the worked example states the fuel table values.
+        text = format_fixed(value_fixed, 2)
+        return text[:-1] if text.endswith("0") else text
+
     for fuel in ("hydrogen", "ammonia", "jet_fuel"):
         model = PulsedIsolationModel(fuel)
         lines.append("%s: energy %s kJ | isolation gap %s ms" % (
             fuel,
-            format_fixed(model.pulse_energy_kj_fixed(), 1),
-            format_fixed(model.min_isolation_gap_ms_fixed(), 1)))
+            table_value(model.pulse_energy_kj_fixed()),
+            table_value(model.min_isolation_gap_ms_fixed())))
     kernel = LogosDualFixed()
     result = kernel.process_industrial_workload(
         "CHAOTIC_ENTROPY_SOURCE_2026")
@@ -2977,7 +2990,7 @@ def run_conformance_checks():
     signature = sealed.next_pulse_signature(99)
     check("seal_stands", SealedChaosEngine.check_seal(signature))
     forged = dict(signature)
-    forged["proof_hash"] = "0" * 32
+    forged["proof_hash"] = "0" * 64
     check("seal_forgery_named",
           not SealedChaosEngine.check_seal(forged))
     check("numpy_state_correspondence",
@@ -3078,7 +3091,7 @@ def run_conformance_checks():
     check("shield_stands", shield_check(
         "PCL-N1", 42, "payload", seal["seal"]))
     check("shield_forgery_named", not shield_check(
-        "PCL-N1", 42, "payload", "f" * 32))
+        "PCL-N1", 42, "payload", "f" * 64))
 
     # GDIN Supreme-Mirror
     gdin_ledger = AnchorLedger(16)
@@ -3088,10 +3101,10 @@ def run_conformance_checks():
         "NODE-1", 7, "clean", good["seal"])["state"]
         == "CLEAN_EGRESS")
     check("gdin_isolation", gdin.process_packet(
-        "NODE-2", 7, "forged", "0" * 32)["state"]
+        "NODE-2", 7, "forged", "0" * 64)["state"]
         == "ISOLATION_CHAMBER")
     check("gdin_chamber_full", gdin.process_packet(
-        "NODE-3", 7, "forged", "0" * 32)["state"]
+        "NODE-3", 7, "forged", "0" * 64)["state"]
         == "CHAMBER_FULL_HELD_AT_MIRROR")
     check("gdin_ledger", gdin_ledger.verify_chain())
 
@@ -3131,13 +3144,19 @@ def run_conformance_checks():
     check("cfa_force_positive",
           chamber.min_transmitted_force(1000000 * ONE) > 0)
     raises("cfa_z_frame", ValueError, lambda: chamber.lower_area(-1))
+    fuel_table = {
+        "hydrogen": (72 * ONE, 24 * ONE // 10),
+        "ammonia": (1116 * ONE // 100, 30 * ONE),
+        "jet_fuel": (258 * ONE // 10, 10 * ONE),
+    }
     for fuel in FUELS:
         model = PulsedIsolationModel(fuel)
         gap = model.min_isolation_gap_ms_fixed()
-        check("gap_stands_" + fuel, model.gap_stands(gap))
+        check("gap_stands_" + fuel, model.gap_stands(gap)
+              and gap == fuel_table[fuel][1])
         check("gap_one_below_" + fuel, not model.gap_stands(gap - 1))
         check("pulse_energy_" + fuel,
-              model.pulse_energy_kj_fixed() > 0)
+              model.pulse_energy_kj_fixed() == fuel_table[fuel][0])
     raises("fuel_frame", ValueError,
            lambda: PulsedIsolationModel("kerosene-x"))
     accumulator = AccumulatorFrame(100 * ONE)
@@ -3252,7 +3271,9 @@ def run_conformance_checks():
           trunc_div(-7, 2) == -3 and trunc_div(7, -2) == -3
           and mul_fix(-3 * ONE // 2, ONE // 3) == -499999999999999999)
     check("seal_full_sha256", len(seal_bytes(b"macro")) == 64
-          and seal_bytes(b"macro") != legacy_seal_bytes(b"macro"))
+          and not hmac.compare_digest(
+              seal_bytes(b"macro"), legacy_seal_bytes(b"macro"))
+          and len(AnchorLedger(1).head) == len(seal_bytes(b"macro")))
     check("external_packet_hmac",
           external_packet_check(b"k" * 16, b"packet",
                                 external_packet_seal(b"k" * 16,

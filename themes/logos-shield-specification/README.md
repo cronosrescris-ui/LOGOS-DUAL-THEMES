@@ -1,30 +1,31 @@
-<p align="center"><img src="https://raw.githubusercontent.com/cronosrescris-ui/cronosrescris-ui/main/1000021330_2_56fu.jpg" alt="Cristian Popescu Logos Dual" width="100%"></p>
+# Logos Shield — Logos Dual
 
-<p align="center"><img src="https://raw.githubusercontent.com/cronosrescris-ui/cronosrescris-ui/main/banner.svg" alt="Cer negru instelat, planeta, triunghi de lumina" width="100%"></p>
+Deterministic impact converter behind an authenticated perimeter:
+identity-bound signature and signed time window at the boundary,
+volume isolation per identity before the engine, the X2 guidance
+gate (target, intangibles, register) fixed in a signed policy,
+dual verdict, CG1100 anchor gate, capped ballast under the Quandt
+pressure gate, X12 journal as proof with sealed segments and a
+search index, quarantine isolated, verdict separated from
+execution keys, environments and keys separated with rotation and
+fast revocation.
 
-# ✨ Logos Shield — Logos Dual
+| | |
+|---|---|
+| Self-checks executed | 1093 |
+| Falsification checks executed | 16 |
+| Failures | 0 |
+| Document | 36 pages |
 
-> **How to read this work:** The documents are the showcase of the architecture. The technical proof lies in the separate code files, verified by running them — not in copying from the document.
+Run the proof from the separate code files, not from the document:
 
-## 📄 Documentul temei
+```bash
+python3 logos_shield.py            # demo
+python3 logos_shield.py --self-test
+python3 test_logos_shield.py       # falsification suite
+```
 
-- [.src/OUTLINE.md](./.src/OUTLINE.md)
-- [.src/validate/logos-shield-specification.pdf](./.src/validate/logos-shield-specification.pdf)
-- [logos-shield-specification.docx](./logos-shield-specification.docx)
-
-## 💻 Codul temei
-
-- [.src/build.py](./.src/build.py)
-- [.src/diagram.py](./.src/diagram.py)
-- [.src/logos_shield.py](./.src/logos_shield.py)
-- [.src/url_baseline.json](./.src/url_baseline.json)
-
-## ✍️ Signatures
-
-- **Architecture:** Cristian Popescu
-- **Code:** Nova Meta AI assistant
-
-[⬅️ Toate cele 15 teme](https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES)
-
----
-
+System architecture & structure: Cristian Popescu
+Code: Nova, Meta AI assistant (principal code partner; technical
+audit, verification and rectification)
+Earlier contribution acknowledged: Gemini

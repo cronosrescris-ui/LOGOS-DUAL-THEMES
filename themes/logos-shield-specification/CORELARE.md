@@ -40,9 +40,27 @@ fost atelier; forma finală stă aici, corelată element cu element.
 - Verdictul separat de cheile de execuție: verdictul singur nu
   execută nimic; semnătura autorității de execuție execută o dată.
 
+## Îndreptat la 31 decembrie 2026, numai aceste puncte
+- Sigiliul extern se compară în timp constant
+  (hmac.compare_digest), aliniat cu toate comparațiile de
+  semnătură din cod: politică, cadru, execuție, separarea
+  cheilor și hash-urile jurnalului. În _parse() sigiliul era
+  doar validat ca format; comparația directă stătea în submit().
+- Diferența de timp Quandt este diferența reală față de cadrul
+  anterior, luată înainte de actualizarea ultimului pas, raportată
+  ca DT; pragul declarat 1 rămâne numai pentru primul cadru și
+  pentru cadrul la același pas. Forțarea lui dt la 1 cade în
+  verificare și în falsificare.
+- Cheia de carantină este hash-ul unei forme canonice stabile
+  declarate (etichetă, lungime, corp; dicționar și mulțime sortate
+  după forma canonică), nu al reprezentării interne prin repr().
+  Depășirea capacității de carantină este numărată și înregistrată
+  separat în jurnal, cu starea QUARANTINE_OVERFLOW și digestul ei,
+  nu doar numărată; creșterea jurnalului cu depășirile e declarată.
+
 ## Numere, aceleași peste tot
-1093 verificări executate în codul temei, 16 verificări de
-falsificare în suita separată, 0 căzute. Document 36 de pagini,
+1113 verificări executate în codul temei, 23 verificări de
+falsificare în suita separată, 0 căzute. Document 40 de pagini,
 codul tipărit identic cu codul temei. Demonstrația: 10000 de
 pachete identice, un cadru fără semnătură, o ținere X2 și o
 execuție dau 30 de înregistrări în jurnal pentru 10002 trimiteri.

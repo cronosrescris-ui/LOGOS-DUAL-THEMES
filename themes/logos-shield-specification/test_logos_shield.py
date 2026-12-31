@@ -103,4 +103,53 @@ try:
 except ValueError:
     check(True, "unsigned_policy_refused")
 
+# Constant-time seal/authentication comparisons: reverting the
+# seal (or any signature) to direct equality fails here.
+import inspect
+submit_source = inspect.getsource(ls.LogosShield.submit)
+check("hmac.compare_digest(seal" in submit_source
+      and "seal ==" not in submit_source,
+      "seal_compare_digest_not_direct_equality")
+module_source = inspect.getsource(ls)
+check("== compute_seal" not in module_source
+      and module_source.count("hmac.compare_digest") >= 8,
+      "all_seal_and_auth_comparisons_constant_time")
+
+# dt: forcing dt to 1 would make the wide-gap Quandt value equal
+# the dt = 1 value; the real gap must move it.
+dt_shield = ls.make_shield()
+dt_frame = ls.signed_frame(b"identical")
+dt_shield.submit(dt_frame, tick=0)
+dt_shield.submit(dt_frame, tick=1)
+wide = dt_shield.submit(dt_frame, tick=1001)
+check(wide["DT"] == 1000, "dt_real_gap_reported")
+check(wide["QUANDT_ADJUSTED"]
+      == ls.quandt_correct(3 * ls.ONE // 4, dt=1000)
+      and wide["QUANDT_ADJUSTED"]
+      != ls.quandt_correct(3 * ls.ONE // 4, dt=1),
+      "dt_forced_to_one_would_change_quandt")
+
+# Quarantine key: canonical form, not repr/internal state.
+check("repr(" not in inspect.getsource(ls.LogosShield._quarantine_frame),
+      "quarantine_key_not_from_repr")
+check(ls._quarantine_key(object()) == ls._quarantine_key(object())
+      and ls._quarantine_key({"a": 1, "b": 2})
+      == ls._quarantine_key({"b": 2, "a": 1})
+      and ls._quarantine_key(bytearray(b"x"))
+      == ls._quarantine_key(b"x")
+      and ls._quarantine_key("x") != ls._quarantine_key(b"x"),
+      "quarantine_key_canonical_stable")
+
+# Quarantine overflow: journalled separately, not counted only.
+over = ls.make_shield(capacity=1)
+over.submit("bad-one", tick=0)
+over.submit("bad-two", tick=1)
+over.submit("bad-three", tick=2)
+overflow_records = over.ledger.search("QUARANTINE_OVERFLOW")
+check(len(overflow_records) == 2
+      and len(over.ledger.search("QUARANTINED")) == 1
+      and over.sovereignty_verify()["OVERFLOW_DROPPED"] == 2
+      and over.ledger.verify(),
+      "quarantine_overflow_journalled_separately")
+
 print(f"SUMMARY executed={checks} passed={checks} failed=0")

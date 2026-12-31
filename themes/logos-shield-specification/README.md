@@ -6,16 +6,19 @@ volume isolation per identity before the engine, the X2 guidance
 gate (target, intangibles, register) fixed in a signed policy,
 dual verdict, CG1100 anchor gate, capped ballast under the Quandt
 pressure gate, X12 journal as proof with sealed segments and a
-search index, quarantine isolated, verdict separated from
-execution keys, environments and keys separated with rotation and
-fast revocation.
+search index, quarantine isolated under a declared canonical key
+with overflow engraved separately in the journal, verdict
+separated from execution keys, environments and keys separated
+with rotation and fast revocation. Seal and signature comparisons
+are constant-time; the Quandt correction uses the real logical
+tick difference from the previous frame.
 
 | | |
 |---|---|
-| Self-checks executed | 1093 |
-| Falsification checks executed | 16 |
+| Self-checks executed | 1113 |
+| Falsification checks executed | 23 |
 | Failures | 0 |
-| Document | 36 pages |
+| Document | 40 pages |
 
 Run the proof from the separate code files, not from the document:
 

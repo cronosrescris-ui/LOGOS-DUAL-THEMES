@@ -54,7 +54,8 @@ GENESIS_HASH: str = "0" * 64
 P_START: str = "[Pstart]"
 P_END: str = "[Pend]"
 STATUSES = ("ANCHORED", "BALLAST", "QUARANTINED", "CAPACITY",
-            "X2_HELD", "EXECUTED", "KEY_ROTATED", "KEY_REVOKED")
+            "QUARANTINE_OVERFLOW", "X2_HELD", "EXECUTED",
+            "KEY_ROTATED", "KEY_REVOKED")
 
 
 def _require_int(name: str, value: object) -> int:
@@ -435,7 +436,9 @@ class Ledger:
                 prev_seal = hashlib.sha256(
                     seal_text.encode("utf-8")).hexdigest()
                 expected.append(prev_seal)
-        if expected != seals:
+        if len(expected) != len(seals) or not all(
+                hmac.compare_digest(want, got)
+                for want, got in zip(expected, seals)):
             return False, "segment seal mismatch (tamper?)"
         return True, "segments intact"
 
@@ -463,12 +466,14 @@ class Ledger:
                 return False, f"record {index} detail malformed"
             if seq != index + 1:
                 return False, f"record {index} seq gap (deletion?)"
-            if entry["prev_hash"] != prev:
+            if not isinstance(entry["prev_hash"], str) \
+                    or not hmac.compare_digest(entry["prev_hash"], prev):
                 return False, f"record {index} prev_hash mismatch"
             canonical = "|".join((P_START, str(seq), entry["status"],
                                   str(value), entry["detail"], prev, P_END))
             expect = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-            if entry["hash"] != expect:
+            if not isinstance(entry["hash"], str) \
+                    or not hmac.compare_digest(entry["hash"], expect):
                 return False, f"record {index} hash mismatch (tamper?)"
             prev = entry["hash"]
         return True, "intact"
@@ -476,7 +481,7 @@ class Ledger:
     def verify(self) -> bool:
         ok, _ = self.verify_chain(self._records)
         tail = self._records[-1]["hash"] if self._records else GENESIS_HASH
-        return ok and tail == self._anchor
+        return ok and hmac.compare_digest(tail, self._anchor)
 
     def records(self) -> list[dict[str, Any]]:
         return [dict(r) for r in self._records]
@@ -487,6 +492,64 @@ class Ledger:
     @property
     def anchor(self) -> str:
         return self._anchor
+
+
+def _canonical_frame_bytes(frame: object, depth: int = 0) -> bytes:
+    """Declared stable canonical form of a quarantined frame.
+
+    The quarantine key never depends on repr() or on any internal
+    object representation (no memory address, no host formatting):
+    every value is encoded as tag + length + body, where str is
+    UTF-8 (surrogatepass), bytes and bytearray share one form, int
+    is canonical decimal, bool is distinct from int, float uses
+    its exact hexadecimal form, list and tuple keep order and stay
+    distinct, dict and set are sorted by canonical bytes so
+    insertion order cannot change the key, nesting is bounded at
+    depth 8, and any other type contributes only its declared
+    type name. Same canonical form, same key - on every host."""
+    if depth > 8:
+        tag, body = b"depth-limit", b""
+    elif frame is None:
+        tag, body = b"none", b""
+    elif isinstance(frame, bool):
+        tag, body = b"bool", b"true" if frame else b"false"
+    elif isinstance(frame, int):
+        tag, body = b"int", str(frame).encode("ascii")
+    elif isinstance(frame, float):
+        tag, body = b"float", frame.hex().encode("ascii")
+    elif isinstance(frame, str):
+        tag = b"str"
+        body = frame.encode("utf-8", "surrogatepass")
+    elif isinstance(frame, (bytes, bytearray)):
+        tag, body = b"bytes", bytes(frame)
+    elif isinstance(frame, (list, tuple)):
+        tag = b"list" if isinstance(frame, list) else b"tuple"
+        body = b"".join(_canonical_frame_bytes(item, depth + 1)
+                        for item in frame)
+    elif isinstance(frame, dict):
+        tag = b"dict"
+        pairs = sorted(
+            (_canonical_frame_bytes(k, depth + 1),
+             _canonical_frame_bytes(v, depth + 1))
+            for k, v in frame.items())
+        body = b"".join(k + v for k, v in pairs)
+    elif isinstance(frame, (set, frozenset)):
+        tag = b"set" if isinstance(frame, set) else b"frozenset"
+        body = b"".join(sorted(
+            _canonical_frame_bytes(item, depth + 1) for item in frame))
+    else:
+        tag = b"other"
+        body = (f"{type(frame).__module__}."
+                f"{type(frame).__qualname__}").encode("utf-8")
+    return tag + b"\x00" + str(len(body)).encode("ascii") + b"\x00" + body
+
+
+def _quarantine_key(frame: object) -> str:
+    """SHA-256 over the declared canonical form above, domain-
+    separated so a quarantine key is never another digest."""
+    return hashlib.sha256(
+        b"logoshield-quarantine-v1\x00"
+        + _canonical_frame_bytes(frame)).hexdigest()
 
 
 class LogosShield:
@@ -510,8 +573,9 @@ class LogosShield:
                  environment: str, execution_key: bytes) -> None:
         if not isinstance(policy, Policy):
             raise TypeError("policy must be a Policy")
-        if not hmac.compare_digest(sign_policy(policy, policy_key),
-                                   policy_signature):
+        if not isinstance(policy_signature, str) \
+                or not hmac.compare_digest(sign_policy(policy, policy_key),
+                                           policy_signature):
             raise ValueError("policy signature mismatch: rules refused")
         if not _valid_ident(environment):
             raise ValueError("environment malformed")
@@ -621,8 +685,9 @@ class LogosShield:
                 coherence, seal, signature)
 
     def _quarantine_frame(self, frame: object, reason: str) -> dict[str, Any]:
-        key = hashlib.sha256(repr(frame).encode("utf-8")).hexdigest()
+        key = _quarantine_key(frame)
         seen = self._quarantine.get(key, 0)
+        overflow = False
         if seen == 0 and len(self._quarantine) < self.capacity:
             self._quarantine[key] = 1
             self.ledger.engrave("QUARANTINED", 0,
@@ -630,10 +695,22 @@ class LogosShield:
         elif seen > 0:
             self._quarantine[key] = seen + 1   # coalesced, counted
         else:
-            self._overflow_dropped += 1        # bounded, counted only
+            # Capacity exceeded: counted AND engraved separately in
+            # the journal under its own status, never counted only.
+            # The journal therefore grows with overflow events;
+            # that growth is declared, not hidden.
+            overflow = True
+            self._overflow_dropped += 1
+            self.ledger.engrave(
+                "QUARANTINE_OVERFLOW", self._overflow_dropped,
+                f"reason={reason};digest={key[:16]};"
+                f"overflow={self._overflow_dropped};"
+                f"capacity={self.capacity}")
         return {"STATUS": "QUARANTINED", "REASON": reason,
                 "BALLAST": self._ballast, "CONVERTED": False,
-                "EXECUTABLE": False}
+                "EXECUTABLE": False,
+                "QUARANTINE_OVERFLOW": overflow,
+                "OVERFLOW_DROPPED": self._overflow_dropped}
 
     def _x2_hold(self, zone: str, register: str,
                  reason: str) -> dict[str, Any]:
@@ -654,7 +731,16 @@ class LogosShield:
             raise ValueError("tick outside declared envelope")
         if tick < self._last_tick:
             raise ValueError("logical tick must be non-decreasing")
-        dt = max(1, tick - self._last_tick) if self._last_tick >= 0 else 1
+        # dt is the real logical difference from the previous
+        # submitted frame, taken BEFORE _last_tick is updated.
+        # Declared floor: the first frame and a frame at the same
+        # tick as its predecessor use dt = 1, because the Quandt
+        # correction requires dt >= 1; every wider gap keeps its
+        # true size and measurably changes the correction.
+        previous_tick = self._last_tick
+        dt = tick - previous_tick if previous_tick >= 0 else 1
+        if dt < 1:
+            dt = 1
         self._last_tick = tick
         self._total_submitted += 1
 
@@ -715,7 +801,11 @@ class LogosShield:
         self._engine_calls += 1
         path_a = geometric_coherence(payload)["coherence"]
         path_b = _coherence_path_b(payload)
-        seal_ok = seal == compute_seal(payload, claimed)
+        # Seal comparison in constant time, like every signature
+        # comparison in this code (policy, frame, execution, key
+        # separation, ledger hashes): never direct equality.
+        seal_ok = hmac.compare_digest(seal,
+                                      compute_seal(payload, claimed))
         envelope_ok = 0 <= claimed < O333
         verdict_ok = (path_a == path_b == claimed) and seal_ok and envelope_ok
         if not verdict_ok:
@@ -786,6 +876,7 @@ class LogosShield:
             "BALLAST": self._ballast,
             "BALLAST_CAP": BALLAST_CAP,
             "QUANDT_ADJUSTED": quandt,
+            "DT": dt,
             "LEDGER_RECORDS": len(self.ledger),
             "X2_EXIT": {"touched": [zone],
                         "intangibles_untouched": True,
@@ -1211,6 +1302,81 @@ def run_self_tests() -> int:
         check(not Ledger.verify_segments(jour.ledger.records(),
                                          bad_seals, 4)[0],
               "tampered segment seal caught")
+
+    # Constant-time seal/authentication comparisons: behaviour
+    # (forged seal quarantined above) plus the mechanism itself,
+    # read from the running code so reverting to direct equality
+    # fails here.
+    import inspect as _inspect
+    submit_source = _inspect.getsource(LogosShield.submit)
+    check("hmac.compare_digest(seal" in submit_source,
+          "seal compared in constant time")
+    check("seal ==" not in submit_source,
+          "seal never compared by direct equality")
+    check("repr(" not in _inspect.getsource(
+        LogosShield._quarantine_frame),
+        "quarantine key never built from repr")
+
+    # dt is the real gap from the previous frame: a wide gap must
+    # change the Quandt value away from the dt = 1 value, so
+    # forcing dt to 1 fails these checks.
+    dt_shield = make_shield()
+    dt_frame = signed_frame(b"identical")
+    first_dt = dt_shield.submit(dt_frame, tick=0)
+    check(first_dt["DT"] == 1, "first frame dt is the declared floor 1")
+    dt_shield.submit(dt_frame, tick=1)
+    wide = dt_shield.submit(dt_frame, tick=1001)
+    check(wide["DT"] == 1000, "dt is the real tick gap, not forced to 1")
+    check(wide["QUANDT_ADJUSTED"]
+          == quandt_correct(3 * ONE // 4, dt=1000),
+          "quandt uses the real dt")
+    check(wide["QUANDT_ADJUSTED"]
+          != quandt_correct(3 * ONE // 4, dt=1),
+          "quandt at real dt differs from dt forced to 1")
+    same_tick = dt_shield.submit(dt_frame, tick=1001)
+    check(same_tick["DT"] == 1, "same-tick frame dt floor is 1")
+
+    # Quarantine key: declared canonical form, stable across
+    # representation, order and host.
+    check(_quarantine_key("bad") == _quarantine_key("bad"),
+          "canonical key stable for same frame")
+    check(_quarantine_key("bad") != _quarantine_key(b"bad"),
+          "canonical key separates str from bytes")
+    check(_quarantine_key(bytearray(b"bad"))
+          == _quarantine_key(b"bad"),
+          "canonical key unifies bytes and bytearray")
+    check(len({_quarantine_key(1), _quarantine_key(True),
+               _quarantine_key("1")}) == 3,
+          "canonical key separates int, bool and str")
+    check(_quarantine_key({"a": 1, "b": 2})
+          == _quarantine_key({"b": 2, "a": 1}),
+          "canonical key ignores dict insertion order")
+    check(_quarantine_key(object()) == _quarantine_key(object()),
+          "canonical key carries no object address or repr")
+    check(_quarantine_key([1, 2]) != _quarantine_key((1, 2)),
+          "canonical key separates list from tuple")
+
+    # Quarantine overflow: engraved separately in the journal
+    # under its own status, not merely counted.
+    over = make_shield(capacity=1)
+    over.submit("bad-one", tick=0)
+    out_over = over.submit("bad-two", tick=1)
+    over.submit("bad-three", tick=2)
+    check(out_over["QUARANTINE_OVERFLOW"] is True,
+          "overflow reported on the refused frame")
+    overflow_records = over.ledger.search("QUARANTINE_OVERFLOW")
+    check(len(overflow_records) == 2,
+          "each overflow engraved separately in the journal")
+    check(overflow_records[0]["detail"]
+          != overflow_records[1]["detail"],
+          "overflow records carry their own digests")
+    check(len(over.ledger.search("QUARANTINED")) == 1,
+          "overflow records are separate from quarantine records")
+    over_state = over.sovereignty_verify()
+    check(over_state["OVERFLOW_DROPPED"] == 2
+          and over_state["QUARANTINED_KINDS"] == 1
+          and over_state["SOVEREIGNTY_LOCKED"],
+          "overflow counted, kinds bounded, lock holds")
 
     print(f"SELF-TEST PASSED | checks={checks} | "
           f"ballast_after_flood={_format_fix(state['BALLAST'])} | "

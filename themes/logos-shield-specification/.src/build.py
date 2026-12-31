@@ -102,7 +102,7 @@ bullets([
 "Integer arithmetic only, at fixed scale ONE = 10^18. No float enters any decision; float and bool inputs are rejected, never accepted tacitly.",
 "No probabilities, no randomness, no wall clock. Time enters only as a logical tick supplied by the caller, non-decreasing.",
 "No adaptive drift: the rule is fixed. State changes only through recorded frames, never through a factor that adjusts itself between runs.",
-"No external libraries. The reference code uses only the Python standard library, and only hashlib and sys from it.",
+"No external libraries. The reference code uses only the Python standard library, and only hashlib, hmac and sys from it.",
 "Infrastructure first: the code follows the architecture - operators keep the roles of this theme, in this order, on every frame."])
 h2("1.2 Declared limits, stated plainly")
 p("An industrial specification declares what it does not do. Logos Shield "
@@ -169,7 +169,10 @@ p("The verdict is dual and the two paths are truly independent. Path A runs "
   "external seal all agree. Each condition can fail separately: a coherence "
   "wrong by one scaled unit, in either direction, is quarantined; a forged "
   "seal is quarantined; a claimed coherence at or above O333 is outside the "
-  "envelope and is quarantined. A verdict that cannot fail verifies "
+  "envelope and is quarantined. The seal is compared in constant time "
+  "(hmac.compare_digest), as is every signature comparison in the code - "
+  "policy, frame, execution, key separation and ledger hashes - never by "
+  "direct equality. A verdict that cannot fail verifies "
   "nothing, so this one is built to fail, and the tests make it fail.")
 h2("3.1 The external frame")
 p("Frames arrive from outside, so they are treated as hostile until proven "
@@ -182,7 +185,17 @@ p("Frames arrive from outside, so they are treated as hostile until proven "
   "no leading zeros, no uppercase hex, no extra fields. Anything else is "
   "quarantined with a named reason, counted, and recorded once per kind; "
   "repeats of the same bad frame are coalesced so that quarantine itself "
-  "cannot be flooded into unbounded growth.")
+  "cannot be flooded into unbounded growth. The quarantine key is the "
+  "SHA-256 of a declared stable canonical form of the frame - tag, length "
+  "and body per value, dict and set sorted by canonical bytes, bytes and "
+  "bytearray unified, int, bool and str kept distinct - never of repr() "
+  "or of any internal object representation, so the same bad frame "
+  "carries the same key on every host and no memory address enters it. "
+  "When quarantine kinds reach capacity, each further distinct bad frame "
+  "is counted and engraved separately in the journal under its own "
+  "QUARANTINE_OVERFLOW status with its digest, never merely counted; "
+  "the journal therefore grows with overflow events, and that growth is "
+  "declared, not hidden.")
 
 
 h2("3.2 The perimeter in four pieces, and the X2 guidance gate")
@@ -232,10 +245,16 @@ h2("4.2 Quandt correction, integer only")
 p("Pressure correction follows the Quandt form: adjusted equals target "
   "minus k multiplied by the pressure error divided by the logical tick "
   "difference. Here k is RADICAL_0, the target is O7, and the tick "
-  "difference is a logical quantity supplied by the caller - never a wall "
-  "clock. At the target the correction is exactly zero, a fixed point the "
-  "tests check; above target it corrects downward, below target upward; a "
-  "tick difference below one is rejected.")
+  "difference dt is the real logical difference from the previous "
+  "submitted frame, taken before the last-tick state is updated - never "
+  "a wall clock and never forced to one. The declared floor is dt = 1 "
+  "for the first frame and for a frame at the same tick as its "
+  "predecessor, because the correction requires dt at least 1; every "
+  "wider gap keeps its true size, is reported as DT in the result, and "
+  "measurably changes the corrected pressure. At the target the "
+  "correction is exactly zero, a fixed point the tests check; above "
+  "target it corrects downward, below target upward; a tick difference "
+  "below one is rejected by the correction itself.")
 h2("4.3 Capacity: exact-full accepted, nothing evicted")
 p("Distinct digests are remembered in a registry of declared capacity, 256 "
   "by default, configurable between 1 and 100000. A registry filled exactly "
@@ -244,11 +263,15 @@ p("Distinct digests are remembered in a registry of declared capacity, 256 "
   "record; no remembered digest is ever evicted to make room, because "
   "forgetting is not a mechanism of this architecture. Digests already "
   "known continue to coalesce at capacity. Quarantine kinds are bounded by "
-  "the same capacity, with an overflow counter beyond it.")
+  "the same capacity; beyond it each overflow is counted and engraved "
+  "separately in the journal as QUARANTINE_OVERFLOW, searchable by that "
+  "status apart from ordinary quarantine records.")
 
 h1("5. Ledger and Sovereignty Lock")
 p("Every state transition that matters - anchoring a new digest, a ballast "
-  "gain, a quarantine, a capacity refusal - is engraved in an append-only, "
+  "gain, a quarantine, a quarantine overflow, a capacity refusal, an X2 "
+  "hold, an execution, a key rotation or revocation - is engraved in an "
+  "append-only, "
   "hash-chained ledger. Each record carries its sequence number, status, "
   "value, detail, the previous record hash and its own SHA-256 hash over "
   "the framed canonical text. Identical repeats that change nothing are "
@@ -310,7 +333,13 @@ table(["Fault found","Working replacement"],
 ["Verdict and execution in one hand",
   "Verdict digest separated from execution keys; signed verdict executes once, quarantine never queued"],
 ["Journal without index or segment seals; keys without rotation or revocation",
-  "Search index, sealed segments, environment-separated keys, rotation and revocation with the journal kept"]])
+  "Search index, sealed segments, environment-separated keys, rotation and revocation with the journal kept"],
+["External seal compared by direct equality",
+  "Constant-time hmac.compare_digest for the seal, aligned with every policy, frame, execution, key-separation and ledger-hash comparison"],
+["Quandt tick difference at risk of collapsing to one after the last-tick update",
+  "dt is the real gap from the previous submitted frame, taken before the update, reported as DT, with the declared floor of one only for the first and same-tick frames; forcing dt to one fails the suite"],
+["Quarantine key built from repr() of the frame; capacity overflow merely counted",
+  "Declared stable canonical form hashed for the key, independent of internal representation; each overflow engraved separately as QUARANTINE_OVERFLOW in the journal"]])
 
 h1("7. Reference Code")
 p("The code below is complete and runnable exactly as printed, with no "
@@ -349,7 +378,10 @@ p("The suite counts every individual check, including the range and "
   "covers the perimeter: unsigned, wrong-key, wrong-environment, "
   "revoked and rotated keys, window discipline, volume isolation before "
   "the engine, the three X2 holds, verdict/execution separation, the "
-  "anchor and Quandt gates, journal index and sealed segments. A "
+  "anchor and Quandt gates, journal index and sealed segments, "
+  "constant-time seal comparison, the real Quandt tick difference "
+  "against a wide gap, the canonical quarantine key and separately "
+  "journalled quarantine overflow. A "
   "separate falsification suite, test_logos_shield.py beside the code, "
   "short-circuits each operator in turn and proves the decision changes.")
 

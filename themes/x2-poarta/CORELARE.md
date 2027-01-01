@@ -34,7 +34,7 @@ Form resolved in place:
   specifications unread, target/register undeclared, intangible
   conflict, register mixing, maturity overclaim — the code names are
   declared in the code as Nova's naming of the author's condition.
-- The Zenodo lesson is carried as a gate rule: venue specifications
+- The lesson is carried as a gate rule: venue specifications
   read first, zero advertising in technical archives, nothing pushed
   without the gate, no second account and no bypass.
 - Numbers recalculated from executed code: 41 conformance checks,

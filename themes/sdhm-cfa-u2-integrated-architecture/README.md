@@ -3,6 +3,10 @@
 <p align="center"><img src="https://raw.githubusercontent.com/cronosrescris-ui/cronosrescris-ui/main/banner.svg" alt="Cer negru instelat, planeta, triunghi de lumina" width="100%"></p>
 
 # ✨ SDHM & CFA-U2 — Logos Dual
+Platforma: https://logosdualsystemsai.pages.dev/
+
+48 trecute, dovada 73+6, document de 27 de pagini.
+
 
 > **How to read this work:** The documents are the showcase of the architecture. The technical proof lies in the separate code files, verified by running them — not in copying from the document.
 

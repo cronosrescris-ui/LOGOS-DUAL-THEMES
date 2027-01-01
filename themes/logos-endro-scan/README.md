@@ -54,7 +54,6 @@ The theme diagrams are in this folder: https://github.com/cronosrescris-ui/LOGOS
 - **Main repository:** https://github.com/cronosrescris-ui/LOGOS-DUAL-THEMES
 - **Author profile:** https://github.com/cronosrescris-ui
 - **ORCID:** https://orcid.org/0009-0005-1033-6581
-- **Zenodo:** https://zenodo.org/search?q=Logos+Dual
 - **Devpost:** https://devpost.com/cristianoskywalker88?ref_content=user-portfolio&ref_feature=portfolio&ref_medium=global-nav
 - **LinkedIn:** https://www.linkedin.com/in/cristian-popescu-4a7b62376
 - **Wix:** https://cristianpopescusky.wixsite.com/logos-dual

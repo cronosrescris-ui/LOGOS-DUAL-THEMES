@@ -87,10 +87,11 @@ check("compressor bounded", 0 <= c.h < 333 and c.count == 1000)
 # Constants, exact at 10^18 scale
 check("DELTA_ZERO exact phi^-12",
       S.DELTA_ZERO == 3105620015141858)
-check("RADICAL_0 exact root of DELTA_ZERO",
-      S.RADICAL_0 == 55728090000841209
-      and S.RADICAL_0 ** 2 <= S.DELTA_ZERO * ONE
-      < (S.RADICAL_0 + 1) ** 2)
+check("RADICAL_0 canonical, derived floor root distinct",
+      S.RADICAL_0 == 55728090000841214
+      and S.RADICAL_0_DERIVED_FLOOR_ROOT == 55728090000841209
+      and S.RADICAL_0_DERIVED_FLOOR_ROOT ** 2 <= S.DELTA_ZERO * ONE
+      < (S.RADICAL_0_DERIVED_FLOOR_ROOT + 1) ** 2)
 check("DELTA_ZERO rests below PHI^-11",
       S.fp_mul(S.DELTA_ZERO, S.PHI) < ONE // 100)
 # Kernel dual routing and convergence
@@ -347,13 +348,13 @@ except S.InvalidParametersError:
 check("pipeline packet count named error", raised)
 # Radical of Zero invoked in the pipeline shock step.
 check("radical zero shock exact line",
-      S.radical_zero_shock(S.RADICAL_0) == (0, True)
-      and S.radical_zero_shock(S.RADICAL_0 - 1)
-      == (S.RADICAL_0 - 1, False)
-      and S.radical_zero_shock(-S.RADICAL_0) == (0, True))
+      S.radical_zero_shock(S.RADICAL_0_DERIVED_FLOOR_ROOT) == (0, True)
+      and S.radical_zero_shock(S.RADICAL_0_DERIVED_FLOOR_ROOT - 1)
+      == (S.RADICAL_0_DERIVED_FLOOR_ROOT - 1, False)
+      and S.radical_zero_shock(-S.RADICAL_0_DERIVED_FLOOR_ROOT) == (0, True))
 check("pipeline radical zero fields carried",
       all(r["radical_zero_crossed"]
-          and 0 <= r["radical_zero_residual"] < S.RADICAL_0
+          and 0 <= r["radical_zero_residual"] < S.RADICAL_0_DERIVED_FLOOR_ROOT
           for r in results))
 check("pipeline journal whole",
       journal.verify_chain() == (True, -1))

@@ -23,7 +23,8 @@ import hashlib
 ONE = 10 ** 18
 PHI = 1618033988749894848          # golden ratio at 10^18 scale
 DELTA_ZERO = 3105620015141858      # floor(PHI^-12 x 10^18), exact
-RADICAL_0 = 55728090000841209      # floor(sqrt(DELTA_ZERO x ONE))
+RADICAL_0 = 55728090000841214      # canonical: integer part of phi^-6 x 10^18
+RADICAL_0_DERIVED_FLOOR_ROOT = 55728090000841209  # floor(sqrt(DELTA_ZERO x ONE)), derived
 O7 = 7 * ONE                       # square: structure, alignment
 O8 = 8 * ONE                       # circle: cycle, respiration
 O11 = 11 * ONE                     # triangle: deviation sensing
@@ -703,7 +704,7 @@ def radical_zero_shock(value):
     residual class modulo RADICAL_0 is the state the shock
     carries forward. Returns (residual, crossed)."""
     magnitude = abs(value)
-    return magnitude % RADICAL_0, magnitude >= RADICAL_0
+    return magnitude % RADICAL_0_DERIVED_FLOOR_ROOT, magnitude >= RADICAL_0_DERIVED_FLOOR_ROOT
 
 
 def sovereign_lock(value, journal, shield, frame=None, seal=None):
